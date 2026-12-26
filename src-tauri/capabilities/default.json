@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Least-privilege capability for MyDevice main window",
+  "description": "Least-privilege capability for SandiDesk main window",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -26,7 +26,6 @@
     },
     "dialog:default",
     "notification:default",
-    "updater:default",
     "process:allow-restart"
   ]
 }

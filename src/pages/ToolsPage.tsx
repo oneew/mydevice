@@ -891,8 +891,8 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5">
                 {en
-                  ? "Keep MyDevice running quietly in your tray and toggle the floating Mini HUD widget anytime."
-                  : "Jalankan MyDevice ringan di system tray dan buka Mini HUD melayang kapan saja."}
+                  ? "Keep SandiDesk running quietly in your tray and toggle the floating Mini HUD widget anytime."
+                  : "Jalankan SandiDesk ringan di system tray dan buka Mini HUD melayang kapan saja."}
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

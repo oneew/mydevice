@@ -146,7 +146,7 @@ export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
 
   const shortcuts = [
     ["Ctrl + K", isEn ? "Open Command Palette (jump to any page or run quick action)" : "Buka Command Palette (cari halaman atau jalankan aksi cepat)"],
-    ["Ctrl + Shift + M", isEn ? "Global hotkey to show / hide MyDevice from anywhere" : "Shortcut global untuk menampilkan / menyembunyikan MyDevice dari mana saja"],
+    ["Ctrl + Shift + M", isEn ? "Global hotkey to show / hide SandiDesk from anywhere" : "Shortcut global untuk menampilkan / menyembunyikan SandiDesk dari mana saja"],
     ["Esc", isEn ? "Close modal or Command Palette" : "Tutup modal atau Command Palette"],
   ];
 
@@ -157,7 +157,7 @@ export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
         <div>
           <h2 className="text-[15px] font-semibold text-slate-50 tracking-tight flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-cyan-400" />
-            {isEn ? "Help, Guide & About MyDevice" : "Bantuan, Panduan & Tentang MyDevice"}
+            {isEn ? "Help, Guide & About SandiDesk" : "Bantuan, Panduan & Tentang SandiDesk"}
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
             {isEn
@@ -265,10 +265,15 @@ export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
       {/* Open Source Links & Community Downloads Footer */}
       <div className="rounded-md bg-slate-900 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
-          <img src="/logo.png" alt="MyDevice" className="w-8 h-8 object-contain" />
+          <img src="/logo.png" alt="SandiDesk" className="w-8 h-8 object-contain" />
           <div>
             <div className="font-bold text-slate-100 flex flex-wrap items-center gap-2">
-              <span>MyDevice v{appVersion} — Open Source (MIT License)</span>
+              <span>
+                SandiDesk v{appVersion} —{" "}
+                {isEn
+                  ? "private fork of MyDevice (MIT) · sandiman workbench"
+                  : "fork pribadi MyDevice (MIT) · meja kerja sandiman"}
+              </span>
               {communityStats && (
                 <>
                   {communityStats.totalDownloads > 0 && (
@@ -351,7 +356,7 @@ export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-50">
-                    {isEn ? "Support MyDevice Development" : "Dukung Pengembangan MyDevice"}
+                    {isEn ? "Support SandiDesk Development" : "Dukung Pengembangan SandiDesk"}
                   </h3>
                   <p className="text-[11px] text-slate-400">
                     {isEn ? "100% optional · Zero ads, always open source" : "100% opsional · Tanpa iklan, selamanya open source"}
@@ -368,8 +373,8 @@ export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
 
             <p className="text-xs text-slate-300 leading-relaxed">
               {isEn
-                ? "MyDevice will always remain free, local, and telemetry-free. If this app helps your daily workflow, your support via Saweria goes toward:"
-                : "MyDevice akan selalu gratis, lokal, dan tanpa telemetri. Jika aplikasi ini membantu aktivitas harianmu, dukunganmu lewat Saweria membantu:"}
+                ? "SandiDesk will always remain free, local, and telemetry-free. If this app helps your daily workflow, your support via Saweria goes toward:"
+                : "SandiDesk akan selalu gratis, lokal, dan tanpa telemetri. Jika aplikasi ini membantu aktivitas harianmu, dukunganmu lewat Saweria membantu:"}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">

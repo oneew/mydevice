@@ -1238,8 +1238,8 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
       ) : disksHealth.length === 0 ? (
         <div className="rounded-md bg-slate-900/75 border border-slate-800 p-6 text-xs text-slate-400">
           {en
-            ? "No S.M.A.R.T. physical disks reported. Try running MyDevice as Administrator."
-            : "Data S.M.A.R.T. tidak ditemukan. Coba jalankan MyDevice sebagai Admin."}
+            ? "No S.M.A.R.T. physical disks reported. Try running SandiDesk as Administrator."
+            : "Data S.M.A.R.T. tidak ditemukan. Coba jalankan SandiDesk sebagai Admin."}
         </div>
       ) : (
         <div className="space-y-4">
@@ -2008,8 +2008,8 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </h3>
             <p className="text-[11px] text-slate-400 mt-0.5">
               {en
-                ? "Tracks maximum CPU/GPU temperatures observed while MyDevice is running."
-                : "Mencatat suhu tertinggi CPU/GPU selama MyDevice berjalan di sesi ini."}
+                ? "Tracks maximum CPU/GPU temperatures observed while SandiDesk is running."
+                : "Mencatat suhu tertinggi CPU/GPU selama SandiDesk berjalan di sesi ini."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

@@ -63,9 +63,9 @@ impl TrayMenuState {
         if let Ok(guard) = self.items.lock() {
             if let Some(items) = guard.as_ref() {
                 let _ = items.show.set_text(if en {
-                    "Open MyDevice (Ctrl+Shift+M)"
+                    "Open SandiDesk (Ctrl+Shift+M)"
                 } else {
-                    "Buka MyDevice (Ctrl+Shift+M)"
+                    "Buka SandiDesk (Ctrl+Shift+M)"
                 });
                 let _ = items.diagnose.set_text(if en {
                     "Quick Diagnose (Slow / Hot?)"
@@ -197,7 +197,7 @@ fn apply_tray_live_metric(
         .map(|b| format!(" · Bat {}%", b))
         .unwrap_or_default();
     let raw_tip = format!(
-        "MyDevice — {}CPU {:.0}% · RAM {:.0}% ({:.1}/{:.1} GB){}{}",
+        "SandiDesk — {}CPU {:.0}% · RAM {:.0}% ({:.1}/{:.1} GB){}{}",
         temp_part,
         metric.cpu_percent,
         metric.ram_percent,
@@ -271,7 +271,7 @@ fn attach_main_window_handlers(win: &tauri::WebviewWindow) {
                 .map(|s| s.0.load(Ordering::Relaxed))
                 .unwrap_or(true);
             if close_to_tray {
-                // Keep MyDevice & live taskbar metric running cleanly in System Tray on X / Alt+F4
+                // Keep SandiDesk & live taskbar metric running cleanly in System Tray on X / Alt+F4
                 api.prevent_close();
                 let _ = win_clone.hide();
                 let _ = win_clone.emit("mydevice://visibility", false);
@@ -314,7 +314,7 @@ fn show_main_window_internal(app: &AppHandle) {
         }
         let mut builder =
             WebviewWindowBuilder::new(&handle, "main", WebviewUrl::App("index.html".into()))
-                .title("MyDevice — System Monitor, Cleaner & Security")
+                .title("SandiDesk — System Monitor, Cleaner & Security")
                 .inner_size(1340.0, 860.0)
                 .min_inner_size(1024.0, 680.0)
                 .resizable(true)
@@ -396,7 +396,7 @@ fn set_widget_visible_internal(app: &AppHandle, visible: bool) -> Result<bool, S
     // IMPORTANT: Must be invoked off the main Win32 UI thread (from async command or spawned task)
     // to avoid Windows WebView2 CreateCoreWebView2Controller deadlock.
     let mut builder = WebviewWindowBuilder::new(app, "widget", WebviewUrl::App("index.html".into()))
-        .title("MyDevice HUD")
+        .title("SandiDesk HUD")
         .inner_size(w, h)
         .resizable(false)
         .decorations(false)
@@ -480,8 +480,8 @@ fn ensure_main_window(window: &tauri::WebviewWindow) -> Result<(), String> {
         Ok(())
     } else {
         Err(i18n::tr(
-            "Aksi ini hanya diizinkan dari jendela utama MyDevice.",
-            "This action is only allowed from the main MyDevice window.",
+            "Aksi ini hanya diizinkan dari jendela utama SandiDesk.",
+            "This action is only allowed from the main SandiDesk window.",
         )
         .to_string())
     }
@@ -1325,7 +1325,7 @@ pub fn run() {
             let show_i = MenuItem::with_id(
                 app,
                 "show",
-                i18n::tr("Buka MyDevice (Ctrl+Shift+M)", "Open MyDevice (Ctrl+Shift+M)"),
+                i18n::tr("Buka SandiDesk (Ctrl+Shift+M)", "Open SandiDesk (Ctrl+Shift+M)"),
                 true,
                 None::<&str>,
             )?;
@@ -1414,7 +1414,7 @@ pub fn run() {
 
             let mut tray_builder = TrayIconBuilder::with_id("main_tray")
                 .menu(&menu)
-                .tooltip("MyDevice Pro — Monitor, Cleaner & Security")
+                .tooltip("SandiDesk Pro — Monitor, Cleaner & Security")
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => {
@@ -1453,7 +1453,7 @@ pub fn run() {
                                     let _ = handle
                                         .notification()
                                         .builder()
-                                        .title("MyDevice RAM Trim")
+                                        .title("SandiDesk RAM Trim")
                                         .body(body)
                                         .show();
                                 }
@@ -1461,7 +1461,7 @@ pub fn run() {
                                     let _ = handle
                                         .notification()
                                         .builder()
-                                        .title("MyDevice RAM Trim")
+                                        .title("SandiDesk RAM Trim")
                                         .body(err)
                                         .show();
                                 }
@@ -1478,7 +1478,7 @@ pub fn run() {
                             let _ = handle
                                 .notification()
                                 .builder()
-                                .title("MyDevice DNS")
+                                .title("SandiDesk DNS")
                                 .body(body)
                                 .show();
                         });
@@ -1539,7 +1539,7 @@ pub fn run() {
                             let _ = handle
                                 .notification()
                                 .builder()
-                                .title("MyDevice Power Plan")
+                                .title("SandiDesk Power Plan")
                                 .body(body)
                                 .show();
                         });
@@ -1560,7 +1560,7 @@ pub fn run() {
                             let _ = handle
                                 .notification()
                                 .builder()
-                                .title("MyDevice Power Plan")
+                                .title("SandiDesk Power Plan")
                                 .body(body)
                                 .show();
                         });
@@ -1581,7 +1581,7 @@ pub fn run() {
                             let _ = handle
                                 .notification()
                                 .builder()
-                                .title("MyDevice Power Plan")
+                                .title("SandiDesk Power Plan")
                                 .body(body)
                                 .show();
                         });
@@ -1712,7 +1712,7 @@ pub fn run() {
             get_wake_locks
         ])
         .run(tauri::generate_context!())
-        .expect("error while running MyDevice application");
+        .expect("error while running SandiDesk application");
 }
 
 #[cfg(test)]

@@ -2126,7 +2126,7 @@ if ($p.Length -gt 0) {
 
 pub fn list_firewall_blocks() -> Result<Vec<FirewallRuleItem>, String> {
     let script = r#"
-$rules = Get-NetFirewallRule -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'MyDevice Block - *' } | ForEach-Object {
+$rules = Get-NetFirewallRule -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'SandiDesk Block - *' } | ForEach-Object {
     $af = $_ | Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue
     [PSCustomObject]@{
         displayName = [string]$_.DisplayName
@@ -2227,8 +2227,8 @@ $h = if ($__md_lines.Count -ge 2) { $__md_lines[1].Trim() } else { '' }
 if ($p.Length -eq 0) { throw "Path kosong" }
 $name = [System.IO.Path]::GetFileName($p)
 $suffix = if ($h.Length -gt 0) { " [$h]" } else { '' }
-$ruleOut = "MyDevice Block - $name$suffix (Outbound)"
-$ruleIn  = "MyDevice Block - $name$suffix (Inbound)"
+$ruleOut = "SandiDesk Block - $name$suffix (Outbound)"
+$ruleIn  = "SandiDesk Block - $name$suffix (Inbound)"
 Get-NetFirewallRule -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq $ruleOut -or $_.DisplayName -eq $ruleIn } | Remove-NetFirewallRule -ErrorAction SilentlyContinue | Out-Null
 New-NetFirewallRule -DisplayName $ruleOut -Direction Outbound -Program $p -Action Block -Profile Any -ErrorAction Stop | Out-Null
 New-NetFirewallRule -DisplayName $ruleIn  -Direction Inbound  -Program $p -Action Block -Profile Any -ErrorAction Stop | Out-Null
@@ -2254,10 +2254,10 @@ pub fn unblock_app_firewall(display_name: &str) -> Result<String, String> {
         .into());
     }
     let trimmed = display_name.trim();
-    if !trimmed.starts_with("MyDevice Block - ") {
+    if !trimmed.starts_with("SandiDesk Block - ") {
         return Err(tr(
-            "Hanya rule yang dibuat oleh MyDevice yang dapat dihapus dari sini.",
-            "Only firewall rules created by MyDevice can be removed here.",
+            "Hanya rule yang dibuat oleh SandiDesk yang dapat dihapus dari sini.",
+            "Only firewall rules created by SandiDesk can be removed here.",
         )
         .into());
     }

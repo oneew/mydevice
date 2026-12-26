@@ -1,12 +1,12 @@
 [package]
-name = "mydevice"
+name = "sandidesk"
 version = "3.2.0"
-description = "MyDevice — Lightweight Open-Source Windows System Monitor, Cleaner & Security Suite"
-authors = ["Mosyahi"]
+description = "SandiDesk - Meja Kerja Sandiman (Windows security workbench, fork of MyDevice)"
+authors = ["oneew", "Mosyahi (MyDevice upstream)"]
 edition = "2021"
 
 [lib]
-name = "mydevice_lib"
+name = "sandidesk_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

@@ -1314,8 +1314,8 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                   <tr>
                     <td colSpan={4} className="py-8 text-center text-slate-500">
                       {en
-                        ? "No applications blocked by MyDevice yet."
-                        : "Belum ada aplikasi yang diblokir oleh MyDevice."}
+                        ? "No applications blocked by SandiDesk yet."
+                        : "Belum ada aplikasi yang diblokir oleh SandiDesk."}
                     </td>
                   </tr>
                 )}
@@ -2400,8 +2400,8 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             </h3>
             <p className="text-xs text-slate-300 leading-relaxed">
               {en
-                ? `MyDevice will save a full timestamped backup first, then comment out ${hostsReport.suspiciousCount} suspicious line(s) and flush your Windows DNS cache. Standard local & ad-block lines remain untouched.`
-                : `MyDevice akan menyimpan backup lengkap terlebih dahulu, lalu menonaktifkan ${hostsReport.suspiciousCount} baris mencurigakan dan melakukan flush DNS. Baris local & ad-block tetap aman.`}
+                ? `SandiDesk will save a full timestamped backup first, then comment out ${hostsReport.suspiciousCount} suspicious line(s) and flush your Windows DNS cache. Standard local & ad-block lines remain untouched.`
+                : `SandiDesk akan menyimpan backup lengkap terlebih dahulu, lalu menonaktifkan ${hostsReport.suspiciousCount} baris mencurigakan dan melakukan flush DNS. Baris local & ad-block tetap aman.`}
             </p>
             <div className="pt-2 flex justify-end gap-2">
               <button

@@ -3,7 +3,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { check, type Update } from "@tauri-apps/plugin-updater";
+import type { Update } from "@tauri-apps/plugin-updater";
 import { Sparkles, X } from "lucide-react";
 import { api } from "./api";
 import type {
@@ -623,39 +623,9 @@ export default function App() {
     };
   }, []);
 
-  // Signed Tauri v2 Auto-Updater background check (6s after startup, then every 6 hours)
-  useEffect(() => {
-    let active = true;
-    const checkForUpdates = async () => {
-      try {
-        const upd = await check();
-        if (!active) return;
-        if (upd) {
-          pendingUpdateRef.current = upd;
-          setUpdateAvailableVersion(upd.version);
-          setUpdateStage((prev) => (prev === "idle" ? "available" : prev));
-          const isEn = settingsRef.current.language === "en";
-          pushAlertHistory(
-            "info",
-            "system",
-            isEn ? `Update Available: v${upd.version}` : `Pembaruan Tersedia: v${upd.version}`,
-            isEn
-              ? "Click 'Restart to Update' in the Titlebar to install and restart automatically."
-              : "Klik 'Restart untuk Update' di Titlebar untuk memasang dan restart otomatis."
-          );
-        }
-      } catch {
-        // Offline, dev build, or endpoint unavailable — fail silently
-      }
-    };
-    const startTimer = window.setTimeout(checkForUpdates, 6000);
-    const intervalTimer = window.setInterval(checkForUpdates, 6 * 60 * 60 * 1000);
-    return () => {
-      active = false;
-      window.clearTimeout(startTimer);
-      window.clearInterval(intervalTimer);
-    };
-  }, [pushAlertHistory]);
+  // Fork SandiDesk: auto-updater upstream dinonaktifkan (rilis fork dikelola manual).
+  // Effect lama yang memanggil `check()` ke endpoint upstream dihapus agar tidak pernah
+  // menimpa fork dengan rilis upstream.
 
   const fireSmartAlert = useCallback(
     (key: string, title: string, body: string) => {
@@ -987,7 +957,7 @@ export default function App() {
           const startupKeys = new Set(startups.map((s) => `${s.name}|${s.command}`));
           if (knownStartupsRef.current !== null) {
             for (const s of startups) {
-              // Ignore MyDevice's own Auto-Start entry so toggling Auto-Start never false-alerts
+              // Ignore SandiDesk's own Auto-Start entry so toggling Auto-Start never false-alerts
               if (s.name.trim().toLowerCase() === "mydevice") continue;
               const k = `${s.name}|${s.command}`;
               if (!knownStartupsRef.current.has(k)) {
@@ -1119,7 +1089,7 @@ export default function App() {
               ? `Auto-Booster activated for ${displayLabel}!`
               : `Auto-Booster aktif otomatis untuk ${displayLabel}!`;
             pushToast("success", msg);
-            api.sendNotification("MyDevice Auto-Booster", msg).catch(() => {});
+            api.sendNotification("SandiDesk Auto-Booster", msg).catch(() => {});
           }
         } else if (activeBoostAppRef.current) {
           // 2 consecutive misses (~12s grace period) avoids flickering during game launcher handoff
@@ -1284,7 +1254,7 @@ export default function App() {
             : `Auto-Clean${reason ? ` (${reason})` : ""}: ${formatBytes(res.freedBytes)} dibebaskan (${res.deletedFiles} file)`;
         pushToast("success", label);
         if (reason) {
-          api.sendNotification("MyDevice Auto-Clean", label).catch(() => {});
+          api.sendNotification("SandiDesk Auto-Clean", label).catch(() => {});
         }
       } catch (e) {
         if (!reason) pushToast("error", String(e));
@@ -1369,8 +1339,8 @@ export default function App() {
             <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
             <span className="truncate">
               {settings.language === "en"
-                ? `MyDevice has been updated to v${appVersion} — Click to see what's new →`
-                : `MyDevice berhasil diperbarui ke v${appVersion} — Klik untuk melihat pembaruan terbaru →`}
+                ? `SandiDesk has been updated to v${appVersion} — Click to see what's new →`
+                : `SandiDesk berhasil diperbarui ke v${appVersion} — Klik untuk melihat pembaruan terbaru →`}
             </span>
           </button>
           <button

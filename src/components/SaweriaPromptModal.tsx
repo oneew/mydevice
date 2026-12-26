@@ -45,7 +45,7 @@ export const SaweriaPromptModal: React.FC<SaweriaPromptModalProps> = ({
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-100">
-                {en ? "Enjoying MyDevice?" : "Merasa MyDevice Bermanfaat?"}
+                {en ? "Enjoying SandiDesk?" : "Merasa SandiDesk Bermanfaat?"}
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
                 {en ? "100% free & open-source — forever" : "100% gratis & open-source selamanya"}
@@ -65,8 +65,8 @@ export const SaweriaPromptModal: React.FC<SaweriaPromptModalProps> = ({
         <div className="px-5 py-4 space-y-3 text-xs text-slate-300 leading-relaxed">
           <p>
             {en
-              ? "MyDevice has zero ads, zero tracking, and no paywalls. If this app saves you time, you can optionally support its developer on Saweria."
-              : "MyDevice bebas iklan, bebas telemetri, dan gratis tanpa fitur terkunci. Jika aplikasi ini membantu aktivitas harianmu, dukungan sukarela lewat Saweria sangat berarti."}
+              ? "SandiDesk has zero ads, zero tracking, and no paywalls. If this app saves you time, you can optionally support its developer on Saweria."
+              : "SandiDesk bebas iklan, bebas telemetri, dan gratis tanpa fitur terkunci. Jika aplikasi ini membantu aktivitas harianmu, dukungan sukarela lewat Saweria sangat berarti."}
           </p>
           <div className="rounded-md bg-slate-950/70 border border-slate-800 p-3 flex items-start gap-2.5 text-[11px] text-slate-400">
             <Heart className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />

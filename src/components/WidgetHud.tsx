@@ -293,7 +293,7 @@ export const WidgetHud: React.FC = () => {
       <div className="flex items-center gap-0.5 shrink-0">
         <button
           onClick={() => api.showMainWindow()}
-          title={en ? "Open MyDevice" : "Buka MyDevice"}
+          title={en ? "Open SandiDesk" : "Buka SandiDesk"}
           className={`${iconBtnCls} ${pill ? "rounded-full" : ""}`}
         >
           <Maximize2 className="w-3 h-3" />
@@ -620,11 +620,11 @@ export const WidgetHud: React.FC = () => {
         <div data-tauri-drag-region className="flex items-center gap-2 min-w-0">
           <img
             src="/logo.png"
-            alt="MyDevice"
+            alt="SandiDesk"
             className="w-4 h-4 object-contain pointer-events-none"
           />
           <span data-tauri-drag-region className={`text-[11px] font-semibold truncate ${headerTextCls}`}>
-            {snap?.hostname || "MyDevice"}
+            {snap?.hostname || "SandiDesk"}
           </span>
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
         </div>

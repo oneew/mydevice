@@ -178,8 +178,8 @@ pub fn sanitize_ps_error(raw: &str) -> String {
     }
     if lower.contains("access is denied") || lower.contains("unauthorizedaccess") {
         return tr(
-            "Akses ditolak. Jalankan MyDevice sebagai Administrator untuk tindakan ini.",
-            "Access denied. Run MyDevice as Administrator for this action.",
+            "Akses ditolak. Jalankan SandiDesk sebagai Administrator untuk tindakan ini.",
+            "Access denied. Run SandiDesk as Administrator for this action.",
         )
         .to_string();
     }
@@ -720,6 +720,7 @@ const PROTECTED_SYSTEM_PROCS: &[&str] = &[
     "svchost.exe",
     "explorer.exe",
     "mydevice.exe",
+    "sandidesk.exe",
 ];
 
 fn is_protected_system_proc(name: &str) -> bool {
@@ -731,7 +732,7 @@ fn is_shared_webview_runtime(name: &str) -> bool {
     name.trim().eq_ignore_ascii_case("msedgewebview2.exe")
 }
 
-/// Returns true if `pid` is MyDevice itself or any child/descendant process (e.g. its own WebView2 renderer).
+/// Returns true if `pid` is SandiDesk itself or any child/descendant process (e.g. its own WebView2 renderer).
 fn is_self_or_descendant_pid(sys: &System, pid: u32) -> bool {
     let self_pid = std::process::id();
     if pid == self_pid {
@@ -765,7 +766,7 @@ pub fn kill_process_by_pid(state: &Mutex<MonitorState>, pid: u32, kill_tree: boo
         .to_string());
     }
 
-    // Look up the process name first to prevent killing critical Windows system processes or MyDevice's own WebView2 UI
+    // Look up the process name first to prevent killing critical Windows system processes or SandiDesk's own WebView2 UI
     let (resolved_name, is_own_ui) = {
         let mut guard = state
             .lock()
@@ -790,8 +791,8 @@ pub fn kill_process_by_pid(state: &Mutex<MonitorState>, pid: u32, kill_tree: boo
 
     if is_own_ui {
         return Err(tr(
-            "Proses ini milik jendela MyDevice sendiri (WebView2) dan dilindungi agar aplikasi tidak blank.",
-            "This process belongs to MyDevice's own UI window (WebView2) and is protected to prevent a blank screen.",
+            "Proses ini milik jendela SandiDesk sendiri (WebView2) dan dilindungi agar aplikasi tidak blank.",
+            "This process belongs to SandiDesk's own UI window (WebView2) and is protected to prevent a blank screen.",
         )
         .to_string());
     }
@@ -893,8 +894,8 @@ pub fn kill_all_processes_by_name(state: &Mutex<MonitorState>, name: &str) -> Re
     }
     if is_shared_webview_runtime(trimmed) {
         return Err(tr(
-            "'msedgewebview2.exe' adalah runtime UI bersama (termasuk jendela MyDevice sendiri) sehingga tidak boleh ditutup massal agar aplikasi tidak blank.",
-            "'msedgewebview2.exe' is a shared UI runtime (including MyDevice's own window) and cannot be bulk-terminated to prevent a blank screen.",
+            "'msedgewebview2.exe' adalah runtime UI bersama (termasuk jendela SandiDesk sendiri) sehingga tidak boleh ditutup massal agar aplikasi tidak blank.",
+            "'msedgewebview2.exe' is a shared UI runtime (including SandiDesk's own window) and cannot be bulk-terminated to prevent a blank screen.",
         )
         .into());
     }
@@ -1289,7 +1290,7 @@ mod tests {
         let state = Mutex::new(MonitorState::new());
         let err_wv2 = kill_all_processes_by_name(&state, "msedgewebview2.exe").unwrap_err();
         assert!(err_wv2.contains("msedgewebview2.exe"));
-        assert!(kill_all_processes_by_name(&state, "MyDevice.exe").is_err());
+        assert!(kill_all_processes_by_name(&state, "SandiDesk.exe").is_err());
         assert!(kill_process_by_pid(&state, std::process::id(), false).is_err());
     }
 }

@@ -113,14 +113,14 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
         <div data-tauri-drag-region className="flex items-center gap-2 min-w-0">
           <img
             src="/logo.png"
-            alt="MyDevice"
+            alt="SandiDesk"
             className="w-4.5 h-4.5 object-contain pointer-events-none"
           />
           <span
             data-tauri-drag-region
             className="text-xs font-semibold text-slate-200 tracking-tight truncate"
           >
-            MyDevice
+            SandiDesk
           </span>
           {watchdogEnabled && (
             <button
@@ -175,8 +175,8 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
               onClick={() => onTriggerUpdate?.()}
               title={
                 en
-                  ? `Download verified MyDevice v${updateAvailableVersion} update and restart automatically`
-                  : `Unduh update resmi MyDevice v${updateAvailableVersion} (terverifikasi Ed25519) lalu restart otomatis`
+                  ? `Download verified SandiDesk v${updateAvailableVersion} update and restart automatically`
+                  : `Unduh update resmi SandiDesk v${updateAvailableVersion} (terverifikasi Ed25519) lalu restart otomatis`
               }
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-300 disabled:opacity-80 transition cursor-pointer"
             >

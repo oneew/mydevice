@@ -111,8 +111,8 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
             <div>
               <h3 className="text-sm font-bold text-slate-100">
                 {en
-                  ? `Welcome to MyDevice v${version}`
-                  : `Selamat Datang di MyDevice v${version}`}
+                  ? `Welcome to SandiDesk v${version}`
+                  : `Selamat Datang di SandiDesk v${version}`}
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
                 {en

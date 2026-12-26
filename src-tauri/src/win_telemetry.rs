@@ -395,7 +395,7 @@ mod imp {
         })
     }
 
-    /// Safely trims working-set memory of MyDevice itself AND all descendant WebView2 processes
+    /// Safely trims working-set memory of SandiDesk itself AND all descendant WebView2 processes
     /// (called automatically when hiding to System Tray to slash background RAM footprint).
     pub fn trim_self_and_webview_memory() -> usize {
         let self_pid = std::process::id();

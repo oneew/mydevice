@@ -400,7 +400,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         <div className="flex items-center justify-between text-[11px] font-semibold text-slate-200">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            {snapshot?.hostname || "MyDevice"}
+            {snapshot?.hostname || "SandiDesk"}
           </span>
           {m.bat && <span className="font-mono text-[10px] text-emerald-400">{pvBat}</span>}
         </div>
@@ -730,7 +730,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </h2>
             <p className="text-xs text-slate-400">
               {en
-                ? "Choose what MyDevice displays live on your Windows taskbar tray."
+                ? "Choose what SandiDesk displays live on your Windows taskbar tray."
                 : "Pilih indikator live yang ditampilkan di pojok taskbar Windows."}
             </p>
             <div className="grid grid-cols-3 gap-2">
@@ -775,7 +775,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-400">
-                  {en ? "Show / Hide MyDevice" : "Tampilkan / Sembunyikan MyDevice"}
+                  {en ? "Show / Hide SandiDesk" : "Tampilkan / Sembunyikan SandiDesk"}
                 </span>
                 <kbd className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] text-slate-200">
                   Ctrl+Shift+M
@@ -1029,7 +1029,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               onClick={() =>
                 api
                   .sendNotification(
-                    "MyDevice",
+                    "SandiDesk",
                     en
                       ? "Smart Alerts desktop notifications are working normally."
                       : "Notifikasi Smart Alerts berjalan normal."
@@ -1232,14 +1232,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </h2>
             <p className="text-xs text-slate-400 leading-relaxed">
               {en
-                ? "This only resets MyDevice display and alert preferences (theme, language, widget style, thresholds). Your Windows files, apps, and saved API keys are never touched."
-                : "Opsi ini hanya mengembalikan pengaturan tampilan & alert milik MyDevice (tema, bahasa, gaya widget, batas notifikasi). File Windows, aplikasi lain, dan API key kamu tetap aman tidak tersentuh."}
+                ? "This only resets SandiDesk display and alert preferences (theme, language, widget style, thresholds). Your Windows files, apps, and saved API keys are never touched."
+                : "Opsi ini hanya mengembalikan pengaturan tampilan & alert milik SandiDesk (tema, bahasa, gaya widget, batas notifikasi). File Windows, aplikasi lain, dan API key kamu tetap aman tidak tersentuh."}
             </p>
 
             {confirmReset ? (
               <div className="rounded-md bg-rose-500/10 border border-rose-500/35 p-3 flex items-center justify-between gap-2 text-xs">
                 <span className="text-rose-300 font-medium">
-                  {en ? "Reset MyDevice preferences to defaults?" : "Kembalikan preferensi MyDevice ke bawaan?"}
+                  {en ? "Reset SandiDesk preferences to defaults?" : "Kembalikan preferensi SandiDesk ke bawaan?"}
                 </span>
                 <div className="flex gap-1.5 shrink-0">
                   <button
