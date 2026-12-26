@@ -9,6 +9,7 @@ import { api } from "./api";
 import type {
   ActiveShieldConfig,
   ActiveShieldMeta,
+  AlertEvent,
   AlertHistoryItem,
   AppSettings,
   AutoBoosterConfig,
@@ -184,7 +185,9 @@ export default function App() {
   const [healthTab, setHealthTab] = useState<"battery" | "ssd" | "ram" | "thermal" | "stability" | "specs">("battery");
   const [storageSubTab, setStorageSubTab] = useState<"cleaner" | "analyzer" | "duplicates" | "devjunk" | "locks" | "apps">("cleaner");
   const [securitySubTab, setSecuritySubTab] = useState<"audit" | "watchdog" | "firewall" | "dns" | "lan" | "threats" | "privacy" | "startup" | "network" | "events" | "scanner">("audit");
-  const [workbenchSubTab, setWorkbenchSubTab] = useState<"evidence" | "baseline" | "audit">("evidence");
+  const [workbenchSubTab, setWorkbenchSubTab] = useState<
+    "evidence" | "baseline" | "audit" | "hardening" | "alerts" | "ioc" | "reports"
+  >("evidence");
   const [toolsSubTab, setToolsSubTab] = useState<"booster" | "privacy">("booster");
 
   const handleNavigate = useCallback((tab: NavTab, subTab?: string) => {
@@ -196,7 +199,9 @@ export default function App() {
     } else if (tab === "security" && subTab) {
       setSecuritySubTab(subTab as "audit" | "watchdog" | "firewall" | "dns" | "lan" | "threats" | "privacy" | "startup" | "network" | "events" | "scanner");
     } else if (tab === "workbench" && subTab) {
-      setWorkbenchSubTab(subTab as "evidence" | "baseline" | "audit");
+      setWorkbenchSubTab(
+        subTab as "evidence" | "baseline" | "audit" | "hardening" | "alerts" | "ioc" | "reports"
+      );
     } else if (tab === "tools" && subTab) {
       setToolsSubTab(subTab as "booster" | "privacy");
     }
@@ -486,6 +491,52 @@ export default function App() {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4500);
   }, []);
+
+  useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | null = null;
+    const beep = () => {
+      try {
+        const Ctx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.04;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+        osc.onended = () => {
+          void ctx.close();
+        };
+      } catch {
+        // ignore: sound is best-effort
+      }
+    };
+    listen<AlertEvent>("mydevice://custom-alert", (event) => {
+      if (disposed) return;
+      const p = event.payload;
+      if (!p) return;
+      if (p.toast !== false) {
+        pushToast("info", `${p.ruleName}: ${p.message}`);
+      }
+      if (p.sound) beep();
+    })
+      .then((fn) => {
+        if (disposed) fn();
+        else unlisten = fn;
+      })
+      .catch(() => {});
+    return () => {
+      disposed = true;
+      if (unlisten) unlisten();
+    };
+  }, [pushToast]);
 
   const dismissToast = useCallback((id: number) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));

@@ -1935,6 +1935,7 @@ mod imp {
                         state: tcp_state_name(row.dw_state).into(),
                         pid: row.dw_owning_pid,
                         process_name: proc_name(row.dw_owning_pid),
+                        ioc_matches: Vec::new(),
                     });
                 }
             }
@@ -1979,6 +1980,7 @@ mod imp {
                         state: tcp_state_name(row.dw_state).into(),
                         pid: row.dw_owning_pid,
                         process_name: proc_name(row.dw_owning_pid),
+                        ioc_matches: Vec::new(),
                     });
                 }
             }
@@ -2023,6 +2025,7 @@ mod imp {
                         state: "LISTENING".into(),
                         pid: row.dw_owning_pid,
                         process_name: proc_name(row.dw_owning_pid),
+                        ioc_matches: Vec::new(),
                     });
                 }
             }
@@ -2067,6 +2070,7 @@ mod imp {
                         state: "LISTENING".into(),
                         pid: row.dw_owning_pid,
                         process_name: proc_name(row.dw_owning_pid),
+                        ioc_matches: Vec::new(),
                     });
                 }
             }

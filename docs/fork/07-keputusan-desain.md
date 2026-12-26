@@ -45,13 +45,17 @@ MIT mewajibkan sertakan copyright & izin; jangan hapus `LICENSE`/atribusi. Boleh
   - `tauri-plugin-updater` masih terdaftar di builder Rust tetapi tidak dipanggil; boleh dibersihkan saat polish.
 - **Konsekuensi:** rilis fork diperbarui manual. Bila nanti ingin auto-update, buat endpoint + keypair minisign milik fork sendiri; jangan pakai pubkey/endpoint upstream.
 
-### D9 — Pemisahan data lokal fork
+### D9 - Pemisahan data lokal fork
 Data fitur fork disimpan di `%LOCALAPPDATA%\SandiDesk\`:
 
-- `audit\actions-YYYY-MM.jsonl` — Audit Trail append-only (bulan mengikuti UTC pada `ts`);
-- `baselines\b-YYYYMMDD-HHMMSS.json` — Baseline Snapshot;
-- `evidence\EP-YYYYMMDD-HHMMSS\` — Evidence Pack (`report.html`, `data.json`, `manifest.json`, `manifest.sha256`);
-- `reports\` — ekspor laporan (diff baseline, audit CSV/JSON, laporan kesehatan).
+- `audit\actions-YYYY-MM.jsonl` - Audit Trail append-only (bulan mengikuti UTC pada `ts`);
+- `baselines\b-YYYYMMDD-HHMMSS.json` - Baseline Snapshot;
+- `evidence\EP-YYYYMMDD-HHMMSS\` - Evidence Pack (`report.html`, `data.json`, `manifest.json`, `manifest.sha256`);
+- `reports\` - ekspor laporan (diff baseline, audit CSV/JSON, laporan kesehatan, CSV proses/koneksi/startup).
+- `hardening\` - backup perubahan registry hardening (`backups.json`) + referensi kebijakan (`reference.txt`).
+- `alerts\` - konfigurasi aturan alert (`rules.json`).
+- `ioc\` - watchlist IOC lokal (`watchlist.json`).
+- `templates\` - template kop/footer laporan (`report.json`).
 
 Konsekuensi: data fork tidak bercampur dengan data upstream `%LOCALAPPDATA%\MyDevice\`; folder dibuat otomatis saat fitur pertama kali dipakai. Tidak ada telemetry atau unggahan otomatis.
 

@@ -229,6 +229,8 @@ pub struct NetworkConnection {
     pub state: String,
     pub pid: u32,
     pub process_name: String,
+    #[serde(default)]
+    pub ioc_matches: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -303,6 +305,8 @@ pub struct FileSecurityReport {
     pub signature_status: String,
     pub signer: string_alias::Str,
     pub virustotal_url: String,
+    #[serde(default)]
+    pub ioc_matches: Vec<String>,
     pub vt_result: Option<VirusTotalSummary>,
 }
 

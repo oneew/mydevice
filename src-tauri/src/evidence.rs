@@ -5,6 +5,7 @@
 
 use crate::audit_log::{self, AuditEntry};
 use crate::baseline::{self, BaselineSummary};
+use crate::hardening::{self, HardeningReport};
 use crate::models::{
     FirewallRuleItem, HardwareSpec, HostsReport, InstalledApp, NetworkConnection,
     NetworkDiagnostics, PowerPlanInfo, PrivacyTweakItem, ScheduledTaskItem, SecurityAuditReport,
@@ -84,6 +85,8 @@ pub struct EvidenceData {
     pub system_snapshot: Option<SystemSnapshot>,
     pub hardware_spec: Option<HardwareSpec>,
     pub security_audit: Option<SecurityAuditReport>,
+    #[serde(default)]
+    pub hardening: Option<HardeningReport>,
     pub startup_items: Vec<StartupItem>,
     pub scheduled_tasks: Vec<ScheduledTaskItem>,
     pub network_connections: Vec<NetworkConnection>,
@@ -155,6 +158,7 @@ struct Collected {
     snapshot: Option<SystemSnapshot>,
     hardware: Option<HardwareSpec>,
     security_audit: Option<SecurityAuditReport>,
+    hardening: Option<HardeningReport>,
     startup_items: Vec<StartupItem>,
     scheduled_tasks: Vec<ScheduledTaskItem>,
     network_connections: Vec<NetworkConnection>,
@@ -461,6 +465,7 @@ fn redact_collected(
         system_snapshot: c.snapshot,
         hardware_spec: c.hardware,
         security_audit: c.security_audit,
+        hardening: c.hardening,
         startup_items: c.startup_items,
         scheduled_tasks: c.scheduled_tasks,
         network_connections: c.network_connections,
@@ -525,13 +530,17 @@ fn collect_raw(state: &Mutex<MonitorState>) -> (Collected, Vec<String>) {
     }
     let audit = security::run_security_audit();
     c.security_audit = Some(audit);
+    c.hardening = Some(hardening::run_hardening_checklist());
     c.startup_items = security::list_startup_items();
     match security::list_scheduled_tasks() {
         Ok(v) => c.scheduled_tasks = v,
         Err(e) => warnings.push(format!("scheduledTasks: {e}")),
     }
     match security::list_network_connections(state) {
-        Ok(v) => c.network_connections = v,
+        Ok(mut v) => {
+            crate::ioc::annotate_connections(&mut v);
+            c.network_connections = v;
+        }
         Err(e) => warnings.push(format!("networkConnections: {e}")),
     }
     c.network_diagnostics = Some(security::get_network_diagnostics());
@@ -615,6 +624,10 @@ fn header_label(en: bool, id: &str) -> &str {
         "Ukuran" => "Size",
         "Deskripsi" => "Description",
         "Kategori" => "Category",
+        "Pemeriksaan" => "Check",
+        "Kondisi" => "Current",
+        "Rekomendasi" => "Recommendation",
+        "Watchlist" => "Watchlist",
         "Baris" => "Line",
         "Alasan" => "Reason",
         "Dibuat" => "Created",
@@ -735,7 +748,10 @@ pub fn render_report_html(data: &EvidenceData, en: bool) -> String {
         "@media print{body{background:#fff}.page{max-width:none;padding:0}.card,section,table{break-inside:avoid-page}}",
         "@page{margin:14mm}",
     ));
+    h.push_str(crate::reports::TEMPLATE_CSS);
     h.push_str("</style></head><body><div class=\"page\">");
+    let report_tpl = crate::reports::load_template();
+    h.push_str(&crate::reports::template_header_html(&report_tpl, en));
 
     // Header
     h.push_str("<header><div class=\"kicker\">SANDIDESK · EVIDENCE PACK</div><h1>");
@@ -936,8 +952,57 @@ pub fn render_report_html(data: &EvidenceData, en: bool) -> String {
     }
     h.push_str("</section>");
 
-    // 2. Sistem
+    // 2. Hardening Checklist (F4)
     h.push_str("<section><h2>2. ");
+    h.push_str(tr(en, "Hardening Checklist", "Hardening Checklist"));
+    h.push_str("</h2>");
+    if let Some(hd) = &data.hardening {
+        let c = &hd.counts;
+        h.push_str(&format!(
+            "<p class=\"muted\"><strong>{}: {}/100</strong> &middot; OK {} &middot; {} {} &middot; {} {} &middot; {} {}</p>",
+            tr(en, "Skor hardening", "Hardening score"),
+            hd.score,
+            c.ok,
+            tr(en, "Rekomendasi", "Recommend"),
+            c.recommend,
+            tr(en, "Gagal", "Fail"),
+            c.fail,
+            tr(en, "Tidak diketahui", "Unknown"),
+            c.unknown
+        ));
+        if !hd.policy_reference.trim().is_empty() {
+            h.push_str(&format!(
+                "<p class=\"muted\">{}: {}</p>",
+                tr(en, "Referensi kebijakan", "Policy reference"),
+                esc(&hd.policy_reference)
+            ));
+        }
+        let rows: Vec<Vec<String>> = hd
+            .items
+            .iter()
+            .map(|it| {
+                vec![
+                    it.category.clone(),
+                    it.title.clone(),
+                    it.status.clone(),
+                    it.current.clone(),
+                    it.recommendation.clone(),
+                ]
+            })
+            .collect();
+        h.push_str(&html_table(
+            en,
+            &["Kategori", "Pemeriksaan", "Status", "Kondisi", "Rekomendasi"],
+            &rows,
+            &[],
+        ));
+    } else {
+        h.push_str(&empty_note(en));
+    }
+    h.push_str("</section>");
+
+    // 3. Sistem
+    h.push_str("<section><h2>3. ");
     h.push_str(tr(en, "Identitas & Spesifikasi Sistem", "System Identity & Specifications"));
     h.push_str("</h2>");
     let mut sys_rows: Vec<(String, String)> = Vec::new();
@@ -1034,8 +1099,8 @@ pub fn render_report_html(data: &EvidenceData, en: bool) -> String {
     }
     h.push_str("</section>");
 
-    // 3. Startup & scheduled tasks
-    h.push_str("<section><h2>3. ");
+    // 4. Startup & scheduled tasks
+    h.push_str("<section><h2>4. ");
     h.push_str(tr(en, "Startup & Scheduled Tasks", "Startup & Scheduled Tasks"));
     h.push_str("</h2><h3>");
     h.push_str(tr(en, "Startup Item", "Startup Items"));
@@ -1078,8 +1143,8 @@ pub fn render_report_html(data: &EvidenceData, en: bool) -> String {
     }
     h.push_str("</section>");
 
-    // 4. Jaringan
-    h.push_str("<section><h2>4. ");
+    // 5. Jaringan
+    h.push_str("<section><h2>5. ");
     h.push_str(tr(en, "Jaringan & Firewall", "Network & Firewall"));
     h.push_str("</h2>");
     if let Some(d) = &data.network_diagnostics {
@@ -1131,9 +1196,10 @@ pub fn render_report_html(data: &EvidenceData, en: bool) -> String {
                 c.state.clone(),
                 c.pid.to_string(),
                 c.process_name.clone(),
+                c.ioc_matches.join(" | "),
             ]
         }).collect();
-        h.push_str(&html_table(en, &["Protokol", "Lokal", "Remote", "State", "PID", "Proses"], &rows, &[1, 2, 4]));
+        h.push_str(&html_table(en, &["Protokol", "Lokal", "Remote", "State", "PID", "Proses", "Watchlist"], &rows, &[1, 2, 4]));
         h.push_str(&cap_note(en, shown, data.network_connections.len()));
     }
     h.push_str("<h3>");
@@ -1156,8 +1222,8 @@ pub fn render_report_html(data: &EvidenceData, en: bool) -> String {
     }
     h.push_str("</section>");
 
-    // 5. Aplikasi terpasang
-    h.push_str("<section><h2>5. ");
+    // 6. Aplikasi terpasang
+    h.push_str("<section><h2>6. ");
     h.push_str(tr(en, "Aplikasi Terpasang", "Installed Applications"));
     h.push_str(&format!(" ({})</h2>", data.installed_apps.len()));
     if data.installed_apps.is_empty() {
@@ -1178,8 +1244,8 @@ pub fn render_report_html(data: &EvidenceData, en: bool) -> String {
     }
     h.push_str("</section>");
 
-    // 6. Privasi & power
-    h.push_str("<section><h2>6. ");
+    // 7. Privasi & power
+    h.push_str("<section><h2>7. ");
     h.push_str(tr(en, "Privasi & Power Plan", "Privacy & Power Plans"));
     h.push_str("</h2><h3>");
     h.push_str(tr(en, "Tweak Privasi", "Privacy Tweaks"));
@@ -1212,8 +1278,8 @@ pub fn render_report_html(data: &EvidenceData, en: bool) -> String {
     }
     h.push_str("</section>");
 
-    // 7. Hosts
-    h.push_str("<section><h2>7. ");
+    // 8. Hosts
+    h.push_str("<section><h2>8. ");
     h.push_str(tr(en, "File Hosts", "Hosts File"));
     h.push_str("</h2>");
     if let Some(hosts) = &data.hosts {
@@ -1250,8 +1316,8 @@ pub fn render_report_html(data: &EvidenceData, en: bool) -> String {
     }
     h.push_str("</section>");
 
-    // 8. Baseline tersimpan
-    h.push_str("<section><h2>8. ");
+    // 9. Baseline tersimpan
+    h.push_str("<section><h2>9. ");
     h.push_str(tr(en, "Baseline Tersimpan", "Stored Baselines"));
     h.push_str(&format!(" ({})</h2>", data.baselines.len()));
     if data.baselines.is_empty() {
@@ -1275,8 +1341,8 @@ pub fn render_report_html(data: &EvidenceData, en: bool) -> String {
     }
     h.push_str("</section>");
 
-    // 9. Audit trail terbaru
-    h.push_str("<section><h2>9. ");
+    // 10. Audit trail terbaru
+    h.push_str("<section><h2>10. ");
     h.push_str(tr(en, "Audit Trail Terbaru", "Recent Audit Trail"));
     h.push_str(&format!(" ({})</h2>", data.recent_audit.len()));
     if data.recent_audit.is_empty() {
@@ -1320,6 +1386,8 @@ pub fn render_report_html(data: &EvidenceData, en: bool) -> String {
         env!("CARGO_PKG_VERSION"),
         tr(en, "Dibuat lokal tanpa telemetry.", "Generated locally without telemetry.")
     ));
+    // Template laporan (opsional dari user): catatan footer
+    h.push_str(&crate::reports::template_footer_html(&report_tpl));
     h.push_str("</footer></div></body></html>");
     h
 }

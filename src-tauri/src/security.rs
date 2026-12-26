@@ -1187,6 +1187,7 @@ pub fn list_network_connections(state: &Mutex<MonitorState>) -> Result<Vec<Netwo
                 state: state_str,
                 pid,
                 process_name: proc_name,
+                ioc_matches: Vec::new(),
             });
         } else if cols[0] == "UDP" && cols.len() >= 4 {
             let (l_host, l_port) = split_host_port(cols[1]);
@@ -1205,6 +1206,7 @@ pub fn list_network_connections(state: &Mutex<MonitorState>) -> Result<Vec<Netwo
                 state: "LISTEN/OPEN".into(),
                 pid,
                 process_name: proc_name,
+                ioc_matches: Vec::new(),
             });
         }
     }
@@ -1468,6 +1470,7 @@ foreach ($raw in $__md_lines) {
                 format!("Tanda tangan digital tidak valid ({})", sig)
             });
         }
+        reasons.extend(crate::ioc::match_path_reasons(&exe));
 
         if !reasons.is_empty() {
             let risk_level = if (lower.contains("\\temp\\") || lower.contains("\\public\\"))
@@ -1995,6 +1998,7 @@ if ($p.Length -gt 0) {
         };
 
         let virustotal_url = format!("https://www.virustotal.com/gui/file/{}", sha256);
+        let ioc_matches = crate::ioc::match_file_reasons(&sha256, &file_name);
 
         Ok(FileSecurityReport {
             path: path_clone,
@@ -2007,6 +2011,7 @@ if ($p.Length -gt 0) {
             signature_status,
             signer,
             virustotal_url,
+            ioc_matches,
             vt_result: None,
         })
     })

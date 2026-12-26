@@ -840,8 +840,11 @@ fn report_diff_html(report: &BaselineDiffReport, en: bool) -> String {
         "footer{margin-top:26px;padding-top:10px;border-top:1px solid #cbd5e1;color:#64748b;font-size:11px}",
         "@media print{body{background:#fff}.page{max-width:none;padding:0}section{break-inside:auto}}",
     ));
+    h.push_str(crate::reports::TEMPLATE_CSS);
     h.push_str("</style></head><body><div class=\"page\">");
-    h.push_str("<header><h1>SandiDesk — ");
+    let report_tpl = crate::reports::load_template();
+    h.push_str(&crate::reports::template_header_html(&report_tpl, en));
+    h.push_str("<header><h1>SandiDesk - ");
     h.push_str(txt("Laporan Drift Baseline", "Baseline Drift Report"));
     h.push_str("</h1><p>");
     h.push_str(txt("Perbandingan snapshot konfigurasi sistem", "Configuration snapshot comparison"));
@@ -945,6 +948,7 @@ fn report_diff_html(report: &BaselineDiffReport, en: bool) -> String {
     h.push_str(env!("CARGO_PKG_VERSION"));
     h.push_str(" · ");
     h.push_str(txt("Laporan dibuat lokal tanpa telemetry.", "Report generated locally without telemetry."));
+    h.push_str(&crate::reports::template_footer_html(&report_tpl));
     h.push_str("</footer></div></body></html>");
     h
 }

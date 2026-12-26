@@ -189,6 +189,7 @@ export interface NetworkConnection {
   state: string;
   pid: number;
   processName: string;
+  iocMatches: string[];
 }
 
 export interface SuspiciousProcess {
@@ -260,6 +261,7 @@ export interface FileSecurityReport {
   signatureStatus: string;
   signer: string;
   virustotalUrl: string;
+  iocMatches: string[];
   vtResult: VirusTotalSummary | null;
 }
 
@@ -953,4 +955,151 @@ export interface EvidencePackSummary {
   manifestSha256: string;
   sizeBytes: number;
   redactedFields: string[];
+}
+
+// ---------------------------------------------------------------------------
+// Fase 3 - F4 Hardening Checklist, F5 Custom Alert Rules, F6 IOC Watchlist, F7 Template & CSV
+// ---------------------------------------------------------------------------
+
+export type WorkbenchTab =
+  | "evidence"
+  | "baseline"
+  | "audit"
+  | "hardening"
+  | "alerts"
+  | "ioc"
+  | "reports";
+
+export interface HardeningCounts {
+  ok: number;
+  recommend: number;
+  fail: number;
+  unknown: number;
+}
+
+export interface HardeningItem {
+  id: string;
+  category: string;
+  title: string;
+  description: string;
+  status: "ok" | "recommend" | "fail" | "unknown";
+  current: string;
+  recommendation: string;
+  fixable: boolean;
+  revertible: boolean;
+  reference: string;
+}
+
+export interface HardeningReport {
+  schema: number;
+  generatedAt: string;
+  score: number;
+  isAdmin: boolean;
+  counts: HardeningCounts;
+  policyReference: string;
+  items: HardeningItem[];
+  warnings: string[];
+}
+
+export interface HardeningFixResult {
+  itemId: string;
+  changed: boolean;
+  message: string;
+  revertible: boolean;
+}
+
+export interface AlertActions {
+  toast: boolean;
+  audit: boolean;
+  notify: boolean;
+  sound: boolean;
+}
+
+export type AlertRuleKind =
+  | "cpu"
+  | "ram"
+  | "temp"
+  | "diskFreeGb"
+  | "battery"
+  | "processFromTemp"
+  | "newListeningPort"
+  | "hostsChanged"
+  | "startupChanged"
+  | "baselineDrift";
+
+export interface AlertRule {
+  id: string;
+  name: string;
+  enabled: boolean;
+  kind: AlertRuleKind;
+  threshold: number | null;
+  durationSecs: number;
+  cooldownSecs: number;
+  actions: AlertActions;
+}
+
+export interface AlertRulesConfig {
+  schema: number;
+  enabled: boolean;
+  rules: AlertRule[];
+}
+
+export interface AlertEvent {
+  ruleId: string;
+  ruleName: string;
+  kind: string;
+  severity: string;
+  message: string;
+  ts: string;
+  toast: boolean;
+  sound: boolean;
+}
+
+export interface IocEntry {
+  id: string;
+  sha256: string;
+  filename: string;
+  port: number | null;
+  remoteIp: string;
+  note: string;
+  source: string;
+  addedAt: string;
+}
+
+export interface IocWatchlist {
+  schema: number;
+  updatedAt: string;
+  entries: IocEntry[];
+}
+
+export interface IocImportResult {
+  added: number;
+  updated: number;
+  skipped: number;
+  total: number;
+  warnings: string[];
+}
+
+export interface IocMatch {
+  kind: string;
+  value: string;
+  note: string;
+  target: string;
+}
+
+export interface IocScanReport {
+  scannedAt: string;
+  processesScanned: number;
+  connectionsScanned: number;
+  entries: number;
+  matches: IocMatch[];
+  warnings: string[];
+}
+
+export interface ReportTemplate {
+  organization: string;
+  unit: string;
+  examiner: string;
+  reference: string;
+  footerNote: string;
 }

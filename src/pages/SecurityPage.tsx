@@ -1783,6 +1783,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     <th className="py-2.5 px-3">Local</th>
                     <th className="py-2.5 px-3">Remote</th>
                     <th className="py-2.5 px-4">Status</th>
+                    <th className="py-2.5 px-3">IOC</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 font-mono text-[11px]">
@@ -1811,6 +1812,26 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                         >
                           {c.state}
                         </span>
+                      </td>
+                      <td className="py-2 px-3 font-sans">
+                        {c.iocMatches?.length ? (
+                          <div className="space-y-1 min-w-[180px]">
+                            {c.iocMatches.slice(0, 2).map((m, mi) => (
+                              <div
+                                key={mi}
+                                className="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 break-words"
+                                title={m}
+                              >
+                                {m}
+                              </div>
+                            ))}
+                            {c.iocMatches.length > 2 && (
+                              <div className="text-[9px] text-rose-300">+{c.iocMatches.length - 2}</div>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-slate-600">—</span>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -2005,6 +2026,26 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                   {en ? "Open on VirusTotal" : "Buka di VirusTotal"}
                 </button>
               </div>
+
+              {fileReport.iocMatches?.length > 0 && (
+                <div className="rounded-md p-4 border border-rose-500/40 bg-rose-950/35 text-xs space-y-2">
+                  <div className="font-bold text-rose-200">
+                    {en ? "Watchlist IOC match detected" : "Kecocokan Watchlist IOC terdeteksi"}
+                  </div>
+                  <ul className="space-y-1 text-rose-100/90">
+                    {fileReport.iocMatches.map((m, i) => (
+                      <li key={i} className="font-mono text-[11px] break-words">
+                        &bull; {m}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="text-[10px] text-rose-200/70">
+                    {en
+                      ? "Indicator match is not automatic proof of compromise. Verify manually."
+                      : "Kecocokan indikator bukan bukti kompromi otomatis. Verifikasi manual."}
+                  </div>
+                </div>
+              )}
 
               {fileReport.vtResult && (
                 <div

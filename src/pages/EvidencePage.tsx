@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  BellRing,
   Calendar,
   CheckCircle2,
   Clock,
   Download,
   EyeOff,
   FileCheck2,
+  FileSpreadsheet,
   FileText,
   FolderOpen,
   GitCompare,
@@ -14,8 +16,10 @@ import {
   Loader2,
   Lock,
   Plus,
+  Radar,
   RefreshCw,
   Search,
+  Shield,
   ShieldCheck,
   Trash2,
 } from "lucide-react";
@@ -27,10 +31,13 @@ import type {
   BaselineSummary,
   EvidencePackResult,
   EvidencePackSummary,
+  WorkbenchTab,
 } from "../types";
 import { formatBytes } from "../utils/format";
-
-type WorkbenchTab = "evidence" | "baseline" | "audit";
+import { AlertsPanel } from "./workbench/AlertsPanel";
+import { HardeningPanel } from "./workbench/HardeningPanel";
+import { IocPanel } from "./workbench/IocPanel";
+import { ReportsPanel } from "./workbench/ReportsPanel";
 
 interface EvidencePageProps {
   language?: AppLanguage;
@@ -1510,6 +1517,10 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
     { id: "evidence", label: en ? "Evidence Pack" : "Evidence Pack", icon: FileCheck2 },
     { id: "baseline", label: en ? "Baseline & Drift" : "Baseline & Drift", icon: GitCompare },
     { id: "audit", label: en ? "Audit Trail" : "Audit Trail", icon: History },
+    { id: "hardening", label: en ? "Hardening" : "Hardening", icon: Shield },
+    { id: "alerts", label: en ? "Alert Rules" : "Aturan Alert", icon: BellRing },
+    { id: "ioc", label: en ? "IOC Watchlist" : "Watchlist IOC", icon: Radar },
+    { id: "reports", label: en ? "Reports & CSV" : "Laporan & CSV", icon: FileSpreadsheet },
   ];
 
   return (
@@ -1522,8 +1533,8 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
             {en
-              ? "Case-ready evidence packs, configuration drift baselines, and a local audit trail of every system-changing action."
-              : "Paket bukti siap kasus, baseline drift konfigurasi, dan audit trail lokal untuk setiap aksi yang mengubah sistem."}
+              ? "Case-ready evidence packs, configuration drift baselines, hardening checks, custom alerts, IOC watchlist, and a local audit trail."
+              : "Paket bukti siap kasus, baseline drift konfigurasi, checklist hardening, alert kustom, watchlist IOC, dan audit trail lokal."}
           </p>
         </div>
         <div className="flex flex-wrap rounded-md bg-slate-900 border border-slate-800 p-0.5 text-xs font-semibold">
@@ -1552,6 +1563,12 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
       {tab === "evidence" && renderEvidence()}
       {tab === "baseline" && renderBaseline()}
       {tab === "audit" && renderAudit()}
+      {tab === "hardening" && (
+        <HardeningPanel en={en} onToast={onToast} onOpenEvidence={() => setTab("evidence")} />
+      )}
+      {tab === "alerts" && <AlertsPanel en={en} onToast={onToast} />}
+      {tab === "ioc" && <IocPanel en={en} onToast={onToast} />}
+      {tab === "reports" && <ReportsPanel en={en} onToast={onToast} />}
     </div>
   );
 };
