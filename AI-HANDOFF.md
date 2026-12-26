@@ -1,7 +1,7 @@
 # AI-HANDOFF — MyDevice Sandiman Fork
 
 > **Baca file ini pertama kali** jika kamu AI / sesi baru yang melanjutkan proyek ini.
-> Terakhir diperbarui: 2026-12-26 (sesi awal, branch `docs/sandiman-foundation`).
+> Terakhir diperbarui: 2026-12-26 (sesi 2: refactor UI + instalasi toolchain).
 
 ## 1. Siapa user & tujuannya
 
@@ -27,7 +27,7 @@ Detail ADR: `docs/fork/07-keputusan-desain.md`.
 
 - Lokasi: `C:\Users\Administrator\mydevice-sandiman`
 - Basis: upstream **v3.2.0**, commit `680ce2fd31c5d67e44d235931753666fb4e7dc5f` (20 Des 2026)
-- Branch aktif: `docs/sandiman-foundation`
+- Branch aktif: `refactor/ui-native-console` (berbasis `docs/sandiman-foundation`, commit `d1a7b33`)
 - `main` = mirror upstream (belum diubah). **Jangan commit/push langsung ke `main`** (lihat `AGENTS.md`).
 - Remote `origin` masih menunjuk `https://github.com/mosyahi/mydevice.git`. **Ganti/hapus** sebelum membuat repo pribadi.
 
@@ -40,11 +40,13 @@ Detail ADR: `docs/fork/07-keputusan-desain.md`.
 - [x] Roadmap → `docs/fork/05-roadmap.md`
 - [x] Panduan lingkungan build + skrip `scripts/setup-toolchain.ps1` → `docs/fork/06-lingkungan-build.md`
 - [x] Dokumen keputusan → `docs/fork/07-keputusan-desain.md`
+- [x] **Refactor UI "native console"** (branch `refactor/ui-native-console`): 19 file di `src/` — hapus semua gradient dekoratif, backdrop-blur, shadow besar, animate-pulse, rounded 2xl/xl → panel datar `rounded-md` (modal `rounded-lg`), 1 aksen aksi (accent-600 + teks putih), badge persegi. **Mode gelap/terang (`html.light-theme` di `src/index.css`) dan dwibahasa ID/EN tetap utuh** (dicek lewat variabel CSS). `npm run build` sukses.
 
 ## 5. Langkah berikutnya (urutan)
 
-1. **Verifikasi lingkungan**: jalankan `scripts/setup-toolchain.ps1` (Rust + MSVC Build Tools), lalu `npm install`, `npm run build`, `cd src-tauri && cargo check --all-targets && cargo test --lib`.
-2. **Jalankan baseline app**: `npm run tauri dev`; cek fitur yang sudah ada sebelum mengubah.
+1. **Verifikasi lingkungan**: skrip `scripts/setup-toolchain.ps1` sudah dijalankan — Rustup (`rustc 1.101.0`) terpasang; VS 2022 Build Tools (workload VCTools) **masih dalam proses instalasi** saat sesi ini berakhir. Cek `vswhere`; setelah selesai jalankan `cd src-tauri && cargo check --all-targets && cargo test --lib`. `npm install` + `npm run build` sudah sukses.
+2. **Jalankan baseline app**: `npm run tauri dev`; cek tampilan baru di **mode gelap & terang** (toggle di Settings) + fitur yang sudah ada sebelum mengubah.
+   - Catatan: sesi 2 membuat `npm install`, jadi `node_modules/` sudah ada; `dist/` hasil build juga ada (untracked, jangan di-commit).
 3. **Fase 2** (lihat roadmap): Evidence Pack, Baseline Snapshot & Diff, Audit Trail lokal.
 4. **Fase 3**: Hardening Checklist, Custom Alert Rules, IOC Watchlist.
 5. **Fase 4**: MCP server lokal → BYOK AI assistant.
