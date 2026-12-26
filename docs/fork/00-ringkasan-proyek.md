@@ -2,7 +2,8 @@
 
 ## Identitas
 
-- **Nama kerja:** MyDevice Sandiman Edition (nama final belum diputuskan)
+- **Nama produk:** **SandiDesk** — "Meja Kerja Sandiman" (fork pribadi MyDevice)
+- **Identifier Tauri:** `io.github.oneew.sandidesk`; package/crate `sandidesk` (`sandidesk_lib`)
 - **Basis:** fork pribadi dari [`mosyahi/mydevice`](https://github.com/mosyahi/mydevice) v3.2.0, commit `680ce2fd31c5d67e44d235931753666fb4e7dc5f` (20 Des 2026)
 - **Lisensi:** MIT (tetap dipertahankan, atribusi upstream wajib)
 - **Lokasi kerja:** `C:\Users\Administrator\mydevice-sandiman`
@@ -34,12 +35,13 @@ Prinsip:
 | Item | Status |
 |---|---|
 | Audit keamanan upstream | ✅ selesai (statis) |
-| Fork lokal + branch dokumen | ✅ `docs/sandiman-foundation` |
+| Fork lokal + dokumen | ✅ `docs/fork/` + `AI-HANDOFF.md` |
 | Dokumen spesifikasi & roadmap | ✅ lengkap di folder ini |
 | Skrip instalasi toolchain | ✅ `scripts/setup-toolchain.ps1` |
-| Toolchain Rust + MSVC | ⏳ dijalankan setelah dokumen selesai (lihat `06-lingkungan-build.md`) |
-| Baseline build & test upstream | ⬜ belum |
-| Fitur baru Fase 2+ | ⬜ belum |
+| Toolchain Rust + MSVC + build/test | ✅ `npm run build` sukses; `cargo test --lib` **73 passed** |
+| Rebranding SandiDesk + updater nonaktif | ✅ commit `8455d4f` (ADR D7) |
+| Fase 2: Evidence Pack, Baseline & Drift, Audit Trail | ✅ commit `6a095da`; terverifikasi runtime |
+| Fase 3+: Hardening, Alert Rules, IOC, MCP/AI | ⬜ berikutnya |
 
 ## Daftar dokumen
 

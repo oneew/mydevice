@@ -10,8 +10,9 @@ Format singkat: ID, tanggal, keputusan, status, alasan, konsekuensi.
 | D4 | 2026-12-26 | Integrasi AI bersifat opsional: offline-first, BYOK / lokal (MCP read-only, Ollama), default mati, redaksi sebelum kirim | Diterima |
 | D5 | 2026-12-26 | Lisensi tetap MIT + atribusi upstream | Diterima |
 | D6 | 2026-12-26 | Toolchain dipasang lewat skrip `scripts/setup-toolchain.ps1` (winget: rustup + VS Build Tools VCTools) | Diterima |
-| D7 | 2026-12-26 | Nama produk final, identifier Tauri, dan kebijakan updater fork | **Menunggu keputusan** |
+| D7 | 2026-12-26 | Produk **SandiDesk** (tagline "Meja Kerja Sandiman"), identifier `io.github.oneew.sandidesk`, updater upstream dinonaktifkan | Diterima |
 | D8 | 2026-12-26 | Fitur AI: mulai dari MCP server stdio read-only sebelum panel assistant | Diterima (rencana) |
+| D9 | 2026-12-26 | Data fork dipisah di `%LOCALAPPDATA%\SandiDesk\`; Evidence Pack, Baseline, Audit Trail, dan laporan disimpan lokal di sana | Diterima |
 
 ## Detail
 
@@ -31,8 +32,30 @@ Tidak ada telemetry atau upload otomatis. Data keluar hanya saat user menekan ak
 ### D5 — Lisensi
 MIT mewajibkan sertakan copyright & izin; jangan hapus `LICENSE`/atribusi. Boleh menambah copyright fork.
 
-### D7 — Yang perlu diputuskan sebelum rilis (pending)
-- Nama produk (mis. "MyDevice Sandiman" / nama lain) dan ikon.
-- Identifier Tauri (mis. `id.sandiman.mydevice`) agar tidak bentrok dengan upstream.
-- Updater: (a) nonaktifkan, (b) ganti endpoint ke repo pribadi + generate keypair minisign sendiri, (c) biarkan mengarah ke upstream (tidak disarankan: bisa menimpa fork dengan rilis upstream).
-- Repo hosting pribadi (GitHub private / Git server lokal) untuk remote `origin`.
+### D7 — Identitas SandiDesk & updater nonaktif
+- **Nama produk:** SandiDesk; judul window `SandiDesk - Meja Kerja Sandiman`; tagline "Meja Kerja Sandiman".
+- **Kode:** package npm `sandidesk`, crate Rust `sandidesk` (`sandidesk_lib`), identifier Tauri `io.github.oneew.sandidesk`. Tidak bentrok dengan instalasi upstream.
+- **Atribusi:** footer/Help menyebut fork pribadi MyDevice (MIT); link upstream (repo, issues, Saweria, statistik komunitas) masih dipertahankan.
+- **Ikon:** masih memakai aset logo upstream. Desain ikon pengganti adalah pekerjaan polish terpisah.
+- **Updater upstream dinonaktifkan** (commit `8455d4f`):
+  - `plugins.updater.endpoints` di `tauri.conf.json` = `[]`;
+  - izin `updater:default` dihapus dari `capabilities/default.json`;
+  - `check_github_updates` mengembalikan pesan "diperbarui manual" tanpa jaringan;
+  - efek `check()` di frontend dihapus agar tidak pernah menawarkan rilis upstream.
+  - `tauri-plugin-updater` masih terdaftar di builder Rust tetapi tidak dipanggil; boleh dibersihkan saat polish.
+- **Konsekuensi:** rilis fork diperbarui manual. Bila nanti ingin auto-update, buat endpoint + keypair minisign milik fork sendiri; jangan pakai pubkey/endpoint upstream.
+
+### D9 — Pemisahan data lokal fork
+Data fitur fork disimpan di `%LOCALAPPDATA%\SandiDesk\`:
+
+- `audit\actions-YYYY-MM.jsonl` — Audit Trail append-only (bulan mengikuti UTC pada `ts`);
+- `baselines\b-YYYYMMDD-HHMMSS.json` — Baseline Snapshot;
+- `evidence\EP-YYYYMMDD-HHMMSS\` — Evidence Pack (`report.html`, `data.json`, `manifest.json`, `manifest.sha256`);
+- `reports\` — ekspor laporan (diff baseline, audit CSV/JSON, laporan kesehatan).
+
+Konsekuensi: data fork tidak bercampur dengan data upstream `%LOCALAPPDATA%\MyDevice\`; folder dibuat otomatis saat fitur pertama kali dipakai. Tidak ada telemetry atau unggahan otomatis.
+
+### D lainnya — masih terbuka
+- Repo hosting pribadi (GitHub private / Git server lokal) untuk remote `origin`; saat ini `origin` masih menunjuk `mosyahi/mydevice`.
+- Desain ikon pengganti dan pembersihan plugin updater yang tidak terpakai.
+- Keputusan API key AI / penyedia saat Fase 4 dimulai.

@@ -21,10 +21,10 @@ mydevice-sandiman/
 ├─ scripts/setup-toolchain.ps1
 ├─ src/                     ← frontend React/TS
 │  ├─ api.ts                ← wrapper invoke() semua Tauri command
-│  ├─ types.ts              ← tipe data bersama
-│  ├─ App.tsx               ← routing tab, settings, updater, tray events
+│  ├─ types.ts              ← tipe data bersama + tipe workbench Fase 2
+│  ├─ App.tsx               ← routing tab, settings, tray events (updater check dihapus)
 │  ├─ utils/{format,i18n}.ts
-│  ├─ pages/                ← Dashboard, Processes, Storage, Security, HardwareHealth, Tools, Settings, Help
+│  ├─ pages/                ← Dashboard, Processes, Storage, Security, HardwareHealth, Evidence, Tools, Settings, Help
 │  └─ components/           ← Sidebar, Titlebar, CommandPalette, WidgetHud, DiagnoseModal, HistoryChart24h, dll.
 └─ src-tauri/
    ├─ Cargo.toml, Cargo.lock, tauri.conf.json, build.rs
@@ -36,19 +36,23 @@ mydevice-sandiman/
 
 | File | Tanggung jawab utama |
 |---|---|
-| `main.rs` | entrypoint → `mydevice_lib::run()` |
-| `lib.rs` (~1740 baris) | setup app, tray menu, global shortcut, single instance, **registrasi semua command** (`generate_handler!` di sekitar baris 1631), `ensure_main_window()` gate, command kecil (window/tray/settings/language/notification) |
+| `main.rs` | entrypoint → `sandidesk_lib::run()` |
+| `lib.rs` (~1966 baris) | setup app, tray menu, global shortcut, single instance, **registrasi semua command** (`generate_handler!` di bagian akhir), `ensure_main_window()` gate, command kecil + command workbench Fase 2, instrumentasi `audit_log::record(...)` di wrapper aksi |
+| `paths.rs` | lokasi data fork `%LOCALAPPDATA%\SandiDesk\` (`audit`, `baselines`, `evidence`, `reports`), helper waktu, `one_line`, `escape_html`, `is_safe_file_name`, `unique_file_path` |
+| `audit_log.rs` | F3 Audit Trail: `AuditEntry` camelCase, append-only JSONL per bulan, query/filter, ekspor CSV/JSON |
+| `baseline.rs` | F2 Baseline Snapshot (9 kategori) + drift diff + ekspor HTML/JSON; kategori gagal dicatat & dilewati |
+| `evidence.rs` | F1 Evidence Pack: kumpulkan data, redaksi sebelum tulis, `report.html` + `data.json` + `manifest.json` + `manifest.sha256` |
 | `monitor.rs` | snapshot sistem (CPU/RAM/disk/net/GPU/proses), cache `MonitorState`, kill process, `run_hidden_powershell` (+ `_with_stdin`), admin check |
 | `win_telemetry.rs` | native Win32/PDH: sensor ACPI, GPU/VRAM via registry, battery via `powrprof`, ShellExecuteW, elevasi runas |
 | `storage.rs` | cleaner (kategori aman), disk analyzer, duplicate finder (BLAKE3+rayon), dev junk, installed apps, uninstall, move-to-trash, `uninstall_app`, `upgrade_winget_app`, file-lock guard |
 | `security.rs` | audit keamanan Windows (Defender, firewall, BitLocker, update, SmartScreen, UAC, CFA, dll.), startup items (registry + startup folder), network connections, suspicious process scan, firewall block per-app, hosts file inspect/clean, DNS status/preset, VirusTotal lookup (BYOK), keystore VT |
 | `active_shield.rs` | sensor real-time: LOLBin/Temp execution, outbound C2/port, integritas hosts BLAKE3, ARP/MITM gateway, akses kamera/mic |
 | `network_shield.rs` | diagnostik jaringan, LAN scan (ARP via `iphlpapi`/UDP), DNS, routing |
-| `tools.rs` | hardware spec, S.M.A.R.T./disk health, battery health, thermal/GPU health, stability report, power plans, OEM thermal (Lenovo), privacy tweaks HKCU (14), autostart, quick actions, export HTML report, cek update GitHub, statistik komunitas |
+| `tools.rs` | hardware spec, S.M.A.R.T./disk health, battery health, thermal/GPU health, stability report, power plans, OEM thermal (Lenovo), privacy tweaks HKCU (14), autostart, quick actions, export HTML report, `check_github_updates` (stub manual, tanpa jaringan), statistik komunitas |
 | `history.rs` | ring buffer telemetry 24 jam (persist ~90 KB) |
 | `diagnostics.rs` | quick diagnostics report |
 | `file_lock.rs` | cari proses yang mengunci file |
-| `cred_store.rs` | baca/tulis secret ke Windows Credential Manager (target `MyDevice:virustotal_api_key`) |
+| `cred_store.rs` | baca/tulis secret ke Windows Credential Manager (target `SandiDesk:virustotal_api_key`) |
 | `sysbin.rs` | resolusi path absolut exe sistem (System32, PowerShell, winget, nvidia-smi, explorer) + guard path tak aman |
 | `tray_icon.rs` | render ikon tray 32×32 (badge suhu/CPU) |
 | `i18n.rs` | helper `tr(id, en)` dan `is_en()` untuk pesan backend |
@@ -56,9 +60,9 @@ mydevice-sandiman/
 
 ## Frontend
 
-- **Navigasi** (`src/components/Sidebar.tsx`): `dashboard`, `processes`, `storage`, `security`, `health` (Hardware Health), `tools`, `help`; tab tersembunyi: `settings`, `widget`.
-- **Halaman besar**: `DashboardPage`, `ProcessesPage`, `StoragePage`, `SecurityPage` (terbesar ~116 KB, banyak sub-tab), `HardwareHealthPage`, `ToolsPage`, `SettingsPage`, `HelpPage`.
-- **Komponen kunci**: `Titlebar.tsx` (frameless, tombol update, alert center), `CommandPalette.tsx` (Ctrl+K), `WidgetHud.tsx` (mini HUD), `DiagnoseModal.tsx`, `HistoryChart24h.tsx`, `Toast.tsx`.
+- **Navigasi** (`src/components/Sidebar.tsx`): `dashboard`, `processes`, `health` (Hardware Health), `storage`, `security`, `workbench` (Bukti & Baseline), `tools`, `help`; tab tersembunyi: `settings`, `widget`.
+- **Halaman besar**: `DashboardPage`, `ProcessesPage`, `StoragePage`, `SecurityPage` (terbesar ~116 KB, banyak sub-tab), `HardwareHealthPage`, `EvidencePage` (~1500 baris; sub-tab `evidence`, `baseline`, `audit`), `ToolsPage`, `SettingsPage`, `HelpPage`.
+- **Komponen kunci**: `Titlebar.tsx` (frameless, alert center), `CommandPalette.tsx` (Ctrl+K, termasuk shortcut `nav_evidence`/`nav_baseline`/`nav_audit`), `WidgetHud.tsx` (mini HUD), `DiagnoseModal.tsx`, `HistoryChart24h.tsx`, `Toast.tsx`.
 - **Pola komunikasi**: `src/api.ts` → `invoke<T>("nama_command", { arg })` → command Rust → hasil serde JSON. Event backend→frontend: `mydevice://visibility`, dll.
 
 ## Menambah fitur baru (checklist)
@@ -76,19 +80,28 @@ mydevice-sandiman/
 
 ## Lokasi data lokal (runtime)
 
-- `%LOCALAPPDATA%\MyDevice\` — cache statistik komunitas, laporan battery, config/settings (lihat `App.tsx` localStorage key + path di Rust).
-- Registry: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (nilai `MyDevice`, opt-in autostart), tweak privacy HKCU, dsb.
-- Credential Manager: target `MyDevice:virustotal_api_key`.
+- `%LOCALAPPDATA%\SandiDesk\` — data fork:
+  - `audit\actions-YYYY-MM.jsonl` — Audit Trail (append-only, per bulan UTC);
+  - `baselines\b-YYYYMMDD-HHMMSS.json` — Baseline Snapshot;
+  - `evidence\EP-YYYYMMDD-HHMMSS\` — Evidence Pack;
+  - `reports\` — ekspor laporan/diff/audit;
+  - `community_stats_cache.json` — cache statistik komunitas.
+- `%LOCALAPPDATA%\MyDevice\` — sisa data upstream/legacy (cache, laporan battery lama) bila ada; jangan dihapus otomatis tanpa alasan.
+- Registry: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (opt-in autostart), tweak privacy HKCU, dsb.
+- Credential Manager: target `SandiDesk:virustotal_api_key`; nilai API key tidak pernah ditulis ke JSON/audit trail.
 
 ## Keamanan yang sudah ada (jangan di-regress)
 
-- CSP ketat di `tauri.conf.json`; opener whitelist; capability terpisah untuk widget.
+- CSP ketat di `tauri.conf.json`; opener whitelist; capability terpisah untuk widget; izin `updater:default` sudah dihapus.
 - `sysbin.rs` path absolut; `is_unsafe_unc_or_control_path`; guard reparse point; penolakan UNC/device path.
 - `run_hidden_powershell_with_stdin` untuk data user (hindari injeksi & masalah encoding).
 - `ensure_main_window` untuk command privileged; validasi `looks_like_winget_package_id`, allowlist startup, dsb.
+- Evidence/diff HTML meng-escape semua teks dinamis; nama file/direktori Evidence Pack & Baseline divalidasi anti-traversal; Audit Trail tidak menyimpan nilai API key dan hanya bisa dibaca/diekspor.
 
 ## Utang teknis yang diketahui
 
 - PowerShell masih dipakai di beberapa fitur (kandidat migrasi native).
 - `App.tsx` dan beberapa halaman sangat besar (60–125 KB) — pertimbangkan pecah saat menyentuh area itu.
-- Updater & identifier masih milik upstream (perlu keputusan fork).
+- `tauri-plugin-updater` masih terdaftar di builder Rust walau tidak dipakai (updater upstream nonaktif); bersihkan saat polish.
+- Ikon masih aset upstream; link GitHub/Saweria/statistik komunitas masih mengarah ke upstream (atribusi). Ganti/hapus saat rilis pribadi bila perlu.
+- `origin` masih `mosyahi/mydevice`; ganti ke repo pribadi sebelum push.

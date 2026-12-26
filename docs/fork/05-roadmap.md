@@ -1,6 +1,6 @@
 # 05 — Roadmap
 
-Status per 26 Desember 2026. Centang saat selesai; tambahkan catatan tanggal.
+Status per 26 Desember 2026 (diperbarui setelah Fase 2). Centang saat selesai; tambahkan catatan tanggal.
 
 ## Fase 0 — Fondasi (✅ selesai 26 Des 2026)
 
@@ -10,28 +10,29 @@ Status per 26 Desember 2026. Centang saat selesai; tambahkan catatan tanggal.
 - [x] Skrip toolchain `scripts/setup-toolchain.ps1`
 - [x] Keputusan: fork pribadi, Windows, Opsi A (Sandiman)
 
-## Fase 1 — Verifikasi lingkungan & baseline (⬜ berikutnya)
+## Fase 1 — Verifikasi lingkungan & baseline (✅ selesai; sisa item di bawah)
 
 - [x] Install toolchain: `scripts/setup-toolchain.ps1` (rustc 1.101.0, cargo 1.101.0, VS 2022 Build Tools VCTools) — 26 Des 2026
 - [x] `npm install` (0 vulnerability)
 - [x] `npm run build` (tsc + vite) sukses
 - [x] `cd src-tauri; cargo check --all-targets` sukses (1m 30s)
-- [x] `cargo test --lib` sukses — **56 passed, 0 failed** (1m 16s)
+- [x] `cargo test --lib` sukses — **56 passed, 0 failed** (1m 16s; menjadi 73 setelah Fase 2)
 - [x] **Refactor UI native console** (branch `refactor/ui-native-console`, commit `4fbb189`) — lihat `AI-HANDOFF.md`
 - [x] `npm run tauri dev` — aplikasi jalan, window utama terbuka & dashboard memuat data live (26 Des 2026); screenshot: `%LOCALAPPDATA%\Temp\opencode\ui-dark.png`
+- [x] Putuskan & catat di ADR: nama produk, identifier Tauri, kebijakan updater — ADR D7, commit `8455d4f`
 - [ ] Cek manual UI: mode terang (Settings), halaman Security/Storage/Tools/Health, tray, dwibahasa ID/EN
-- [ ] Putuskan & catat di ADR: nama produk, identifier Tauri, kebijakan updater
 - [ ] Ganti remote `origin` ke repo pribadi (atau hapus)
 
-## Fase 2 — Inti Sandiman (P0)
+## Fase 2 — Inti Sandiman (P0) (✅ selesai 26 Des 2026, commit `6a095da`)
 
-- [ ] **F3 Audit Trail lokal** — modul `audit_log.rs`, JSONL per bulan, integrasi ke command aksi, panel riwayat + ekspor
-- [ ] **F1 Evidence Pack** — bundel folder/zip: report.html + data.json + manifest SHA-256, opsi redaksi, metadata pemeriksa
-- [ ] **F2 Baseline Snapshot & Diff** — simpan/bandingkan/ekspor; badge drift
-- [ ] Test unit + `npm run build` + `cargo test`
-- [ ] Update CHANGELOG + dokumen fork
+- [x] **F3 Audit Trail lokal** — modul `audit_log.rs`, JSONL per bulan di `%LOCALAPPDATA%\SandiDesk\audit\`, integrasi ke command aksi, panel riwayat + ekspor CSV/JSON
+- [x] **F1 Evidence Pack** — bundel folder `EP-YYYYMMDD-HHMMSS\`: `report.html` + `data.json` + `manifest.json` + `manifest.sha256`; redaksi hostname/username/serial/IP-MAC sebelum ditulis; metadata pemeriksa (kasus, pemeriksa, instansi, catatan)
+- [x] **F2 Baseline Snapshot & Diff** — 9 kategori, simpan/bandingkan dengan kondisi live atau baseline lain, ekspor HTML/JSON, badge drift, kategori gagal dilewati (bukan drift)
+- [x] Test unit + `npm run build` + `cargo check --all-targets` + `cargo test --lib` — **73 passed, 0 failed**
+- [x] Verifikasi runtime `tauri dev` (CDP): Evidence Pack + redaksi + hash manifest, buat baseline + diff + ekspor, Audit Trail UI + ekspor CSV/JSON
+- [x] Update dokumen fork + `AI-HANDOFF.md`
 
-## Fase 3 — Hardening & deteksi (P1)
+## Fase 3 — Hardening & deteksi (P1) (⬜ berikutnya)
 
 - [ ] **F4 Hardening Checklist** — item otomatis + perbaikan aman (reversibel) + skor
 - [ ] **F5 Custom Alert Rules** — mesin aturan JSON + preset + cooldown
@@ -48,8 +49,9 @@ Status per 26 Desember 2026. Centang saat selesai; tambahkan catatan tanggal.
 
 ## Fase 5 — Polish & rilis (P2)
 
-- [ ] Rebranding ringan (nama/ikon/identifier) sesuai ADR
-- [ ] Kebijakan updater fork (nonaktifkan atau endpoint+key sendiri)
+- [x] Rebranding nama & identifier (SandiDesk, `io.github.oneew.sandidesk`) — commit `8455d4f`; ikon masih upstream
+- [x] Kebijakan updater fork: nonaktifkan updater upstream (pembaruan manual) — ADR D7, commit `8455d4f`
+- [ ] Bersihkan `tauri-plugin-updater` yang tidak terpakai + ganti ikon + audit link/statistik upstream
 - [ ] Utilitas tambahan F8 (hash calculator, encode/decode, inventaris host)
 - [ ] Review keamanan diff fork, `cargo audit`, `npm audit`
 - [ ] Paket rilis pribadi (NSIS/MSI) + checksum

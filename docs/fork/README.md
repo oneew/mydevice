@@ -1,6 +1,6 @@
-# Dokumen Fork MyDevice — Sandiman Edition
+# Dokumen Fork SandiDesk (MyDevice Sandiman Edition)
 
-Folder ini berisi semua catatan kerja untuk fork pribadi MyDevice (persona Sandiman / IT-keamanan, Windows).
+Folder ini berisi semua catatan kerja untuk fork pribadi **SandiDesk** — fork MyDevice untuk persona Sandiman / IT-keamanan, Windows-only, offline-first, tanpa telemetry.
 
 | File | Isi |
 |---|---|

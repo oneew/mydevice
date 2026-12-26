@@ -1,6 +1,6 @@
 # 03 — Spesifikasi Fitur Opsi A (Persona Sandiman)
 
-**Visi:** MyDevice Sandiman Edition = pusat kerja sandiman di PC Windows: monitoring, audit, evidence, hardening, dan asisten AI opsional — semuanya lokal.
+**Visi:** SandiDesk (fork pribadi MyDevice) = pusat kerja sandiman di PC Windows: monitoring, audit, evidence, hardening, dan asisten AI opsional — semuanya lokal.
 
 Prinsip desain fitur:
 - Offline-first, tanpa telemetry.
@@ -12,44 +12,47 @@ Kode fitur: `F#`; prioritas: **P0** = inti segera, **P1** = berikutnya, **P2** =
 
 ---
 
-## F1 — Paket Bukti / Evidence Pack (P0)
+## F1 — Paket Bukti / Evidence Pack (P0) — ✅ selesai Fase 2
 
 **Masalah:** laporan saat ini hanya satu file HTML (`export_health_report`); sandiman butuh bundel bukti yang rapi dan terverifikasi.
 
-**Fitur:**
-- Tombol "Buat Paket Bukti" → menghasilkan folder/zip di `%LOCALAPPDATA%\MyDevice\reports\evidence-YYYYMMDD-HHMMSS\`:
-  - `report.html` (laporan kesehatan + audit keamanan, print-friendly untuk PDF)
-  - `data.json` (snapshot sistem, audit, daftar startup, port, ringkasan temuan)
-  - `manifest.json` (timestamp UTC, versi app, hostname, opsi redaksi, daftar file + SHA-256)
-  - `manifest.sha256` (checksum manifest)
-- **Mode redaksi** (pakai ulang konsep Screenshot Mode): mask serial number, IPv4, MAC, hostname, username; toggle saat ekspor.
-- Input metadata opsional: nama pemeriksa / unit / nomor laporan.
+**Fitur (implementasi):**
+- Tombol "Buat Paket Bukti" → folder `%LOCALAPPDATA%\SandiDesk\evidence\EP-YYYYMMDD-HHMMSS\` (tanpa zip):
+  - `report.html` (laporan print-friendly: ringkasan, hardware, audit keamanan, startup, tasks, jaringan, hosts, aplikasi, privasi & power, baseline, audit trail terbaru; semua teks di-escape)
+  - `data.json` (data mentah yang sudah diredaksi + metadata pemeriksa)
+  - `manifest.json` (timestamp UTC, versi app, metadata pemeriksa, opsi redaksi, daftar file + ukuran + SHA-256)
+  - `manifest.sha256` (SHA-256 dari `manifest.json`)
+- **Mode redaksi sebelum ditulis:** hostname, username, nomor seri perangkat, alamat IP/MAC (4 toggle, default aktif) diterapkan ke `report.html` dan `data.json`.
+- Input metadata: referensi kasus, pemeriksa, instansi/unit, catatan pemeriksa.
+- UI sub-tab **Evidence Pack** di halaman "Bukti & Baseline": form, hasil paket terakhir, daftar paket tersimpan, tombol buka folder/file. Command: `generate_evidence_pack`, `list_evidence_packs`.
 
-**Acceptance:** folder terbentuk lengkap, hash cocok, UI ID/EN, tidak ada jaringan dipakai.
+**Acceptance (terpenuhi):** folder lengkap, SHA-256 manifest & file cocok, redaksi terbukti saat runtime, HTML ter-escape, UI ID/EN, tanpa jaringan.
 
-## F2 — Baseline Snapshot & Drift Diff (P0)
+## F2 — Baseline Snapshot & Drift Diff (P0) — ✅ selesai Fase 2
 
 **Masalah:** mendeteksi perubahan sistem (tampering/drift) butuh pembanding.
 
-**Fitur:**
-- "Ambil Baseline" → JSON di `%LOCALAPPDATA%\MyDevice\baselines\b-YYYYMMDD-HHMMSS.json` berisi: startup items, scheduled tasks, hosts file (hash + isi), listening ports, firewall rules (blokir buatan app + ringkasan), installed apps, privacy tweaks state, power plan, ringkasan audit keamanan.
-- "Bandingkan dengan Baseline": tampilkan tabel **Added / Removed / Changed** per kategori; ekspor HTML/JSON; badge peringatan bila ada drift.
-- Pilih baseline acuan (terbaru/tertentu), hapus baseline.
+**Fitur (implementasi):**
+- "Ambil Snapshot Baseline" → JSON di `%LOCALAPPDATA%\SandiDesk\baselines\b-YYYYMMDD-HHMMSS.json` berisi kategori: startup, scheduled tasks, hosts (hash + isi), listening ports, firewall rules SandiDesk, installed apps, privacy tweaks, power plan, security checks.
+- Kategori yang gagal dikumpulkan dicatat di `failedCategories` + `warnings` dan **dilewati** (tidak dihitung drift).
+- "Bandingkan": acuan baseline vs kondisi live atau baseline lain; tampilkan **Added / Removed / Changed** per kategori; ekspor HTML/JSON ke `%LOCALAPPDATA%\SandiDesk\reports\SandiDesk-Baseline-Diff-*.{html,json}`; badge drift.
+- Pilih baseline acuan, hapus baseline. Command: `list_baselines`, `create_baseline`, `delete_baseline`, `diff_baseline`, `export_baseline_diff`.
 - Deteksi drift bisa dipakai oleh Custom Alert Rules (F5).
 
-**Acceptance:** diff akurat untuk hal-hal yang berubah (tambah/ubah startup, hosts, port listen baru), tidak crash bila data hilang.
+**Acceptance (terpenuhi):** diff akurat untuk perubahan startup/hosts/port/aplikasi/dll., laporan ekspor ter-escape, kategori gagal tidak memicu false drift.
 
-## F3 — Audit Trail Aktivitas Lokal (P0)
+## F3 — Audit Trail Aktivitas Lokal (P0) — ✅ selesai Fase 2
 
 **Masalah:** aksi penting (blokir firewall, kill proses, hapus startup, tweak registry, clean, uninstall, upgrade winget, ganti power plan) tidak punya jejak.
 
-**Fitur:**
-- Log append-only JSONL: `%LOCALAPPDATA%\MyDevice\audit\actions-YYYY-MM.jsonl` — `{ts, action, target, params_ringkas, result, elevated, app_version}`.
-- Helper di Rust `audit_log::record(...)`; panggil dari command aksi (bukan dari UI saja).
-- Halaman/panel "Riwayat Aktivitas" (bisa sub-tab di Security atau Tools): filter tanggal/aksi, pencarian, ekspor CSV/JSON.
+**Fitur (implementasi):**
+- Log append-only JSONL: `%LOCALAPPDATA%\SandiDesk\audit\actions-YYYY-MM.jsonl` — field camelCase `{ts, action, target, paramsSummary, result, elevated, appVersion}`; bulan file mengikuti prefix UTC `ts`.
+- Helper Rust `audit_log::record(...)` dipanggil dari wrapper command aksi di `lib.rs` (bukan dari UI saja), mencakup process kill, RAM trim, cleaner, uninstall/trash, winget, hosts/DNS, startup, firewall, privacy, power/thermal, autostart, quick action, kredensial VirusTotal (nilai key tidak dicatat), dan fitur Fase 2.
+- Panel **Audit Trail** di halaman "Bukti & Baseline": filter bulan/aksi, pencarian target/parameter/hasil, batas baris, muat ulang, ekspor CSV/JSON ke `%LOCALAPPDATA%\SandiDesk\reports\SandiDesk-Audit-*.{csv,json}` (JSON = array entri).
+- Tidak ada command UI untuk mengedit/menghapus log. Command: `get_audit_trail`, `export_audit_trail`.
 - Jangan mencatat rahasia (API key, isi file).
 
-**Acceptance:** semua aksi privileged tercatat; log tidak bisa diedit dari UI (hanya baca/ekspor); tidak membengkak tak terkendali (rotasi per bulan).
+**Acceptance (terpenuhi):** aksi privileged tercatat, log hanya bisa dibaca/diekspor dari UI, rotasi per bulan, baris JSONL rusak dihitung dan dilewati saat dibaca.
 
 ## F4 — Hardening Checklist (P1)
 

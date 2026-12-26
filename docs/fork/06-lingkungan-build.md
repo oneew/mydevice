@@ -85,6 +85,6 @@ Hasil build: `src-tauri\target\release\bundle\nsis\` dan `...\msi\`.
 
 ## Catatan fork
 
-- Release workflow upstream memakai `TAURI_SIGNING_PRIVATE_KEY` milik upstream; fork tidak bisa (dan tidak boleh) memakai key itu. Sebelum `npm run tauri build` untuk rilis, putuskan kebijakan updater (lihat `07-keputusan-desain.md`).
-- Identifier app saat ini `com.mosyahi.mydevice` — pertimbangkan ganti agar tidak bentrok dengan upstream.
+- Updater upstream sudah dinonaktifkan (ADR D7, commit `8455d4f`): `plugins.updater.endpoints` = `[]`, izin `updater:default` dihapus, `check_github_updates` hanya stub manual. Rilis fork diperbarui manual; jangan pakai `TAURI_SIGNING_PRIVATE_KEY` upstream. Bila nanti ingin auto-update, buat endpoint + keypair minisign milik fork sendiri.
+- Identifier app sudah diganti ke `io.github.oneew.sandidesk` (package `sandidesk`) agar tidak bentrok dengan upstream `com.mosyahi.mydevice`.
 - Skrip `scripts/setup-toolchain.ps1` idempoten (aman dijalankan ulang).
