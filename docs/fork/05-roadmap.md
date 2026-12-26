@@ -18,7 +18,8 @@ Status per 26 Desember 2026. Centang saat selesai; tambahkan catatan tanggal.
 - [x] `cd src-tauri; cargo check --all-targets` sukses (1m 30s)
 - [x] `cargo test --lib` sukses — **56 passed, 0 failed** (1m 16s)
 - [x] **Refactor UI native console** (branch `refactor/ui-native-console`, commit `4fbb189`) — lihat `AI-HANDOFF.md`
-- [ ] `npm run tauri dev` — aplikasi jalan, cek fitur utama (dashboard, security audit, processes, storage, tray) + tampilan baru mode gelap/terang
+- [x] `npm run tauri dev` — aplikasi jalan, window utama terbuka & dashboard memuat data live (26 Des 2026); screenshot: `%LOCALAPPDATA%\Temp\opencode\ui-dark.png`
+- [ ] Cek manual UI: mode terang (Settings), halaman Security/Storage/Tools/Health, tray, dwibahasa ID/EN
 - [ ] Putuskan & catat di ADR: nama produk, identifier Tauri, kebijakan updater
 - [ ] Ganti remote `origin` ke repo pribadi (atau hapus)
 

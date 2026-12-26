@@ -43,9 +43,11 @@ Detail ADR: `docs/fork/07-keputusan-desain.md`.
 - [x] **Refactor UI "native console"** (branch `refactor/ui-native-console`): 19 file di `src/` — hapus semua gradient dekoratif, backdrop-blur, shadow besar, animate-pulse, rounded 2xl/xl → panel datar `rounded-md` (modal `rounded-lg`), 1 aksen aksi (accent-600 + teks putih), badge persegi. **Mode gelap/terang (`html.light-theme` di `src/index.css`) dan dwibahasa ID/EN tetap utuh** (dicek lewat variabel CSS). `npm run build` sukses.
 - [x] **Toolchain lengkap & verifikasi backend** (26 Des 2026): Rust 1.101.0 + VS 2022 Build Tools VCTools terpasang; `npm install` (0 vuln), `npm run build` sukses, `cargo check --all-targets` sukses, `cargo test --lib` **56 passed, 0 failed**.
 
+- [x] **Runtime `npm run tauri dev`** (26 Des 2026): window utama terbuka 1354×868, dashboard memuat data live (CPU/RAM/GPU, proses, storage, audit) via Vite + Tauri debug; screenshot verifikasi: `C:\Users\Administrator\AppData\Local\Temp\opencode\ui-dark.png`. Cek manual lanjutan: mode terang (toggle di Settings), halaman Security/Storage/Tools, tray.
+
 ## 5. Langkah berikutnya (urutan)
 
-1. **Verifikasi runtime**: `npm run tauri dev` — cek aplikasi jalan, tampilan baru di **mode gelap & terang** (toggle di Settings, `html.light-theme`), serta fitur utama (dashboard, security audit, processes, storage, tray). `node_modules/` dan `dist/` sudah ada (untracked, jangan di-commit).
+1. **Cek UI langsung**: jalankan `npm run tauri dev`, buka Settings → toggle mode terang + bahasa EN/ID, jelajahi Security/Storage/Tools/Health. (Verifikasi otomatis sudah lolos: build, test, dan launch.) `node_modules/` dan `dist/` jangan di-commit.
 3. **Fase 2** (lihat roadmap): Evidence Pack, Baseline Snapshot & Diff, Audit Trail lokal.
 4. **Fase 3**: Hardening Checklist, Custom Alert Rules, IOC Watchlist.
 5. **Fase 4**: MCP server lokal → BYOK AI assistant.
