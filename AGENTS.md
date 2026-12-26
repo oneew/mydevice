@@ -1,5 +1,9 @@
 # MyDevice Engineering & GitHub Flow Rules
 
+> **Catatan fork pribadi (Sandiman Edition):** Sebelum bekerja di fork ini, baca
+> [`AI-HANDOFF.md`](AI-HANDOFF.md) dan dokumen di [`docs/fork/`](docs/fork/README.md).
+> Aturan di bawah tetap berlaku; fork bersifat Windows-only, offline-first, dan tanpa telemetry.
+
 This repository follows strict open-source engineering, security, and GitHub Flow standards. Both human contributors and AI coding agents MUST follow these rules.
 
 ## 1. Branching Strategy (GitHub Flow)

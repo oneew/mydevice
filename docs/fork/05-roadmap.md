@@ -1,0 +1,61 @@
+# 05 — Roadmap
+
+Status per 26 Desember 2026. Centang saat selesai; tambahkan catatan tanggal.
+
+## Fase 0 — Fondasi (✅ selesai 26 Des 2026)
+
+- [x] Audit keamanan upstream & keputusan memakai basis `mosyahi/mydevice` v3.2.0
+- [x] Fork lokal di `C:\Users\Administrator\mydevice-sandiman`
+- [x] Dokumen di `docs/fork/` + `AI-HANDOFF.md`
+- [x] Skrip toolchain `scripts/setup-toolchain.ps1`
+- [x] Keputusan: fork pribadi, Windows, Opsi A (Sandiman)
+
+## Fase 1 — Verifikasi lingkungan & baseline (⬜ berikutnya)
+
+- [ ] Install toolchain: `scripts/setup-toolchain.ps1` (rustup + VS 2022 Build Tools VCTools)
+- [ ] `npm install`
+- [ ] `npm run build` (tsc + vite) sukses
+- [ ] `cd src-tauri; cargo check --all-targets` sukses
+- [ ] `cargo test --lib` sukses (jumlah test ≥ upstream)
+- [ ] `npm run tauri dev` — aplikasi jalan, cek fitur utama (dashboard, security audit, processes, storage, tray)
+- [ ] Putuskan & catat di ADR: nama produk, identifier Tauri, kebijakan updater
+- [ ] Ganti remote `origin` ke repo pribadi (atau hapus)
+
+## Fase 2 — Inti Sandiman (P0)
+
+- [ ] **F3 Audit Trail lokal** — modul `audit_log.rs`, JSONL per bulan, integrasi ke command aksi, panel riwayat + ekspor
+- [ ] **F1 Evidence Pack** — bundel folder/zip: report.html + data.json + manifest SHA-256, opsi redaksi, metadata pemeriksa
+- [ ] **F2 Baseline Snapshot & Diff** — simpan/bandingkan/ekspor; badge drift
+- [ ] Test unit + `npm run build` + `cargo test`
+- [ ] Update CHANGELOG + dokumen fork
+
+## Fase 3 — Hardening & deteksi (P1)
+
+- [ ] **F4 Hardening Checklist** — item otomatis + perbaikan aman (reversibel) + skor
+- [ ] **F5 Custom Alert Rules** — mesin aturan JSON + preset + cooldown
+- [ ] **F6 IOC Watchlist Lokal** — impor CSV/JSON + pencocokan hash/IP/port
+- [ ] **F7 Template laporan & CSV** — print CSS, header instansi, ekspor CSV proses/koneksi/startup
+
+## Fase 4 — Integrasi AI (P1/P2)
+
+- [ ] Refactor layer data agar bisa dipakai di luar Tauri runtime
+- [ ] **MCP server stdio (`--mcp`)** — tools read-only (snapshot, proses, koneksi, audit, baseline, audit trail)
+- [ ] Panduan koneksi di Settings + contoh config opencode / Claude Desktop
+- [ ] (Opsional) **Panel Assistant BYOK / Ollama** — preview + redaksi + simpan key di Credential Manager + audit event
+- [ ] (Opsional) Local HTTP API `127.0.0.1` dengan token
+
+## Fase 5 — Polish & rilis (P2)
+
+- [ ] Rebranding ringan (nama/ikon/identifier) sesuai ADR
+- [ ] Kebijakan updater fork (nonaktifkan atau endpoint+key sendiri)
+- [ ] Utilitas tambahan F8 (hash calculator, encode/decode, inventaris host)
+- [ ] Review keamanan diff fork, `cargo audit`, `npm audit`
+- [ ] Paket rilis pribadi (NSIS/MSI) + checksum
+
+## Ide masa depan (backlog)
+
+- Dukungan multi-PC via ekspor/impor Evidence Pack (tanpa jaringan)
+- Template checklist sesuai kebijakan instansi (user-defined)
+- Migrasi sisa PowerShell ke native Win32
+- Mode "laporan dinas" dengan format kop surat
+- Dukungan bahasa tambahan bila perlu
