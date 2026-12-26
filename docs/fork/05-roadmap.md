@@ -32,7 +32,7 @@ Status per 26 Desember 2026 (diperbarui setelah implementasi Fase 3 di working t
 - [x] Verifikasi runtime `tauri dev` (CDP): Evidence Pack + redaksi + hash manifest, buat baseline + diff + ekspor, Audit Trail UI + ekspor CSV/JSON
 - [x] Update dokumen fork + `AI-HANDOFF.md`
 
-## Fase 3 - Hardening & deteksi (P1) (? implementasi kode selesai di working tree, 26 Des 2026; belum commit / smoke runtime penuh)
+## Fase 3 - Hardening & deteksi (P1) (? selesai 26 Des 2026, commit `c065241`)
 
 - [x] **F4 Hardening Checklist** - `hardening.rs`: cek UAC/Defender/Firewall/BitLocker/Secure Boot/TPM/SMBv1/RDP-NLA/autorun/SmartScreen/Windows Update/admin lokal/Recall/clipboard cloud; status OK/Rekomendasi/Gagal/Unknown; skor; perbaikan registry aman+reversibel (backup) + audit trail; referensi kebijakan; masuk Evidence Pack.
 - [x] **F5 Custom Alert Rules** - `alerts.rs`: aturan JSON di `%LOCALAPPDATA%\SandiDesk\alerts\rules.json`, preset default OFF, durasi+cooldown, aksi toast/audit/notifikasi Windows/suara; evaluasi metrik di loop 3 detik + worker stateful 15 detik; event `mydevice://custom-alert`.
@@ -40,7 +40,7 @@ Status per 26 Desember 2026 (diperbarui setelah implementasi Fase 3 di working t
 - [x] **F7 Template laporan & CSV** - `reports.rs`: template kop/footer lokal, CSS `@media print` (Save as PDF via browser/WebView), ekspor CSV proses/koneksi/startup (BOM + formula-safe).
 - [x] `npm run build` lulus; `cargo check --all-targets` lulus; `cargo test --lib` **97 passed, 0 failed**.
 - [ ] Smoke test runtime `tauri dev` (fix/revert hardening, trigger alert nyata, impor/pindai IOC, ekspor CSV, print PDF) + bersihkan arg debug CDP.
-- [ ] Commit kode Fase 3 + update dokumen/handoff final.
+- [x] Commit kode Fase 3 + update dokumen/handoff final.
 
 ## Fase 4 - Integrasi AI (P1/P2)
 

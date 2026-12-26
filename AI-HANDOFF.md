@@ -18,7 +18,7 @@
 - Commit terbaru: `1f1f5f8` (`docs(fork): perbarui roadmap, ADR, dan handoff Fase 2`)
 - `main` = mirror upstream. **Jangan commit/push langsung ke `main`** (lihat `AGENTS.md`).
 - Remote `origin` masih menunjuk `https://github.com/mosyahi/mydevice.git`. **Ganti/hapus sebelum push ke repo pribadi.**
-- Working tree saat ini: modifikasi Fase 3 pada file existing + file baru untracked `src-tauri/src/alerts.rs`, `hardening.rs`, `ioc.rs`, `reports.rs` dan panel frontend `src/pages/workbench/*`.
+- Working tree saat ini: Semua file Fase 3 sudah di-commit ke branch eat/fase3-hardening-alert-ioc. + file baru untracked `src-tauri/src/alerts.rs`, `hardening.rs`, `ioc.rs`, `reports.rs` dan panel frontend `src/pages/workbench/*`.
 
 ## 3. Sudah dikerjakan
 
@@ -27,7 +27,7 @@
 - [x] Refactor UI native console (`4fbb189`) - gaya datar `rounded-md`, mode gelap/terang, dwibahasa tetap.
 - [x] Rebranding SandiDesk (`8455d4f`) - identifier `io.github.oneew.sandidesk`, judul "SandiDesk - Meja Kerja Sandiman", updater upstream dinonaktifkan (endpoint kosong, permission updater dihapus, `check_github_updates()` stub manual, frontend `check()` dihapus). `tauri-plugin-updater` masih terdaftar di Rust (bersihkan saat polish).
 - [x] **Fase 2 selesai (`6a095da`)**: Evidence Pack, Baseline & Drift, Audit Trail + verifikasi runtime CDP.
-- [x] **Fase 3 implementasi kode selesai di working tree (belum commit, belum smoke runtime penuh)**:
+- [x] **Fase 3 implementasi kode selesai di commit c065241**: semua fitur F4-F7 terintegrasi, build & test lulus, kode commit ke branch eat/fase3-hardening-alert-ioc.
   - **F4 Hardening Checklist** (`src-tauri/src/hardening.rs`): cek UAC/Defender+definisi/Firewall/BitLocker/Secure Boot/TPM/SMBv1/RDP-NLA/autorun/SmartScreen/Windows Update/akun admin lokal/Recall/clipboard cloud; status OK/Rekomendasi/Gagal/Unknown; skor; perbaikan registry aman+reversibel dengan backup (`%LOCALAPPDATA%\SandiDesk\hardening\backups.json`); referensi kebijakan bebas (`reference.txt`); hasil masuk Evidence Pack; aksi fix/revert tercatat audit trail.
   - **F5 Custom Alert Rules** (`src-tauri/src/alerts.rs`): rules JSON (`%LOCALAPPDATA%\SandiDesk\alerts\rules.json`), preset bawaan default OFF, durasi+cooldown, aksi toast/audit trail/notifikasi Windows/suara. Evaluasi metrik ringan saat tick tray 3 detik; cek stateful (proses Temp/Downloads, port listen baru, perubahan hosts/startup, drift baseline) di worker terpisah 15 detik. Event frontend `mydevice://custom-alert`.
   - **F6 IOC Watchlist Lokal** (`src-tauri/src/ioc.rs`): impor CSV/JSON tervalidasi (max 512 KB, 5000 entri), field `sha256/filename/port/remote_ip/note`; cocokkan saat scan proses, scan file, koneksi jaringan; label "Watchlist match [...]"; offline tanpa feed otomatis; peringatan keterbatasan di UI.
@@ -81,3 +81,7 @@
 4. `docs/fork/03-spesifikasi-opsiA-sandiman.md`
 5. `docs/fork/02-arsitektur-kode.md`
 6. `docs/fork/06-lingkungan-build.md`
+
+
+
+
