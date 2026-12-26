@@ -35,6 +35,9 @@ const StoragePage = lazy(() =>
 const SecurityPage = lazy(() =>
   import("./pages/SecurityPage").then((m) => ({ default: m.SecurityPage }))
 );
+const EvidencePage = lazy(() =>
+  import("./pages/EvidencePage").then((m) => ({ default: m.EvidencePage }))
+);
 const ToolsPage = lazy(() =>
   import("./pages/ToolsPage").then((m) => ({ default: m.ToolsPage }))
 );
@@ -181,6 +184,7 @@ export default function App() {
   const [healthTab, setHealthTab] = useState<"battery" | "ssd" | "ram" | "thermal" | "stability" | "specs">("battery");
   const [storageSubTab, setStorageSubTab] = useState<"cleaner" | "analyzer" | "duplicates" | "devjunk" | "locks" | "apps">("cleaner");
   const [securitySubTab, setSecuritySubTab] = useState<"audit" | "watchdog" | "firewall" | "dns" | "lan" | "threats" | "privacy" | "startup" | "network" | "events" | "scanner">("audit");
+  const [workbenchSubTab, setWorkbenchSubTab] = useState<"evidence" | "baseline" | "audit">("evidence");
   const [toolsSubTab, setToolsSubTab] = useState<"booster" | "privacy">("booster");
 
   const handleNavigate = useCallback((tab: NavTab, subTab?: string) => {
@@ -191,6 +195,8 @@ export default function App() {
       setStorageSubTab(subTab as "cleaner" | "analyzer" | "duplicates" | "devjunk" | "locks" | "apps");
     } else if (tab === "security" && subTab) {
       setSecuritySubTab(subTab as "audit" | "watchdog" | "firewall" | "dns" | "lan" | "threats" | "privacy" | "startup" | "network" | "events" | "scanner");
+    } else if (tab === "workbench" && subTab) {
+      setWorkbenchSubTab(subTab as "evidence" | "baseline" | "audit");
     } else if (tab === "tools" && subTab) {
       setToolsSubTab(subTab as "booster" | "privacy");
     }
@@ -1452,6 +1458,13 @@ export default function App() {
                   onDismissWatchdogEvent={(evId) =>
                     setWatchdogEvents((prev) => prev.filter((e) => e.id !== evId))
                   }
+                  onToast={pushToast}
+                />
+              )}
+              {activeTab === "workbench" && (
+                <EvidencePage
+                  language={settings.language}
+                  initialTab={workbenchSubTab}
                   onToast={pushToast}
                 />
               )}

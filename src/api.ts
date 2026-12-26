@@ -7,6 +7,9 @@ import type {
   ActiveShieldScanResult,
   AppBandwidthEntry,
   AppLanguage,
+  AuditLogReport,
+  BaselineDiffReport,
+  BaselineSummary,
   BatteryHealthReport,
   CleanResult,
   CleanerCategory,
@@ -16,6 +19,9 @@ import type {
   DiskHealthInfo,
   DnsStatusReport,
   DuplicateScanResult,
+  EvidenceOptions,
+  EvidencePackResult,
+  EvidencePackSummary,
   FileLockReport,
   FileSecurityReport,
   FirewallRuleItem,
@@ -149,6 +155,44 @@ export const api = {
   setAppLanguage: (language: AppLanguage) => invoke<boolean>("set_app_language", { language }),
   sendNotification: (title: string, body: string) =>
     invoke<void>("send_desktop_notification", { title, body }),
+
+  // Fase 2 — Workbench: Evidence Pack (F1), Baseline & Drift (F2), Audit Trail (F3)
+  generateEvidencePack: (options: EvidenceOptions) =>
+    invoke<EvidencePackResult>("generate_evidence_pack", { options }),
+  listEvidencePacks: () => invoke<EvidencePackSummary[]>("list_evidence_packs"),
+  listBaselines: () => invoke<BaselineSummary[]>("list_baselines"),
+  createBaseline: (label?: string) =>
+    invoke<BaselineSummary>("create_baseline", { label: label?.trim() ? label : null }),
+  deleteBaseline: (id: string) => invoke<string>("delete_baseline", { id }),
+  diffBaseline: (id: string, targetId?: string | null) =>
+    invoke<BaselineDiffReport>("diff_baseline", {
+      id,
+      targetId: targetId?.trim() ? targetId : null,
+    }),
+  exportBaselineDiff: (id: string, targetId: string | null, format: "html" | "json") =>
+    invoke<string>("export_baseline_diff", { id, targetId, format }),
+  getAuditTrail: (params?: {
+    month?: string;
+    search?: string;
+    action?: string;
+    limit?: number;
+  }) =>
+    invoke<AuditLogReport>("get_audit_trail", {
+      month: params?.month?.trim() ? params.month : null,
+      search: params?.search?.trim() ? params.search : null,
+      action: params?.action?.trim() ? params.action : null,
+      limit: params?.limit ?? null,
+    }),
+  exportAuditTrail: (
+    params: { month?: string; search?: string; action?: string },
+    format: "csv" | "json"
+  ) =>
+    invoke<string>("export_audit_trail", {
+      month: params.month?.trim() ? params.month : null,
+      search: params.search?.trim() ? params.search : null,
+      action: params.action?.trim() ? params.action : null,
+      format,
+    }),
 
   pickFolder: async (defaultPath?: string, title?: string): Promise<string | null> => {
     const resolvedTitle =

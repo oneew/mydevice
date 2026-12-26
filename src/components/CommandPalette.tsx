@@ -21,6 +21,7 @@ import {
   Lock,
   Package,
   FileSearch,
+  FileCheck2,
   EyeOff,
   Settings,
 } from "lucide-react";
@@ -81,6 +82,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       { id: "nav_sec", label: en ? "Open Security Audit & Watchdog" : "Buka Audit Keamanan & Watchdog", category: "Security", keywords: "security defender audit watchdog threat startup", icon: ShieldCheck, run: () => onNavigate("security", "audit") },
       { id: "nav_dns", label: en ? "Open DNS Speed Switcher & Hosts Shield" : "Buka DNS Speed Switcher & Hosts Shield", category: "Security", keywords: "dns cloudflare adguard hosts hijack", icon: Globe, run: () => onNavigate("security", "dns") },
       { id: "nav_scan", label: en ? "Open File Scanner (VirusTotal)" : "Buka File Scanner (VirusTotal)", category: "Security", keywords: "virustotal vt hash sha256 blake3 scanner", icon: FileSearch, run: () => onNavigate("security", "scanner") },
+      { id: "nav_evidence", label: en ? "Open Evidence Pack (Case-Ready Report)" : "Buka Evidence Pack (Laporan Siap Kasus)", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "evidence bukti pack manifest sha256 redact case laporan", icon: FileCheck2, run: () => onNavigate("workbench", "evidence") },
+      { id: "nav_baseline", label: en ? "Open Baseline Snapshot & Drift Diff" : "Buka Baseline Snapshot & Drift Diff", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "baseline snapshot drift diff perubahan konfigurasi", icon: FileCheck2, run: () => onNavigate("workbench", "baseline") },
+      { id: "nav_audit", label: en ? "Open Audit Trail (Local Action Log)" : "Buka Audit Trail (Log Aksi Lokal)", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "audit trail log riwayat aksi jsonl csv", icon: FileCheck2, run: () => onNavigate("workbench", "audit") },
       { id: "nav_tools", label: en ? "Open Auto-Booster & Quick Actions" : "Buka Auto-Booster & Aksi Cepat", category: "System Tools", keywords: "auto booster game rules power plan quick action", icon: Wrench, run: () => onNavigate("tools", "booster") },
       { id: "nav_priv", label: en ? "Open Privacy Hardening Tweaker" : "Buka Privacy Hardening Tweaker", category: "System Tools", keywords: "privacy telemetry hardening windows", icon: EyeOff, run: () => onNavigate("tools", "privacy") },
       { id: "nav_help", label: en ? "Open Help, Guide & Tutorial" : "Buka Bantuan, Panduan & Tutorial", category: en ? "Navigation" : "Navigasi", keywords: "help tutorial faq guide shortcut github", icon: HelpCircle, run: () => onNavigate("help") },

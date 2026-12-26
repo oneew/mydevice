@@ -2,6 +2,7 @@ import React from "react";
 import {
   Activity,
   Cpu,
+  FileCheck2,
   HardDrive,
   HeartPulse,
   HelpCircle,
@@ -58,6 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
       icon: ShieldCheck,
       badge: watchdogCount > 0 ? watchdogCount : undefined,
     },
+    { id: "workbench", label: t(language, "navWorkbench"), icon: FileCheck2 },
     { id: "tools", label: t(language, "navTools"), icon: Wrench },
     { id: "help", label: t(language, "navHelp"), icon: HelpCircle },
   ];

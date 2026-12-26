@@ -1,11 +1,15 @@
 mod active_shield;
+mod audit_log;
+mod baseline;
 mod diagnostics;
+mod evidence;
 mod file_lock;
 mod history;
 mod i18n;
 mod models;
 mod monitor;
 mod network_shield;
+mod paths;
 mod cred_store;
 mod security;
 mod storage;
@@ -14,6 +18,9 @@ mod tools;
 mod tray_icon;
 mod win_telemetry;
 
+use audit_log::AuditLogReport;
+use baseline::{BaselineDiffReport, BaselineSummary};
+use evidence::{EvidenceOptions, EvidencePackResult, EvidencePackSummary};
 use models::{
     ActionResponse, ActiveShieldConfig, ActiveShieldScanResult, AppBandwidthEntry,
     BatteryHealthReport, CleanResult, CleanerCategory, DeviceDriverHealthReport,
@@ -617,9 +624,14 @@ async fn kill_process(
     ensure_main_window(&window)?;
     let st = Arc::clone(state.inner());
     let tree = kill_tree.unwrap_or(false);
-    tauri::async_runtime::spawn_blocking(move || monitor::kill_process_by_pid(&st, pid, tree))
+    let res = tauri::async_runtime::spawn_blocking(move || monitor::kill_process_by_pid(&st, pid, tree))
         .await
-        .map_err(|e| i18n::err("Gagal menghentikan proses", "Failed to terminate process", e))?
+        .map_err(|e| i18n::err("Gagal menghentikan proses", "Failed to terminate process", e))?;
+    match &res {
+        Ok(_) => audit_log::record("process.kill", &format!("pid={pid}"), &format!("tree={tree}"), "ok"),
+        Err(e) => audit_log::record("process.kill", &format!("pid={pid}"), &format!("tree={tree}"), &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -630,9 +642,15 @@ async fn kill_app_by_name(
 ) -> Result<String, String> {
     ensure_main_window(&window)?;
     let st = Arc::clone(state.inner());
-    tauri::async_runtime::spawn_blocking(move || monitor::kill_all_processes_by_name(&st, &name))
+    let target = name.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || monitor::kill_all_processes_by_name(&st, &name))
         .await
-        .map_err(|e| i18n::err("Gagal menutup aplikasi", "Failed to close application", e))?
+        .map_err(|e| i18n::err("Gagal menutup aplikasi", "Failed to close application", e))?;
+    match &res {
+        Ok(_) => audit_log::record("process.kill_app", &target, "", "ok"),
+        Err(e) => audit_log::record("process.kill_app", &target, "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -640,9 +658,25 @@ async fn trim_ram(
     state: State<'_, Arc<Mutex<MonitorState>>>,
 ) -> Result<RamTrimResult, String> {
     let st = Arc::clone(state.inner());
-    tauri::async_runtime::spawn_blocking(move || monitor::trim_ram_safe(&st))
+    let res = tauri::async_runtime::spawn_blocking(move || monitor::trim_ram_safe(&st))
         .await
-        .map_err(|e| i18n::err("Gagal melakukan RAM Trim", "Failed to trim RAM", e))?
+        .map_err(|e| i18n::err("Gagal melakukan RAM Trim", "Failed to trim RAM", e))?;
+    match &res {
+        Ok(r) => audit_log::record(
+            "ram.trim",
+            "system",
+            &format!(
+                "freed_mb={:.1}; trimmed_processes={}; ram={:.0}%->{:.0}%",
+                r.freed_bytes as f64 / 1_048_576.0,
+                r.trimmed_processes,
+                r.before_percent,
+                r.after_percent
+            ),
+            "ok",
+        ),
+        Err(e) => audit_log::record("ram.trim", "system", "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -680,7 +714,7 @@ async fn clear_telemetry_history(
 ) -> Result<String, String> {
     ensure_main_window(&window)?;
     let st = Arc::clone(state.inner());
-    tauri::async_runtime::spawn_blocking(move || monitor::clear_telemetry_history(&st))
+    let res = tauri::async_runtime::spawn_blocking(move || monitor::clear_telemetry_history(&st))
         .await
         .map_err(|e| {
             if i18n::is_en() {
@@ -688,7 +722,12 @@ async fn clear_telemetry_history(
             } else {
                 format!("Gagal menghapus riwayat telemetri: {e}")
             }
-        })?
+        })?;
+    match &res {
+        Ok(_) => audit_log::record("history.clear", "telemetry", "", "ok"),
+        Err(e) => audit_log::record("history.clear", "telemetry", "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -711,9 +750,20 @@ async fn run_cleaner(
     category_ids: Vec<String>,
 ) -> Result<CleanResult, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(move || storage::execute_clean(category_ids))
+    let target = format!("categories={}", category_ids.join(","));
+    let res = tauri::async_runtime::spawn_blocking(move || storage::execute_clean(category_ids))
         .await
-        .map_err(|e| i18n::err("Proses pembersihan gagal", "Cleanup failed", e))
+        .map_err(|e| i18n::err("Proses pembersihan gagal", "Cleanup failed", e))?;
+    audit_log::record(
+        "cleaner.run",
+        &target,
+        &format!(
+            "freed_bytes={}; deleted_files={}; skipped_files={}",
+            res.freed_bytes, res.deleted_files, res.skipped_files
+        ),
+        "ok",
+    );
+    Ok(res)
 }
 
 #[tauri::command]
@@ -752,9 +802,15 @@ async fn uninstall_app(
     uninstall_string: String,
 ) -> Result<String, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(move || storage::launch_uninstaller(&uninstall_string))
+    let target = paths::one_line(&uninstall_string, 180);
+    let res = tauri::async_runtime::spawn_blocking(move || storage::launch_uninstaller(&uninstall_string))
         .await
-        .map_err(|e| i18n::err("Gagal membuka uninstaller", "Failed to launch uninstaller", e))?
+        .map_err(|e| i18n::err("Gagal membuka uninstaller", "Failed to launch uninstaller", e))?;
+    match &res {
+        Ok(_) => audit_log::record("app.uninstall", &target, "", "ok"),
+        Err(e) => audit_log::record("app.uninstall", &target, "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -763,9 +819,18 @@ async fn move_to_trash(
     paths: Vec<String>,
 ) -> Result<CleanResult, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(move || storage::move_paths_to_trash(paths))
+    let count = paths.len();
+    let sample = paths.iter().take(3).cloned().collect::<Vec<_>>().join("; ");
+    let target = format!("count={count}");
+    let params = format!("sample={}", crate::paths::one_line(&sample, 180));
+    let res = tauri::async_runtime::spawn_blocking(move || storage::move_paths_to_trash(paths))
         .await
-        .map_err(|e| i18n::err("Gagal memindahkan file ke Recycle Bin", "Failed to move files to Recycle Bin", e))?
+        .map_err(|e| i18n::err("Gagal memindahkan file ke Recycle Bin", "Failed to move files to Recycle Bin", e))?;
+    match &res {
+        Ok(r) => audit_log::record("files.trash", &target, &format!("{params}; deleted={}; skipped={}", r.deleted_files, r.skipped_files), "ok"),
+        Err(e) => audit_log::record("files.trash", &target, &params, &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -788,9 +853,15 @@ async fn upgrade_winget_app(
     package_id: String,
 ) -> Result<ActionResponse, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(move || storage::upgrade_winget_app(&package_id))
+    let target = package_id.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || storage::upgrade_winget_app(&package_id))
         .await
-        .map_err(|e| i18n::err("Gagal memperbarui aplikasi via Winget", "Failed to upgrade app via Winget", e))?
+        .map_err(|e| i18n::err("Gagal memperbarui aplikasi via Winget", "Failed to upgrade app via Winget", e))?;
+    match &res {
+        Ok(r) => audit_log::record("winget.upgrade", &target, &format!("ok={}", r.ok), if r.ok { "ok" } else { "failed" }),
+        Err(e) => audit_log::record("winget.upgrade", &target, "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -803,9 +874,14 @@ async fn inspect_hosts_file() -> Result<HostsReport, String> {
 #[tauri::command]
 async fn clean_suspicious_hosts(window: tauri::WebviewWindow) -> Result<ActionResponse, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(network_shield::clean_suspicious_hosts)
+    let res = tauri::async_runtime::spawn_blocking(network_shield::clean_suspicious_hosts)
         .await
-        .map_err(|e| i18n::err("Gagal membersihkan file hosts", "Failed to clean hosts file", e))?
+        .map_err(|e| i18n::err("Gagal membersihkan file hosts", "Failed to clean hosts file", e))?;
+    match &res {
+        Ok(r) => audit_log::record("hosts.clean", "hosts", &format!("ok={}", r.ok), if r.ok { "ok" } else { "failed" }),
+        Err(e) => audit_log::record("hosts.clean", "hosts", "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -825,11 +901,17 @@ async fn apply_dns_preset(
     preset_id: String,
 ) -> Result<ActionResponse, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(move || {
+    let target = format!("{interface_alias} -> {preset_id}");
+    let res = tauri::async_runtime::spawn_blocking(move || {
         network_shield::apply_dns_preset(&interface_alias, &preset_id)
     })
     .await
-    .map_err(|e| i18n::err("Gagal mengubah DNS", "Failed to update DNS", e))?
+    .map_err(|e| i18n::err("Gagal mengubah DNS", "Failed to update DNS", e))?;
+    match &res {
+        Ok(r) => audit_log::record("dns.apply_preset", &target, &format!("ok={}", r.ok), if r.ok { "ok" } else { "failed" }),
+        Err(e) => audit_log::record("dns.apply_preset", &target, "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -859,9 +941,15 @@ async fn delete_startup_item(
     id: String,
 ) -> Result<String, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(move || security::remove_startup_item(&id))
+    let id_log = id.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || security::remove_startup_item(&id))
         .await
-        .map_err(|e| i18n::err("Gagal menghapus startup", "Failed to remove startup item", e))?
+        .map_err(|e| i18n::err("Gagal menghapus startup", "Failed to remove startup item", e))?;
+    match &res {
+        Ok(_) => audit_log::record("startup.delete", &id_log, "", "ok"),
+        Err(e) => audit_log::record("startup.delete", &id_log, "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -923,7 +1011,13 @@ async fn scan_file_security(path: String) -> Result<FileSecurityReport, String> 
 #[tauri::command]
 fn save_vt_api_key(window: tauri::WebviewWindow, key: String) -> Result<String, String> {
     ensure_main_window(&window)?;
-    cred_store::save_vt_api_key(&key)
+    let res = cred_store::save_vt_api_key(&key);
+    // Jangan pernah mencatat nilai API key ke audit trail.
+    match &res {
+        Ok(_) => audit_log::record("credential.vt.save", "virustotal", "api_key=<redacted>", "ok"),
+        Err(e) => audit_log::record("credential.vt.save", "virustotal", "api_key=<redacted>", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -934,7 +1028,12 @@ fn has_vt_api_key() -> bool {
 #[tauri::command]
 fn clear_vt_api_key(window: tauri::WebviewWindow) -> Result<String, String> {
     ensure_main_window(&window)?;
-    cred_store::clear_vt_api_key()
+    let res = cred_store::clear_vt_api_key();
+    match &res {
+        Ok(_) => audit_log::record("credential.vt.clear", "virustotal", "", "ok"),
+        Err(e) => audit_log::record("credential.vt.clear", "virustotal", "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -950,9 +1049,15 @@ async fn block_app_firewall(
     exe_path: String,
 ) -> Result<String, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(move || security::block_app_firewall(&exe_path))
+    let target = paths::one_line(&exe_path, 180);
+    let res = tauri::async_runtime::spawn_blocking(move || security::block_app_firewall(&exe_path))
         .await
-        .map_err(|e| i18n::err("Gagal memblokir aplikasi", "Failed to block application", e))?
+        .map_err(|e| i18n::err("Gagal memblokir aplikasi", "Failed to block application", e))?;
+    match &res {
+        Ok(_) => audit_log::record("firewall.block", &target, "", "ok"),
+        Err(e) => audit_log::record("firewall.block", &target, "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -961,9 +1066,15 @@ async fn unblock_app_firewall(
     display_name: String,
 ) -> Result<String, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(move || security::unblock_app_firewall(&display_name))
+    let target = display_name.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || security::unblock_app_firewall(&display_name))
         .await
-        .map_err(|e| i18n::err("Gagal membuka blokir", "Failed to unblock application", e))?
+        .map_err(|e| i18n::err("Gagal membuka blokir", "Failed to unblock application", e))?;
+    match &res {
+        Ok(_) => audit_log::record("firewall.unblock", &target, "", "ok"),
+        Err(e) => audit_log::record("firewall.unblock", &target, "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -987,25 +1098,41 @@ async fn set_privacy_tweak(
     harden: bool,
 ) -> Result<String, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(move || tools::set_privacy_tweak(&id, harden))
+    let target = id.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || tools::set_privacy_tweak(&id, harden))
         .await
-        .map_err(|e| i18n::err("Gagal mengubah pengaturan privasi", "Failed to update privacy setting", e))?
+        .map_err(|e| i18n::err("Gagal mengubah pengaturan privasi", "Failed to update privacy setting", e))?;
+    match &res {
+        Ok(_) => audit_log::record("privacy.tweak", &target, &format!("harden={harden}"), "ok"),
+        Err(e) => audit_log::record("privacy.tweak", &target, &format!("harden={harden}"), &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
 async fn restore_privacy_defaults(window: tauri::WebviewWindow) -> Result<String, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(tools::restore_privacy_defaults)
+    let res = tauri::async_runtime::spawn_blocking(tools::restore_privacy_defaults)
         .await
-        .map_err(|e| i18n::err("Gagal mereset privasi", "Failed to reset privacy settings", e))?
+        .map_err(|e| i18n::err("Gagal mereset privasi", "Failed to reset privacy settings", e))?;
+    match &res {
+        Ok(_) => audit_log::record("privacy.restore_defaults", "all", "", "ok"),
+        Err(e) => audit_log::record("privacy.restore_defaults", "all", "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
 async fn apply_all_privacy_tweaks(window: tauri::WebviewWindow) -> Result<String, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(tools::apply_all_privacy_tweaks)
+    let res = tauri::async_runtime::spawn_blocking(tools::apply_all_privacy_tweaks)
         .await
-        .map_err(|e| i18n::err("Gagal menerapkan privasi", "Failed to apply privacy settings", e))?
+        .map_err(|e| i18n::err("Gagal menerapkan privasi", "Failed to apply privacy settings", e))?;
+    match &res {
+        Ok(_) => audit_log::record("privacy.apply_all", "all", "", "ok"),
+        Err(e) => audit_log::record("privacy.apply_all", "all", "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -1053,9 +1180,15 @@ async fn set_power_plan(
     guid: String,
 ) -> Result<String, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(move || tools::set_power_plan(&guid))
+    let target = guid.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || tools::set_power_plan(&guid))
         .await
-        .map_err(|e| i18n::err("Gagal mengganti Power Plan", "Failed to switch Power Plan", e))?
+        .map_err(|e| i18n::err("Gagal mengganti Power Plan", "Failed to switch Power Plan", e))?;
+    match &res {
+        Ok(_) => audit_log::record("power.plan", &target, "", "ok"),
+        Err(e) => audit_log::record("power.plan", &target, "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -1071,9 +1204,14 @@ async fn set_oem_thermal_mode(
     mode_id: u32,
 ) -> Result<String, String> {
     ensure_main_window(&window)?;
-    tauri::async_runtime::spawn_blocking(move || tools::set_oem_thermal_mode(mode_id))
+    let res = tauri::async_runtime::spawn_blocking(move || tools::set_oem_thermal_mode(mode_id))
         .await
-        .map_err(|e| i18n::err("Gagal mengganti mode termal OEM", "Failed to switch OEM thermal mode", e))?
+        .map_err(|e| i18n::err("Gagal mengganti mode termal OEM", "Failed to switch OEM thermal mode", e))?;
+    match &res {
+        Ok(_) => audit_log::record("thermal.oem_mode", &format!("mode={mode_id}"), "", "ok"),
+        Err(e) => audit_log::record("thermal.oem_mode", &format!("mode={mode_id}"), "", &format!("error: {e}")),
+    }
+    res
 }
 
 #[tauri::command]
@@ -1103,7 +1241,14 @@ fn get_autostart() -> bool {
 #[tauri::command]
 fn set_autostart(window: tauri::WebviewWindow, enabled: bool) -> Result<String, String> {
     ensure_main_window(&window)?;
-    tools::set_autostart_enabled(enabled)
+    let res = tools::set_autostart_enabled(enabled);
+    audit_log::record(
+        "autostart.set",
+        "sandidesk",
+        &format!("enabled={enabled}"),
+        if res.is_ok() { "ok" } else { "error" },
+    );
+    res
 }
 
 #[tauri::command]
@@ -1113,9 +1258,24 @@ async fn export_health_report(
 ) -> Result<String, String> {
     ensure_main_window(&window)?;
     let st = Arc::clone(state.inner());
-    tauri::async_runtime::spawn_blocking(move || tools::export_health_report(&st))
+    let res = tauri::async_runtime::spawn_blocking(move || tools::export_health_report(&st))
         .await
-        .map_err(|e| i18n::err("Gagal membuat laporan kesehatan", "Failed to export health report", e))?
+        .map_err(|e| i18n::err("Gagal membuat laporan kesehatan", "Failed to export health report", e))?;
+    match &res {
+        Ok(path) => audit_log::record(
+            "report.health.export",
+            &paths::one_line(path, 180),
+            "",
+            "ok",
+        ),
+        Err(e) => audit_log::record(
+            "report.health.export",
+            "health",
+            "",
+            &format!("error: {e}"),
+        ),
+    }
+    res
 }
 
 #[tauri::command]
@@ -1154,6 +1314,7 @@ async fn run_quick_action(
 ) -> Result<ActionResponse, String> {
     ensure_main_window(&window)?;
     let is_restart = action == "restart_as_admin";
+    let log_action = action.clone();
     let res = tauri::async_runtime::spawn_blocking(move || tools::run_quick_action(&action))
         .await
         .map_err(|e| i18n::err("Aksi gagal dijalankan", "Action failed", e))??;
@@ -1165,6 +1326,12 @@ async fn run_quick_action(
             handle.exit(0);
         });
     }
+    audit_log::record(
+        "quick_action.run",
+        &log_action,
+        "",
+        if res.ok { "ok" } else { "failed" },
+    );
     Ok(res)
 }
 
@@ -1252,6 +1419,196 @@ fn send_desktop_notification(app: AppHandle, title: String, body: String) -> Res
                 format!("Notifikasi gagal: {e}")
             }
         })
+}
+
+#[tauri::command]
+fn list_baselines() -> Vec<BaselineSummary> {
+    baseline::list_baselines()
+}
+
+#[tauri::command]
+async fn create_baseline(
+    window: tauri::WebviewWindow,
+    state: State<'_, Arc<Mutex<MonitorState>>>,
+    label: Option<String>,
+) -> Result<BaselineSummary, String> {
+    ensure_main_window(&window)?;
+    let st = Arc::clone(state.inner());
+    let label_log = label.as_deref().unwrap_or("").to_string();
+    let res = tauri::async_runtime::spawn_blocking(move || baseline::create_baseline(label, &st))
+        .await
+        .map_err(|e| i18n::err("Gagal membuat baseline", "Failed to create baseline", e))?;
+    match &res {
+        Ok(summary) => audit_log::record(
+            "baseline.create",
+            &summary.id,
+            &format!(
+                "label={}; startup={}; tasks={}; apps={}; failed={}",
+                paths::one_line(&label_log, 80),
+                summary.counts.startup,
+                summary.counts.scheduled_tasks,
+                summary.counts.installed_apps,
+                summary.failed_categories.join(",")
+            ),
+            if summary.failed_categories.is_empty() { "ok" } else { "partial" },
+        ),
+        Err(e) => audit_log::record("baseline.create", "baseline", &format!("label={label_log}"), &format!("error: {e}")),
+    }
+    res
+}
+
+#[tauri::command]
+async fn delete_baseline(
+    window: tauri::WebviewWindow,
+    id: String,
+) -> Result<String, String> {
+    ensure_main_window(&window)?;
+    let id_log = id.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || baseline::delete_baseline(&id))
+        .await
+        .map_err(|e| i18n::err("Gagal menghapus baseline", "Failed to delete baseline", e))?;
+    match &res {
+        Ok(_) => audit_log::record("baseline.delete", &id_log, "", "ok"),
+        Err(e) => audit_log::record("baseline.delete", &id_log, "", &format!("error: {e}")),
+    }
+    res
+}
+
+#[tauri::command]
+async fn diff_baseline(
+    window: tauri::WebviewWindow,
+    state: State<'_, Arc<Mutex<MonitorState>>>,
+    id: String,
+    target_id: Option<String>,
+) -> Result<BaselineDiffReport, String> {
+    ensure_main_window(&window)?;
+    let st = Arc::clone(state.inner());
+    tauri::async_runtime::spawn_blocking(move || baseline::diff_baseline(&id, target_id.as_deref(), &st))
+        .await
+        .map_err(|e| i18n::err("Gagal membandingkan baseline", "Failed to compare baseline", e))?
+}
+
+#[tauri::command]
+async fn export_baseline_diff(
+    window: tauri::WebviewWindow,
+    state: State<'_, Arc<Mutex<MonitorState>>>,
+    id: String,
+    target_id: Option<String>,
+    format: String,
+) -> Result<String, String> {
+    ensure_main_window(&window)?;
+    let st = Arc::clone(state.inner());
+    let log_id = id.clone();
+    let log_target = target_id.clone().unwrap_or_else(|| "current".to_string());
+    let log_format = format.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || {
+        baseline::export_baseline_diff(&id, target_id.as_deref(), &format, &st)
+    })
+    .await
+    .map_err(|e| i18n::err("Gagal mengekspor laporan drift", "Failed to export drift report", e))?;
+    match &res {
+        Ok(path) => audit_log::record(
+            "baseline.export_diff",
+            &log_id,
+            &format!("target={log_target}; format={log_format}; file={}", paths::one_line(path, 160)),
+            "ok",
+        ),
+        Err(e) => audit_log::record(
+            "baseline.export_diff",
+            &log_id,
+            &format!("target={log_target}; format={log_format}"),
+            &format!("error: {e}"),
+        ),
+    }
+    res
+}
+
+#[tauri::command]
+async fn generate_evidence_pack(
+    window: tauri::WebviewWindow,
+    state: State<'_, Arc<Mutex<MonitorState>>>,
+    options: EvidenceOptions,
+) -> Result<EvidencePackResult, String> {
+    ensure_main_window(&window)?;
+    let st = Arc::clone(state.inner());
+    let log_case = options.case_ref.clone();
+    let log_redact = options.redact.labels().join(",");
+    let res = tauri::async_runtime::spawn_blocking(move || evidence::generate_evidence_pack(options, &st))
+        .await
+        .map_err(|e| i18n::err("Gagal membuat paket bukti", "Failed to generate evidence pack", e))?;
+    match &res {
+        Ok(r) => audit_log::record(
+            "evidence.generate",
+            &r.pack_id,
+            &format!(
+                "case={}; redact={}; files=4; bytes={}",
+                paths::one_line(&log_case, 80),
+                log_redact,
+                r.total_bytes
+            ),
+            "ok",
+        ),
+        Err(e) => audit_log::record(
+            "evidence.generate",
+            "evidence",
+            &format!("case={}; redact={}", paths::one_line(&log_case, 80), log_redact),
+            &format!("error: {e}"),
+        ),
+    }
+    res
+}
+
+#[tauri::command]
+async fn list_evidence_packs() -> Result<Vec<EvidencePackSummary>, String> {
+    tauri::async_runtime::spawn_blocking(evidence::list_evidence_packs)
+        .await
+        .map_err(|e| i18n::err("Gagal membaca daftar paket bukti", "Failed to list evidence packs", e))
+}
+
+#[tauri::command]
+async fn get_audit_trail(
+    month: Option<String>,
+    search: Option<String>,
+    action: Option<String>,
+    limit: Option<u32>,
+) -> Result<AuditLogReport, String> {
+    tauri::async_runtime::spawn_blocking(move || audit_log::query(month, search, action, limit))
+        .await
+        .map_err(|e| i18n::err("Gagal membaca audit trail", "Failed to read audit trail", e))?
+}
+
+#[tauri::command]
+async fn export_audit_trail(
+    window: tauri::WebviewWindow,
+    month: Option<String>,
+    search: Option<String>,
+    action: Option<String>,
+    format: String,
+) -> Result<String, String> {
+    ensure_main_window(&window)?;
+    let log_month = month.clone().unwrap_or_default();
+    let log_action = action.clone().unwrap_or_default();
+    let log_format = format.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || {
+        audit_log::export(month, search, action, format)
+    })
+    .await
+    .map_err(|e| i18n::err("Gagal mengekspor audit trail", "Failed to export audit trail", e))?;
+    match &res {
+        Ok(path) => audit_log::record(
+            "audit.export",
+            &paths::one_line(path, 160),
+            &format!("month={log_month}; action={log_action}; format={log_format}"),
+            "ok",
+        ),
+        Err(e) => audit_log::record(
+            "audit.export",
+            "audit",
+            &format!("month={log_month}; action={log_action}; format={log_format}"),
+            &format!("error: {e}"),
+        ),
+    }
+    res
 }
 
 fn wait_for_previous_instance_if_requested() {
@@ -1709,7 +2066,16 @@ pub fn run() {
             clean_suspicious_hosts,
             get_dns_status,
             apply_dns_preset,
-            get_wake_locks
+            get_wake_locks,
+            list_baselines,
+            create_baseline,
+            delete_baseline,
+            diff_baseline,
+            export_baseline_diff,
+            generate_evidence_pack,
+            list_evidence_packs,
+            get_audit_trail,
+            export_audit_trail
         ])
         .run(tauri::generate_context!())
         .expect("error while running SandiDesk application");

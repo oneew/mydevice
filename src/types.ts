@@ -605,6 +605,7 @@ export type NavTab =
   | "health"
   | "storage"
   | "security"
+  | "workbench"
   | "tools"
   | "help"
   | "settings";
@@ -615,6 +616,7 @@ export type StartupPageTab =
   | "health"
   | "storage"
   | "security"
+  | "workbench"
   | "tools";
 
 export type AccentTheme = "cyan" | "emerald" | "amber" | "violet";
@@ -821,4 +823,134 @@ export interface WakeLockReport {
   elapsedMs: number;
   message: string;
   entries: WakeLockEntry[];
+}
+
+// ---------------------------------------------------------------------------
+// Fase 2 — Workbench: Evidence Pack (F1), Baseline & Drift (F2), Audit Trail (F3)
+// ---------------------------------------------------------------------------
+
+export interface AuditEntry {
+  ts: string;
+  action: string;
+  target: string;
+  paramsSummary: string;
+  result: string;
+  elevated: boolean;
+  appVersion: string;
+}
+
+export interface AuditLogReport {
+  selectedMonth: string;
+  availableMonths: string[];
+  entries: AuditEntry[];
+  totalMatched: number;
+  returned: number;
+  truncated: boolean;
+  malformedLines: number;
+  actions: string[];
+  filePath: string;
+}
+
+export interface BaselineCounts {
+  startup: number;
+  scheduledTasks: number;
+  hostsEntries: number;
+  listeningPorts: number;
+  firewallRules: number;
+  installedApps: number;
+  privacyTweaks: number;
+  securityChecks: number;
+}
+
+export interface BaselineSummary {
+  id: string;
+  label: string;
+  createdAt: string;
+  hostname: string;
+  appVersion: string;
+  sizeBytes: number;
+  counts: BaselineCounts;
+  failedCategories: string[];
+  warnings: string[];
+}
+
+export interface DiffItem {
+  key: string;
+  summary: string;
+}
+
+export interface ChangedItem {
+  key: string;
+  summary: string;
+  before: string;
+  after: string;
+}
+
+export interface CategoryDiff {
+  key: string;
+  added: DiffItem[];
+  removed: DiffItem[];
+  changed: ChangedItem[];
+  skipped: boolean;
+  note: string;
+}
+
+export interface BaselineDiffReport {
+  baselineId: string;
+  baselineLabel: string;
+  baselineCreatedAt: string;
+  baselineHostname: string;
+  targetId: string;
+  targetLabel: string;
+  targetCreatedAt: string;
+  targetHostname: string;
+  comparedToCurrent: boolean;
+  generatedAt: string;
+  hasDrift: boolean;
+  totalAdded: number;
+  totalRemoved: number;
+  totalChanged: number;
+  skippedCategories: number;
+  warnings: string[];
+  categories: CategoryDiff[];
+}
+
+export interface RedactionOptions {
+  hostname: boolean;
+  username: boolean;
+  serial: boolean;
+  ipMac: boolean;
+}
+
+export interface EvidenceOptions {
+  caseRef: string;
+  examiner: string;
+  organization: string;
+  notes: string;
+  redact: RedactionOptions;
+}
+
+export interface EvidencePackResult {
+  packId: string;
+  directory: string;
+  reportPath: string;
+  dataPath: string;
+  manifestPath: string;
+  checksumPath: string;
+  manifestSha256: string;
+  totalBytes: number;
+  redactedFields: string[];
+  warnings: string[];
+}
+
+export interface EvidencePackSummary {
+  packId: string;
+  generatedAt: string;
+  caseRef: string;
+  examiner: string;
+  organization: string;
+  directory: string;
+  manifestSha256: string;
+  sizeBytes: number;
+  redactedFields: string[];
 }
