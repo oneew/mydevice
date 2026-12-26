@@ -9,8 +9,10 @@
 | Node.js / npm | ✅ Node v24.15.0 |
 | winget | ✅ v1.30.320 |
 | WebView2 Runtime | ✅ 159.0.4402.78 |
-| Rust (rustc / cargo / rustup) | ❌ belum terpasang |
-| MSVC Build Tools (linker C++) | ❌ belum terpasang |
+| Rust (rustc / cargo / rustup) | ✅ terpasang — rustc 1.101.0, cargo 1.101.0 (stable-msvc) |
+| MSVC Build Tools (linker C++) | ✅ VS 2022 Build Tools (VCTools) di `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools` |
+
+**Hasil verifikasi 26 Des 2026:** `npm install` ✅ (0 vuln), `npm run build` ✅ (5.9s), `cargo check --all-targets` ✅ (1m 30s), `cargo test --lib` ✅ **56 passed, 0 failed** (1m 16s).
 
 ## Instalasi otomatis (disarankan)
 

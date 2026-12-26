@@ -12,12 +12,13 @@ Status per 26 Desember 2026. Centang saat selesai; tambahkan catatan tanggal.
 
 ## Fase 1 — Verifikasi lingkungan & baseline (⬜ berikutnya)
 
-- [ ] Install toolchain: `scripts/setup-toolchain.ps1` (rustup + VS 2022 Build Tools VCTools)
-- [ ] `npm install`
-- [ ] `npm run build` (tsc + vite) sukses
-- [ ] `cd src-tauri; cargo check --all-targets` sukses
-- [ ] `cargo test --lib` sukses (jumlah test ≥ upstream)
-- [ ] `npm run tauri dev` — aplikasi jalan, cek fitur utama (dashboard, security audit, processes, storage, tray)
+- [x] Install toolchain: `scripts/setup-toolchain.ps1` (rustc 1.101.0, cargo 1.101.0, VS 2022 Build Tools VCTools) — 26 Des 2026
+- [x] `npm install` (0 vulnerability)
+- [x] `npm run build` (tsc + vite) sukses
+- [x] `cd src-tauri; cargo check --all-targets` sukses (1m 30s)
+- [x] `cargo test --lib` sukses — **56 passed, 0 failed** (1m 16s)
+- [x] **Refactor UI native console** (branch `refactor/ui-native-console`, commit `4fbb189`) — lihat `AI-HANDOFF.md`
+- [ ] `npm run tauri dev` — aplikasi jalan, cek fitur utama (dashboard, security audit, processes, storage, tray) + tampilan baru mode gelap/terang
 - [ ] Putuskan & catat di ADR: nama produk, identifier Tauri, kebijakan updater
 - [ ] Ganti remote `origin` ke repo pribadi (atau hapus)
 

@@ -41,12 +41,11 @@ Detail ADR: `docs/fork/07-keputusan-desain.md`.
 - [x] Panduan lingkungan build + skrip `scripts/setup-toolchain.ps1` → `docs/fork/06-lingkungan-build.md`
 - [x] Dokumen keputusan → `docs/fork/07-keputusan-desain.md`
 - [x] **Refactor UI "native console"** (branch `refactor/ui-native-console`): 19 file di `src/` — hapus semua gradient dekoratif, backdrop-blur, shadow besar, animate-pulse, rounded 2xl/xl → panel datar `rounded-md` (modal `rounded-lg`), 1 aksen aksi (accent-600 + teks putih), badge persegi. **Mode gelap/terang (`html.light-theme` di `src/index.css`) dan dwibahasa ID/EN tetap utuh** (dicek lewat variabel CSS). `npm run build` sukses.
+- [x] **Toolchain lengkap & verifikasi backend** (26 Des 2026): Rust 1.101.0 + VS 2022 Build Tools VCTools terpasang; `npm install` (0 vuln), `npm run build` sukses, `cargo check --all-targets` sukses, `cargo test --lib` **56 passed, 0 failed**.
 
 ## 5. Langkah berikutnya (urutan)
 
-1. **Verifikasi lingkungan**: skrip `scripts/setup-toolchain.ps1` sudah dijalankan — Rustup (`rustc 1.101.0`) terpasang; VS 2022 Build Tools (workload VCTools) **masih dalam proses instalasi** saat sesi ini berakhir. Cek `vswhere`; setelah selesai jalankan `cd src-tauri && cargo check --all-targets && cargo test --lib`. `npm install` + `npm run build` sudah sukses.
-2. **Jalankan baseline app**: `npm run tauri dev`; cek tampilan baru di **mode gelap & terang** (toggle di Settings) + fitur yang sudah ada sebelum mengubah.
-   - Catatan: sesi 2 membuat `npm install`, jadi `node_modules/` sudah ada; `dist/` hasil build juga ada (untracked, jangan di-commit).
+1. **Verifikasi runtime**: `npm run tauri dev` — cek aplikasi jalan, tampilan baru di **mode gelap & terang** (toggle di Settings, `html.light-theme`), serta fitur utama (dashboard, security audit, processes, storage, tray). `node_modules/` dan `dist/` sudah ada (untracked, jangan di-commit).
 3. **Fase 2** (lihat roadmap): Evidence Pack, Baseline Snapshot & Diff, Audit Trail lokal.
 4. **Fase 3**: Hardening Checklist, Custom Alert Rules, IOC Watchlist.
 5. **Fase 4**: MCP server lokal → BYOK AI assistant.
