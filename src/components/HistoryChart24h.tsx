@@ -124,7 +124,7 @@ export const HistoryChart24h: React.FC<HistoryChart24hProps> = React.memo(({
     });
 
   return (
-    <div className="rounded-xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+    <div className="rounded-md bg-slate-900 border border-slate-800 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-cyan-400" />
@@ -149,7 +149,7 @@ export const HistoryChart24h: React.FC<HistoryChart24hProps> = React.memo(({
             </span>
           </div>
 
-          <div className="inline-flex rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-[10px] font-mono">
+          <div className="inline-flex rounded-md bg-slate-950 border border-slate-800 p-0.5 text-[10px] font-mono">
             {([1, 6, 24] as const).map((h) => (
               <button
                 key={h}
@@ -167,7 +167,7 @@ export const HistoryChart24h: React.FC<HistoryChart24hProps> = React.memo(({
         </div>
       </div>
 
-      <div className="rounded-lg bg-slate-950 border border-slate-800/80 p-2.5">
+      <div className="rounded-md bg-slate-950 border border-slate-800/80 p-2.5">
         <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-28 overflow-visible">
           {[25, 50, 75].map((lvl) => {
             const y = height - padY - (lvl / 100) * (height - padY * 2);

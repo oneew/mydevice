@@ -1360,7 +1360,7 @@ export default function App() {
       />
 
       {showPostUpdateBanner && (
-        <div className="shrink-0 px-4 py-1.5 bg-gradient-to-r from-cyan-500/15 via-slate-900 to-emerald-500/15 border-b border-cyan-500/30 flex items-center justify-between gap-3 text-xs">
+        <div className="shrink-0 px-4 py-1.5 bg-slate-900 border-b border-cyan-500/40 flex items-center justify-between gap-3 text-xs">
           <button
             type="button"
             onClick={() => setShowWhatsNewModal(true)}

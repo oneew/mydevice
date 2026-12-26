@@ -58,7 +58,7 @@ export const StorageTreemap: React.FC<TreemapProps> = ({
               onClick={() => !disabled && item.isDir && onDrillDown(item.path)}
               title={`${item.name} — ${formatBytes(item.sizeBytes)} (${item.percent.toFixed(1)}%)`}
               style={{ flexGrow: widthPct, flexBasis: `${Math.min(widthPct, 40)}%` }}
-              className={`min-w-[58px] rounded-lg border p-2.5 text-left overflow-hidden flex flex-col justify-between transition hover:brightness-110 disabled:opacity-60 ${color} ${
+              className={`min-w-[58px] rounded-md border p-2.5 text-left overflow-hidden flex flex-col justify-between transition hover:brightness-110 disabled:opacity-60 ${color} ${
                 item.isDir && !disabled ? "cursor-pointer" : "cursor-default"
               }`}
             >
@@ -86,7 +86,7 @@ export const StorageTreemap: React.FC<TreemapProps> = ({
   };
 
   return (
-    <div className="rounded-xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
+    <div className="rounded-md bg-slate-900 border border-slate-800 p-4 space-y-2.5">
       <div className="flex items-center justify-between text-xs">
         <span className="font-semibold text-slate-100">Visual Storage Treemap</span>
         <span className="text-[11px] text-slate-500">

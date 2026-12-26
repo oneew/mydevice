@@ -154,16 +154,16 @@ export const DiagnoseModal: React.FC<DiagnoseModalProps> = ({
   return (
     <div
       onClick={() => !runningActionId && onClose()}
-      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
+        className="w-full max-w-2xl rounded-lg bg-slate-900 border border-slate-700/90 shadow-md overflow-hidden flex flex-col max-h-[88vh]"
       >
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-md bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center">
               <Stethoscope className="w-4.5 h-4.5 text-cyan-400" />
             </div>
             <div>
@@ -183,7 +183,7 @@ export const DiagnoseModal: React.FC<DiagnoseModalProps> = ({
             <button
               onClick={runDiagnose}
               disabled={loading || !!runningActionId}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-medium text-slate-200 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-medium text-slate-200 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               {en ? "Re-check" : "Cek Ulang"}
@@ -191,7 +191,7 @@ export const DiagnoseModal: React.FC<DiagnoseModalProps> = ({
             <button
               onClick={onClose}
               disabled={!!runningActionId}
-              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 cursor-pointer"
+              className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-100 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -208,9 +208,9 @@ export const DiagnoseModal: React.FC<DiagnoseModalProps> = ({
           ) : report ? (
             <>
               {/* Score & Verdict */}
-              <div className="rounded-xl bg-slate-950 border border-slate-800 p-4 flex flex-wrap items-center gap-4">
+              <div className="rounded-md bg-slate-950 border border-slate-800 p-4 flex flex-wrap items-center gap-4">
                 <div
-                  className={`w-16 h-16 rounded-2xl flex flex-col items-center justify-center border font-bold shrink-0 ${
+                  className={`w-16 h-16 rounded-md flex flex-col items-center justify-center border font-bold shrink-0 ${
                     report.healthScore >= 85
                       ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
                       : report.healthScore >= 60
@@ -232,7 +232,7 @@ export const DiagnoseModal: React.FC<DiagnoseModalProps> = ({
 
               {/* 4 Sensor Snapshot Pills */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                <div className="rounded-xl bg-slate-950 border border-slate-800 p-3">
+                <div className="rounded-md bg-slate-950 border border-slate-800 p-3">
                   <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase">
                     <Cpu className="w-3.5 h-3.5 text-cyan-400" /> CPU
                   </div>
@@ -240,7 +240,7 @@ export const DiagnoseModal: React.FC<DiagnoseModalProps> = ({
                     {report.cpuUsage.toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded-xl bg-slate-950 border border-slate-800 p-3">
+                <div className="rounded-md bg-slate-950 border border-slate-800 p-3">
                   <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase">
                     <MemoryStick className="w-3.5 h-3.5 text-emerald-400" /> RAM
                   </div>
@@ -248,7 +248,7 @@ export const DiagnoseModal: React.FC<DiagnoseModalProps> = ({
                     {report.ramPercent.toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded-xl bg-slate-950 border border-slate-800 p-3">
+                <div className="rounded-md bg-slate-950 border border-slate-800 p-3">
                   <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase">
                     <Thermometer className="w-3.5 h-3.5 text-amber-400" />{" "}
                     {en ? "Max Temp" : "Suhu Maks"}
@@ -257,7 +257,7 @@ export const DiagnoseModal: React.FC<DiagnoseModalProps> = ({
                     {report.maxTempC != null ? `${report.maxTempC.toFixed(0)}°C` : "N/A"}
                   </div>
                 </div>
-                <div className="rounded-xl bg-slate-950 border border-slate-800 p-3">
+                <div className="rounded-md bg-slate-950 border border-slate-800 p-3">
                   <div className="flex items-center gap-1.5 text-[10px] text-slate-400 uppercase">
                     <HardDrive className="w-3.5 h-3.5 text-indigo-400" /> Disk I/O
                   </div>
@@ -296,7 +296,7 @@ export const DiagnoseModal: React.FC<DiagnoseModalProps> = ({
                   return (
                     <div
                       key={f.id}
-                      className={`rounded-xl border p-4 flex flex-wrap items-start justify-between gap-3 ${tone.card}`}
+                      className={`rounded-md border p-4 flex flex-wrap items-start justify-between gap-3 ${tone.card}`}
                     >
                       <div className="flex items-start gap-2.5 flex-1 min-w-[220px]">
                         <Icon className={`w-4.5 h-4.5 shrink-0 mt-0.5 ${tone.iconColor}`} />
@@ -311,7 +311,7 @@ export const DiagnoseModal: React.FC<DiagnoseModalProps> = ({
                         <button
                           disabled={!!runningActionId}
                           onClick={() => handleFindingAction(f)}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold shrink-0 disabled:opacity-50 transition cursor-pointer ${tone.btn}`}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-semibold shrink-0 disabled:opacity-50 transition cursor-pointer ${tone.btn}`}
                         >
                           {busy ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -350,14 +350,14 @@ export const DiagnoseModal: React.FC<DiagnoseModalProps> = ({
               <button
                 disabled={runningActionId !== null}
                 onClick={() => setConfirmKillFinding(null)}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 font-medium cursor-pointer"
+                className="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 font-medium cursor-pointer"
               >
                 {en ? "Cancel" : "Batal"}
               </button>
               <button
                 disabled={runningActionId !== null}
                 onClick={() => executeKillApp(confirmKillFinding)}
-                className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-semibold cursor-pointer"
+                className="px-3 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-semibold cursor-pointer"
               >
                 {runningActionId
                   ? en

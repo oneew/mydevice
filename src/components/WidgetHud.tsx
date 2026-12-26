@@ -410,7 +410,7 @@ export const WidgetHud: React.FC = () => {
     return (
       <div
         style={bgStyle}
-        className={`h-screen w-screen border ${borderCls} rounded-xl flex flex-col justify-between p-3 select-none overflow-hidden ${rootTextCls}`}
+        className={`h-screen w-screen border ${borderCls} rounded-md flex flex-col justify-between p-3 select-none overflow-hidden ${rootTextCls}`}
       >
         <div
           data-tauri-drag-region
@@ -431,7 +431,7 @@ export const WidgetHud: React.FC = () => {
 
         <div className="grid grid-cols-3 gap-1.5 pt-2">
           {m.cpu && (
-            <div className={`rounded-lg border px-2 py-1.5 ${cardCls}`}>
+            <div className={`rounded-md border px-2 py-1.5 ${cardCls}`}>
               <div className={`text-[9px] font-semibold ${textSubCls}`}>CPU</div>
               <div
                 className={`text-sm font-bold tabular-nums ${
@@ -446,7 +446,7 @@ export const WidgetHud: React.FC = () => {
             </div>
           )}
           {m.gpu && (
-            <div className={`rounded-lg border px-2 py-1.5 ${cardCls}`}>
+            <div className={`rounded-md border px-2 py-1.5 ${cardCls}`}>
               <div className={`text-[9px] font-semibold ${textSubCls}`}>GPU</div>
               <div
                 className={`text-sm font-bold tabular-nums ${
@@ -465,7 +465,7 @@ export const WidgetHud: React.FC = () => {
             </div>
           )}
           {m.ram && (
-            <div className={`rounded-lg border px-2 py-1.5 ${cardCls}`}>
+            <div className={`rounded-md border px-2 py-1.5 ${cardCls}`}>
               <div className={`text-[9px] font-semibold ${textSubCls}`}>RAM</div>
               <div
                 className={`text-sm font-bold tabular-nums ${
@@ -535,7 +535,7 @@ export const WidgetHud: React.FC = () => {
     return (
       <div
         style={bgStyle}
-        className={`h-screen w-screen border ${borderCls} rounded-xl flex flex-col justify-between p-3 select-none overflow-hidden ${rootTextCls}`}
+        className={`h-screen w-screen border ${borderCls} rounded-md flex flex-col justify-between p-3 select-none overflow-hidden ${rootTextCls}`}
       >
         <div
           data-tauri-drag-region
@@ -551,7 +551,7 @@ export const WidgetHud: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-2 pt-2">
-          <div className={`rounded-lg border px-2.5 py-2 ${cardCls}`}>
+          <div className={`rounded-md border px-2.5 py-2 ${cardCls}`}>
             <div className={`flex items-center gap-1 text-[9px] font-semibold ${textSubCls}`}>
               <BatteryCharging
                 className={`w-3 h-3 ${isLight ? "text-[#059669]" : "text-emerald-400"}`}
@@ -562,7 +562,7 @@ export const WidgetHud: React.FC = () => {
               {batPct != null ? `${batPct}%` : "AC"}
             </div>
           </div>
-          <div className={`rounded-lg border px-2.5 py-2 ${cardCls}`}>
+          <div className={`rounded-md border px-2.5 py-2 ${cardCls}`}>
             <div className={`flex items-center gap-1 text-[9px] font-semibold ${textSubCls}`}>
               <Zap className={`w-3 h-3 ${isLight ? "text-[#d97706]" : "text-amber-400"}`} />
               {en ? "Live Power" : "Daya Watt"}
@@ -610,7 +610,7 @@ export const WidgetHud: React.FC = () => {
   return (
     <div
       style={bgStyle}
-      className={`h-screen w-screen border ${borderCls} rounded-xl flex flex-col justify-between p-3 select-none overflow-hidden ${rootTextCls}`}
+      className={`h-screen w-screen border ${borderCls} rounded-md flex flex-col justify-between p-3 select-none overflow-hidden ${rootTextCls}`}
     >
       {/* Draggable Header */}
       <div
@@ -639,7 +639,7 @@ export const WidgetHud: React.FC = () => {
       {/* Enhanced 2x2 KPI Grid */}
       <div className="grid grid-cols-2 gap-1.5 pt-2">
         {m.cpu && (
-          <div className={`rounded-lg border px-2.5 py-1.5 ${cardCls}`}>
+          <div className={`rounded-md border px-2.5 py-1.5 ${cardCls}`}>
             <div className={`flex items-center gap-1 text-[10px] font-medium ${textSubCls}`}>
               <Cpu className={`w-3 h-3 ${isLight ? "text-[#2563eb]" : "text-blue-400"}`} /> CPU
             </div>
@@ -649,7 +649,7 @@ export const WidgetHud: React.FC = () => {
           </div>
         )}
         {m.ram && (
-          <div className={`rounded-lg border px-2.5 py-1.5 ${cardCls}`}>
+          <div className={`rounded-md border px-2.5 py-1.5 ${cardCls}`}>
             <div className={`flex items-center gap-1 text-[10px] font-medium ${textSubCls}`}>
               <MemoryStick className={`w-3 h-3 ${isLight ? "text-[#059669]" : "text-emerald-400"}`} /> RAM
             </div>
@@ -659,7 +659,7 @@ export const WidgetHud: React.FC = () => {
           </div>
         )}
         {m.gpu && (
-          <div className={`rounded-lg border px-2.5 py-1.5 ${cardCls}`}>
+          <div className={`rounded-md border px-2.5 py-1.5 ${cardCls}`}>
             <div className={`flex items-center gap-1 text-[10px] font-medium ${textSubCls}`}>
               <Monitor className={`w-3 h-3 ${isLight ? "text-[#4f46e5]" : "text-violet-400"}`} /> GPU
             </div>
@@ -669,7 +669,7 @@ export const WidgetHud: React.FC = () => {
           </div>
         )}
         {m.temp && (
-          <div className={`rounded-lg border px-2.5 py-1.5 ${cardCls}`}>
+          <div className={`rounded-md border px-2.5 py-1.5 ${cardCls}`}>
             <div className={`flex items-center gap-1 text-[10px] font-medium ${textSubCls}`}>
               <Thermometer className={`w-3 h-3 ${isLight ? "text-[#d97706]" : "text-amber-400"}`} />{" "}
               {en ? "Temp" : "Suhu"}

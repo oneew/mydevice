@@ -146,11 +146,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center pt-20 p-4"
+      className="fixed inset-0 z-50 bg-black/60 flex items-start justify-center pt-20 p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden"
+        className="w-full max-w-xl rounded-lg bg-slate-900 border border-slate-700 shadow-md overflow-hidden"
       >
         <div className="flex items-center gap-2.5 px-4 py-3 border-b border-slate-800">
           <Search className="w-4 h-4 text-slate-400 shrink-0" />
@@ -186,7 +186,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   cmd.run();
                   onClose();
                 }}
-                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-left text-xs transition cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md text-left text-xs transition cursor-pointer ${
                   active
                     ? "bg-slate-800 text-slate-50 font-semibold"
                     : "text-slate-300 hover:bg-slate-800/50"

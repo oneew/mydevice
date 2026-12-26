@@ -217,14 +217,14 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
               <Bell className="w-3 h-3" />
               <span className="hidden sm:inline">Alert</span>
               {unreadAlertCount > 0 && (
-                <span className="ml-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center leading-none">
+                <span className="ml-0.5 min-w-[16px] h-4 px-1 rounded bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center leading-none">
                   {unreadAlertCount > 99 ? "99+" : unreadAlertCount}
                 </span>
               )}
             </button>
 
             {alertsOpen && (
-              <div className="absolute right-0 mt-1.5 w-80 sm:w-96 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden z-50">
+              <div className="absolute right-0 mt-1.5 w-80 sm:w-96 rounded-lg bg-slate-900 border border-slate-700 shadow-md overflow-hidden z-50">
                 <div className="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2">
                   <div className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
                     <Bell className="w-3.5 h-3.5 text-cyan-400" />
