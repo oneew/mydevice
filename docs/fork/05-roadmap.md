@@ -1,6 +1,6 @@
 # 05 - Roadmap
 
-Status per 26 Desember 2026 (diperbarui setelah implementasi Fase 3 di working tree). Centang saat selesai; tambahkan catatan tanggal.
+Status per 27 Desember 2026 (diperbarui setelah Fase 3.5 di-commit `1703747`). Centang saat selesai; tambahkan catatan tanggal.
 
 ## Fase 0 - Fondasi (? selesai 26 Des 2026)
 
@@ -16,7 +16,7 @@ Status per 26 Desember 2026 (diperbarui setelah implementasi Fase 3 di working t
 - [x] `npm install` (0 vulnerability)
 - [x] `npm run build` (tsc + vite) sukses
 - [x] `cd src-tauri; cargo check --all-targets` sukses (1m 30s)
-- [x] `cargo test --lib` sukses - **56 passed, 0 failed** (1m 16s; menjadi 73 setelah Fase 2)
+- [x] `cargo test --lib` sukses - **56 passed, 0 failed** (1m 16s; 73 setelah Fase 2; 97 setelah Fase 3; 109 setelah Fase 3.5)
 - [x] **Refactor UI native console** (branch `refactor/ui-native-console`, commit `4fbb189`) - lihat `AI-HANDOFF.md`
 - [x] `npm run tauri dev` - aplikasi jalan, window utama terbuka & dashboard memuat data live (26 Des 2026); screenshot: `%LOCALAPPDATA%\Temp\opencode\ui-dark.png`
 - [x] Putuskan & catat di ADR: nama produk, identifier Tauri, kebijakan updater - ADR D7, commit `8455d4f`
@@ -39,8 +39,21 @@ Status per 26 Desember 2026 (diperbarui setelah implementasi Fase 3 di working t
 - [x] **F6 IOC Watchlist Lokal** - `ioc.rs`: impor CSV/JSON tervalidasi (max 512 KB/5000 entri), cocokkan hash/filename/port/IP saat scan proses-file-koneksi, label "Watchlist match", offline tanpa feed otomatis.
 - [x] **F7 Template laporan & CSV** - `reports.rs`: template kop/footer lokal, CSS `@media print` (Save as PDF via browser/WebView), ekspor CSV proses/koneksi/startup (BOM + formula-safe).
 - [x] `npm run build` lulus; `cargo check --all-targets` lulus; `cargo test --lib` **97 passed, 0 failed**.
-- [ ] Smoke test runtime `tauri dev` (fix/revert hardening, trigger alert nyata, impor/pindai IOC, ekspor CSV, print PDF) + bersihkan arg debug CDP.
+- [ ] Smoke test runtime `tauri dev` menyeluruh untuk Fase 3 (fix/revert hardening, trigger alert nyata, impor/pindai IOC, ekspor CSV, print PDF) - belum diuji ulang menyeluruh; arg debug CDP sudah dibersihkan dari `tauri.conf.json`.
 - [x] Commit kode Fase 3 + update dokumen/handoff final.
+
+## Fase 3.5 - Nilai tambah Sandiman (selesai 27 Des 2026, commit `1703747`)
+
+- [x] **R8 Scan Folder (Snapshot + Diff)** - `folder_scan.rs` + `FolderPanel.tsx`: snapshot SHA-256 manual per folder (rekursif, maks 5000 file / 64 MB per file, symlink dilewati) di `%LOCALAPPDATA%\SandiDesk\folders\snapshots.json` (maks 50 folder); "Bandingkan Sekarang" memindai ulang live → file baru/diubah/dihapus; tidak dicampur ke Watchlist IOC.
+- [x] **R9 Riwayat Alert** - `alerts.rs` + `AlertsPanel.tsx`: setiap alert terpicu dicatat ke `alerts\events.jsonl` (maks 500, dipangkas otomatis); command `get_alert_history` / `clear_alert_history`; kartu riwayat dengan refresh/hapus.
+- [x] **R10 Backup & Restore data SandiDesk** - `backup.rs` + `ReportsPanel.tsx`: bundel JSON di `%LOCALAPPDATA%\SandiDesk\backups\` (audit, baseline, template, alert + riwayat, IOC, hardening, folder); validasi path/ukuran; backup pengaman `pre-restore-*.json`; file audit lama tidak ditimpa; API key & evidence/reports tidak ikut.
+- [x] **R11 Status + tanda tangan Startup** - `StartupItem` + `enabled`/`signatureStatus`/`publisher`; item nonaktif tidak lagi disembunyikan; verifikasi Authenticode batch PowerShell stdin + cache; kolom baru di SecurityPage & CSV startup; hash alert + baseline menyertakan `enabled`.
+- [x] **R12 Riwayat Perangkat USB (manual, read-only)** - `usb.rs` + `UsbPanel.tsx`: baca registry `Enum\USBSTOR` + `Enum\USB` saat tombol ditekan, nama dibersihkan, simpan JSON ke `reports\SandiDesk-USB-History-*.json` + audit trail `usb.history.scan`; tanpa timestamp (registry tidak menyimpan waktu andal).
+- [x] **Lokalisasi label tab workbench** ke Bahasa Indonesia (Paket Bukti, Baseline & Perubahan, Jejak Audit, Pengerasan, Pindai Folder, Riwayat USB, dst.).
+- [x] **Fix PowerShell 5.1** - `run_hidden_powershell*` menghapus `PSModulePath` warisan dari PowerShell 7 agar `Get-AuthenticodeSignature` (dan modul Security) tidak gagal dimuat.
+- [x] Verifikasi: `npm run build`, `cargo check --all-targets`, `cargo test --lib` **109 passed, 0 failed**; smoke `tauri dev` via CDP untuk startup signature, folder scan/diff, backup/restore, USB history, dan panel UI baru.
+- [ ] Push ke GitHub (`origin` = `https://github.com/oneew/mydevice.git`, repo belum ada).
+- [ ] **Item 6 ditunda**: Incident Report gabungan (Evidence Pack + Audit Trail + Hardening + Baseline Diff) setelah versi stabil.
 
 ## Fase 4 - Integrasi AI (P1/P2)
 
@@ -58,6 +71,7 @@ Status per 26 Desember 2026 (diperbarui setelah implementasi Fase 3 di working t
 - [ ] Utilitas tambahan F8 (hash calculator, encode/decode, inventaris host)
 - [ ] Review keamanan diff fork, `cargo audit`, `npm audit`
 - [ ] Paket rilis pribadi (NSIS/MSI) + checksum
+- [ ] (Ditunda) Incident Report gabungan: Evidence Pack + Audit Trail + Hardening + Baseline Diff
 
 ## Ide masa depan (backlog)
 
