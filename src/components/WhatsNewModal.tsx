@@ -42,54 +42,54 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
   const defaultHighlights = en
     ? [
         {
-          title: "1-Click Signed Auto-Updater",
-          desc: "Future releases show a 'Restart to Update' button right in the Titlebar with Ed25519 signature verification.",
+          title: "Meja Kerja Sandiman (Evidence & Audit)",
+          desc: "Evidence Pack (HTML + JSON + manifest SHA-256), Baseline & Drift, Audit Trail JSONL bulanan, serta Incident Report gabungan dalam satu klik.",
         },
         {
-          title: "Adaptive Power Mode & OEM Thermal",
-          desc: "Universal Windows Power Mode Overlays (Best Efficiency / Balanced / Best Performance) plus auto-detected Lenovo LOQ/Legion thermal control.",
+          title: "Hardening Checklist",
+          desc: "Audit UAC, Defender, Firewall, BitLocker, Secure Boot, TPM, SMBv1, RDP-NLA, autorun, SmartScreen, dan lainnya dengan skor + perbaikan registry aman & reversibel.",
         },
         {
-          title: "Active Shield & Titlebar Alert Center",
-          desc: "5 local real-time sensors (LOLBins, Outbound C2, Hosts hash, ARP/MITM, Cam/Mic) with 1-click containment and unified alert history.",
+          title: "Custom Alert Rules + Riwayat Alert",
+          desc: "Aturan alert lokal untuk metrik ringan maupun perubahan proses/port/hosts/startup/drift baseline, lengkap dengan riwayat 500 kejadian terakhir.",
         },
         {
-          title: "Privacy Hardening (14 Safe Tweaks)",
-          desc: "Expanded reversible HKCU privacy controls with live Privacy Score and 1-click Apply All Safe.",
+          title: "Watchlist IOC Lokal",
+          desc: "Impor IOC (SHA-256, nama file, port, IP, catatan) dari CSV/JSON lalu cocokkan saat scan proses, file, dan koneksi jaringan.",
         },
         {
-          title: "Hardware Health+ & Optimize Now",
-          desc: "Unified Health Score banner, NVMe Deep S.M.A.R.T. (TBW, Media Errors, TRIM), Battery Wear History, Device Driver Checker, and 1-click Overview optimization.",
+          title: "Scan Folder, Backup/Restore & Riwayat USB",
+          desc: "Snapshot integritas folder + diff file baru/diubah/dihapus, backup/restore data lokal SandiDesk, dan riwayat perangkat USB manual (read-only).",
         },
         {
-          title: "Native Win32 Turbo Performance",
-          desc: "Direct Win32 calls for battery polling, parallel file scanning, and TCP/UDP tables — dramatically faster and lighter.",
+          title: "Status & Tanda Tangan Startup",
+          desc: "Item startup nonaktif tetap tampil, status enabled + verifikasi Authenticode + publisher ditampilkan di tabel dan ekspor CSV.",
         },
       ]
     : [
         {
-          title: "Auto-Updater Resmi 1-Klik (Signed)",
-          desc: "Rilis berikutnya otomatis memunculkan tombol 'Restart to Update' di Titlebar dengan verifikasi tanda tangan kriptografi Ed25519.",
+          title: "Meja Kerja Sandiman (Bukti & Audit)",
+          desc: "Paket Bukti (HTML + JSON + manifest SHA-256), Baseline & Perubahan, Jejak Audit JSONL bulanan, serta Incident Report gabungan dalam satu klik.",
         },
         {
-          title: "Mode Daya Adaptif & Thermal OEM",
-          desc: "Overlay Mode Daya Windows universal (Hemat Daya / Seimbang / Performa Maks) ditambah deteksi otomatis kontrol termal Lenovo LOQ/Legion.",
+          title: "Hardening Checklist",
+          desc: "Audit UAC, Defender, Firewall, BitLocker, Secure Boot, TPM, SMBv1, RDP-NLA, autorun, SmartScreen, dan lainnya lengkap dengan skor + perbaikan registry aman & reversibel.",
         },
         {
-          title: "Active Shield & Alert Center di Titlebar",
-          desc: "5 sensor lokal real-time (LOLBins, Outbound C2, hash file hosts, ARP/MITM, Kamera/Mic) lengkap dengan aksi cepat 1-klik dan riwayat peringatan.",
+          title: "Aturan Alert Kustom + Riwayat Alert",
+          desc: "Aturan alert lokal untuk metrik ringan maupun perubahan proses/port/hosts/startup/drift baseline, lengkap dengan riwayat 500 kejadian terakhir.",
         },
         {
-          title: "Privacy Hardening (14 Tweak Aman)",
-          desc: "Kontrol privasi HKCU diperluas dengan Skor Privasi dan tombol Terapkan Semua Aman.",
+          title: "Watchlist IOC Lokal",
+          desc: "Impor IOC (SHA-256, nama file, port, IP, catatan) dari CSV/JSON lalu cocokkan saat scan proses, file, dan koneksi jaringan.",
         },
         {
-          title: "Hardware Health+ & Optimalkan 1-Klik",
-          desc: "Skor Kesehatan terpadu, NVMe Deep S.M.A.R.T. (TBW, Media Errors, TRIM), Riwayat Kesehatan Baterai, Pengecekan Driver, dan tombol Optimalkan di Overview.",
+          title: "Pindai Folder, Backup/Restore & Riwayat USB",
+          desc: "Snapshot integritas folder + diff file baru/diubah/dihapus, backup/restore data lokal SandiDesk, dan riwayat perangkat USB manual (read-only).",
         },
         {
-          title: "Performa Turbo Native Win32",
-          desc: "Migrasi polling baterai, scan folder paralel, dan inspeksi jaringan ke Win32 native agar jauh lebih cepat dan ringan.",
+          title: "Status & Tanda Tangan Startup",
+          desc: "Item startup nonaktif tetap tampil, status enabled + verifikasi Authenticode + publisher ditampilkan di tabel dan ekspor CSV.",
         },
       ];
 
@@ -162,7 +162,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
           <button
             type="button"
             onClick={() =>
-              openUrl("https://github.com/mosyahi/mydevice/releases/latest").catch(() => {})
+              openUrl("https://github.com/oneew/mydevice/releases").catch(() => {})
             }
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition"
           >

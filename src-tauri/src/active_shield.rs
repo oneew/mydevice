@@ -146,7 +146,8 @@ pub(crate) fn is_risky_drop_zone_exe(exe_lower: &str, proc_name_lower: &str) -> 
         return false;
     }
     const BENIGN_TOKENS: &[&str] = &[
-        "setup", "install", "unins", "update", "winget", "mydevice", "chrome", "edge", "code",
+        "setup", "install", "unins", "update", "winget", "mydevice", "sandidesk", "chrome", "edge",
+        "code",
     ];
     !BENIGN_TOKENS.iter().any(|tok| proc_name_lower.contains(tok))
 }

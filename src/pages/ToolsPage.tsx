@@ -268,6 +268,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
         "explorer.exe",
         "msmpeng.exe",
         "mydevice.exe",
+        "sandidesk.exe",
         "msedgewebview2.exe",
         "conhost.exe",
         "runtimebroker.exe",

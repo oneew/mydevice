@@ -172,7 +172,7 @@ struct Collected {
     recent_audit: Vec<AuditEntry>,
 }
 
-fn sha256_hex(data: &[u8]) -> String {
+pub(crate) fn sha256_hex(data: &[u8]) -> String {
     hex::encode(Sha256::digest(data))
 }
 

@@ -3198,8 +3198,8 @@ fn parse_semver_tuple(v: &str) -> Option<(u64, u64, u64)> {
 }
 
 fn sanitize_github_release_url(candidate: Option<&str>, fallback: &str) -> String {
-    const ALLOWED_PREFIX: &str = "https://github.com/mosyahi/mydevice/";
-    const ALLOWED_EXACT: &str = "https://github.com/mosyahi/mydevice";
+    const ALLOWED_PREFIX: &str = "https://github.com/oneew/mydevice/";
+    const ALLOWED_EXACT: &str = "https://github.com/oneew/mydevice";
     if let Some(raw) = candidate {
         let trimmed = raw.trim();
         if !trimmed.chars().any(|c| c.is_control() || c.is_whitespace())
@@ -3269,7 +3269,7 @@ async fn check_github_updates_via_redirect(current: &str, repo_url: &str) -> Opt
         .build()
         .ok()?;
     let resp = client
-        .get("https://github.com/mosyahi/mydevice/releases/latest")
+        .get("https://github.com/oneew/mydevice/releases/latest")
         .send()
         .await
         .ok()?;
@@ -3347,10 +3347,10 @@ async fn fetch_community_stats_via_shields(
     disk_hint: Option<&GithubCommunityStats>,
 ) -> Option<GithubCommunityStats> {
     let dl_req = client
-        .get("https://img.shields.io/github/downloads/mosyahi/mydevice/total.json")
+        .get("https://img.shields.io/github/downloads/oneew/mydevice/total.json")
         .send();
     let star_req = client
-        .get("https://img.shields.io/github/stars/mosyahi/mydevice.json")
+        .get("https://img.shields.io/github/stars/oneew/mydevice.json")
         .send();
     let (dl_res, star_res) = tokio::join!(dl_req, star_req);
 
@@ -3416,11 +3416,11 @@ pub async fn get_github_community_stats() -> Result<GithubCommunityStats, String
         .map_err(|e| format!("HTTP client error: {e}"))?;
 
     let releases_req = client
-        .get("https://api.github.com/repos/mosyahi/mydevice/releases?per_page=100")
+        .get("https://api.github.com/repos/oneew/mydevice/releases?per_page=100")
         .header(reqwest::header::ACCEPT, "application/vnd.github+json")
         .send();
     let repo_req = client
-        .get("https://api.github.com/repos/mosyahi/mydevice")
+        .get("https://api.github.com/repos/oneew/mydevice")
         .header(reqwest::header::ACCEPT, "application/vnd.github+json")
         .send();
 
@@ -3585,28 +3585,28 @@ None.
 
     #[test]
     fn sanitizes_github_release_urls_strictly() {
-        let fallback = "https://github.com/mosyahi/mydevice/releases";
+        let fallback = "https://github.com/oneew/mydevice/releases";
         assert_eq!(
             sanitize_github_release_url(
-                Some("https://github.com/mosyahi/mydevice/releases/tag/v3.0.1"),
+                Some("https://github.com/oneew/mydevice/releases/tag/v3.0.1"),
                 fallback
             ),
-            "https://github.com/mosyahi/mydevice/releases/tag/v3.0.1"
+            "https://github.com/oneew/mydevice/releases/tag/v3.0.1"
         );
         assert_eq!(
-            sanitize_github_release_url(Some("https://github.com/mosyahi/mydevice"), fallback),
-            "https://github.com/mosyahi/mydevice"
+            sanitize_github_release_url(Some("https://github.com/oneew/mydevice"), fallback),
+            "https://github.com/oneew/mydevice"
         );
         assert_eq!(
             sanitize_github_release_url(Some("https://evil.example/payload"), fallback),
             fallback
         );
         assert_eq!(
-            sanitize_github_release_url(Some("http://github.com/mosyahi/mydevice/releases"), fallback),
+            sanitize_github_release_url(Some("http://github.com/oneew/mydevice/releases"), fallback),
             fallback
         );
         assert_eq!(
-            sanitize_github_release_url(Some("https://github.com/mosyahi/mydevice-evil/releases"), fallback),
+            sanitize_github_release_url(Some("https://github.com/oneew/mydevice-evil/releases"), fallback),
             fallback
         );
         assert_eq!(
@@ -3664,20 +3664,20 @@ None.
     fn extracts_tag_from_github_redirect_location() {
         assert_eq!(
             extract_tag_from_release_url(
-                "https://github.com/mosyahi/mydevice/releases/tag/v3.1.0"
+                "https://github.com/oneew/mydevice/releases/tag/v3.1.0"
             )
             .as_deref(),
             Some("3.1.0")
         );
         assert_eq!(
             extract_tag_from_release_url(
-                "https://github.com/mosyahi/mydevice/releases/tag/V3.2.1/?ref=main"
+                "https://github.com/oneew/mydevice/releases/tag/V3.2.1/?ref=main"
             )
             .as_deref(),
             Some("3.2.1")
         );
         assert_eq!(
-            extract_tag_from_release_url("https://github.com/mosyahi/mydevice/releases"),
+            extract_tag_from_release_url("https://github.com/oneew/mydevice/releases"),
             None
         );
     }

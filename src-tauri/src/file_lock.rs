@@ -34,6 +34,7 @@ fn is_critical_locker(pid: u32, exe_name: &str, app_type_code: u32) -> bool {
             | "msmpeng.exe"
             | "securityhealthservice.exe"
             | "mydevice.exe"
+            | "sandidesk.exe"
     )
 }
 

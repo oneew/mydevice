@@ -12,15 +12,12 @@ import {
   RefreshCw,
   HelpCircle,
   CheckCircle2,
-  Download,
-  Star,
-  Coffee,
-  Copy,
-  X,
 } from "lucide-react";
 import { getVersion } from "@tauri-apps/api/app";
 import { api } from "../api";
-import type { AppLanguage, GithubCommunityStats, UpdateCheckResult } from "../types";
+import type { AppLanguage, UpdateCheckResult } from "../types";
+
+const FORK_REPO_URL = "https://github.com/oneew/mydevice";
 
 interface HelpPageProps {
   language: AppLanguage;
@@ -30,20 +27,8 @@ interface HelpPageProps {
 export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
-  const [communityStats, setCommunityStats] = useState<GithubCommunityStats | null>(null);
   const [appVersion, setAppVersion] = useState<string>("3.2.0");
-  const [showSupportModal, setShowSupportModal] = useState(false);
   const isEn = language === "en";
-  const saweriaUrl = "https://saweria.co/mosyahi";
-
-  useEffect(() => {
-    if (!showSupportModal) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowSupportModal(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [showSupportModal]);
 
   useEffect(() => {
     let active = true;
@@ -52,16 +37,6 @@ export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
         if (active && v) setAppVersion(v);
       })
       .catch(() => {});
-    api
-      .getGithubCommunityStats()
-      .then((stats) => {
-        if (active && (stats.totalDownloads > 0 || stats.stars > 0)) {
-          setCommunityStats(stats);
-        }
-      })
-      .catch(() => {
-        // Offline or rate-limited — degrade silently without bothering the user
-      });
     return () => {
       active = false;
     };
@@ -173,12 +148,12 @@ export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${checkingUpdate ? "animate-spin" : ""}`} />
-            {isEn ? "Check for Updates" : "Cek Pembaruan (GitHub)"}
+            {isEn ? "Check for Updates" : "Cek Pembaruan"}
           </button>
           <button
             onClick={() =>
               api
-                .openExternalUrl("https://github.com/mosyahi/mydevice")
+                .openExternalUrl(FORK_REPO_URL)
                 .catch((e) => onToast("error", String(e)))
             }
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
@@ -200,14 +175,16 @@ export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
               </div>
             </div>
           </div>
-          <button
-            onClick={() =>
-              api.openExternalUrl(updateInfo.releaseUrl).catch((e) => onToast("error", String(e)))
-            }
-            className="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold cursor-pointer"
-          >
-            {isEn ? "Open Releases" : "Buka Releases"} &rarr;
-          </button>
+          {updateInfo.releaseUrl && (
+            <button
+              onClick={() =>
+                api.openExternalUrl(updateInfo.releaseUrl).catch((e) => onToast("error", String(e)))
+              }
+              className="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold cursor-pointer"
+            >
+              {isEn ? "Open Releases" : "Buka Releases"} &rarr;
+            </button>
+          )}
         </div>
       )}
 
@@ -262,7 +239,7 @@ export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
         </div>
       </div>
 
-      {/* Open Source Links & Community Downloads Footer */}
+      {/* Open Source Links Footer */}
       <div className="rounded-md bg-slate-900 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
           <img src="/logo.png" alt="SandiDesk" className="w-8 h-8 object-contain" />
@@ -274,48 +251,17 @@ export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
                   ? "private fork of MyDevice (MIT) · sandiman workbench"
                   : "fork pribadi MyDevice (MIT) · meja kerja sandiman"}
               </span>
-              {communityStats && (
-                <>
-                  {communityStats.totalDownloads > 0 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[10px] font-semibold">
-                      <Download className="w-3 h-3" />
-                      {communityStats.totalDownloads.toLocaleString()}{" "}
-                      {isEn ? "GitHub Downloads" : "Unduhan GitHub"}
-                    </span>
-                  )}
-                  {communityStats.stars > 0 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-semibold">
-                      <Star className="w-3 h-3" />
-                      {communityStats.stars.toLocaleString()} Stars
-                    </span>
-                  )}
-                </>
-              )}
             </div>
             <div className="text-[11px] text-slate-400">
-              Built with Rust &amp; Tauri v2 by Mosyahi &middot; 100% local, zero telemetry
-              {communityStats && communityStats.releasesCount > 0
-                ? isEn
-                  ? ` · ${communityStats.releasesCount} public releases`
-                  : ` · ${communityStats.releasesCount} rilis publik`
-                : ""}
+              Rust &amp; Tauri v2 &middot; 100% {isEn ? "local, zero telemetry" : "lokal, tanpa telemetri"}
             </div>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
-            onClick={() => setShowSupportModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold transition cursor-pointer"
-          >
-            <Coffee className="w-3.5 h-3.5 text-amber-400" />
-            {isEn ? "Support (Saweria)" : "Dukung (Saweria)"}
-          </button>
-          <button
             onClick={() =>
               api
-                .openExternalUrl(
-                  "https://github.com/mosyahi/mydevice/issues/new?template=bug_report.md"
-                )
+                .openExternalUrl(`${FORK_REPO_URL}/issues`)
                 .catch((e) => onToast("error", String(e)))
             }
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-200 cursor-pointer"
@@ -326,9 +272,7 @@ export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
           <button
             onClick={() =>
               api
-                .openExternalUrl(
-                  "https://github.com/mosyahi/mydevice/issues/new?template=feature_request.md"
-                )
+                .openExternalUrl(`${FORK_REPO_URL}/issues`)
                 .catch((e) => onToast("error", String(e)))
             }
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-200 cursor-pointer"
@@ -338,110 +282,6 @@ export const HelpPage: React.FC<HelpPageProps> = ({ language, onToast }) => {
           </button>
         </div>
       </div>
-
-      {/* Optional Saweria Support Modal */}
-      {showSupportModal && (
-        <div
-          onClick={() => setShowSupportModal(false)}
-          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-lg bg-slate-900 border border-slate-700 p-5 shadow-md space-y-4"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-md bg-amber-500/15 border border-amber-500/35 flex items-center justify-center shrink-0">
-                  <Coffee className="w-4.5 h-4.5 text-amber-400" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-50">
-                    {isEn ? "Support SandiDesk Development" : "Dukung Pengembangan SandiDesk"}
-                  </h3>
-                  <p className="text-[11px] text-slate-400">
-                    {isEn ? "100% optional · Zero ads, always open source" : "100% opsional · Tanpa iklan, selamanya open source"}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowSupportModal(false)}
-                className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-100 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {isEn
-                ? "SandiDesk will always remain free, local, and telemetry-free. If this app helps your daily workflow, your support via Saweria goes toward:"
-                : "SandiDesk akan selalu gratis, lokal, dan tanpa telemetri. Jika aplikasi ini membantu aktivitas harianmu, dukunganmu lewat Saweria membantu:"}
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div className="rounded-md bg-slate-950 border border-slate-800 p-3">
-                <div className="font-semibold text-slate-100">
-                  {isEn ? "Windows Code Signing" : "Sertifikat Code Signing"}
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                  {isEn
-                    ? "So future installers open cleanly without SmartScreen warnings."
-                    : "Agar installer berikutnya bebas peringatan SmartScreen Windows."}
-                </div>
-              </div>
-              <div className="rounded-md bg-slate-950 border border-slate-800 p-3">
-                <div className="font-semibold text-slate-100">
-                  {isEn ? "Ongoing Maintenance" : "Pembaruan Rutin"}
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                  {isEn
-                    ? "Hardware sensor improvements, new utilities, and bug fixes."
-                    : "Riset sensor hardware baru, fitur utilitas, dan perbaikan bug."}
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-md bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-              <span className="font-mono text-amber-300 truncate">{saweriaUrl}</span>
-              <button
-                onClick={() => {
-                  navigator.clipboard
-                    .writeText(saweriaUrl)
-                    .then(() =>
-                      onToast(
-                        "success",
-                        isEn ? "Saweria link copied!" : "Link Saweria berhasil disalin!"
-                      )
-                    )
-                    .catch(() => {});
-                }}
-                className="flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 cursor-pointer shrink-0"
-              >
-                <Copy className="w-3 h-3" />
-                {isEn ? "Copy" : "Salin"}
-              </button>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-1">
-              <button
-                onClick={() => setShowSupportModal(false)}
-                className="px-3.5 py-2 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
-              >
-                {isEn ? "Maybe Later" : "Nanti Saja"}
-              </button>
-              <button
-                onClick={() => {
-                  api.openExternalUrl(saweriaUrl).catch((e) => onToast("error", String(e)));
-                  setShowSupportModal(false);
-                }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-amber-500 hover:bg-amber-400 text-[#0b0e14] text-xs font-bold cursor-pointer"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                {isEn ? "Open Saweria" : "Buka Saweria"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

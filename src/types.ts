@@ -1194,3 +1194,24 @@ export interface UsbHistoryReport {
   exportedPath: string;
   warnings: string[];
 }
+
+export interface IncidentReportResult {
+  reportId: string;
+  directory: string;
+  htmlPath: string;
+  jsonPath: string;
+  manifestPath: string;
+  checksumPath: string;
+  manifestSha256: string;
+  totalBytes: number;
+  evidencePackId: string;
+  evidenceDirectory: string;
+  hardeningScore: number | null;
+  securityScore: number | null;
+  baselineId: string | null;
+  baselineHasDrift: boolean;
+  baselineTotalChanges: number;
+  auditCount: number;
+  redactedFields: string[];
+  warnings: string[];
+}

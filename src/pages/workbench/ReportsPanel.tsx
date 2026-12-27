@@ -11,12 +11,14 @@ import {
   Play,
   RefreshCw,
   Save,
+  ShieldAlert,
   Upload,
 } from "lucide-react";
 import { api } from "../../api";
 import type {
   BackupExportResult,
   BackupRestoreResult,
+  IncidentReportResult,
   ReportTemplate,
 } from "../../types";
 import { formatBytes } from "../../utils/format";
@@ -44,6 +46,36 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ en, onToast }) => {
   const [backupBusy, setBackupBusy] = useState<"export" | "restore" | null>(null);
   const [lastBackup, setLastBackup] = useState<BackupExportResult | null>(null);
   const [lastRestore, setLastRestore] = useState<BackupRestoreResult | null>(null);
+  const [incidentBusy, setIncidentBusy] = useState(false);
+  const [lastIncident, setLastIncident] = useState<IncidentReportResult | null>(null);
+
+  const handleIncidentReport = async () => {
+    if (incidentBusy) return;
+    setIncidentBusy(true);
+    try {
+      const res = await api.generateIncidentReport({
+        caseRef: template.reference,
+        examiner: template.examiner,
+        organization: template.organization,
+        notes: "",
+        redact: { hostname: true, username: true, serial: true, ipMac: true },
+      });
+      setLastIncident(res);
+      onToast(
+        "success",
+        en
+          ? `Incident report created: ${res.reportId} (evidence ${res.evidencePackId}).`
+          : `Incident report dibuat: ${res.reportId} (bukti ${res.evidencePackId}).`
+      );
+    } catch (e) {
+      onToast(
+        "error",
+        `${en ? "Failed to generate incident report" : "Gagal membuat incident report"}: ${errText(e)}`
+      );
+    } finally {
+      setIncidentBusy(false);
+    }
+  };
 
   const handleBackup = async () => {
     if (backupBusy) return;
@@ -329,6 +361,103 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ en, onToast }) => {
             );
           })}
         </div>
+      </div>
+
+      <div className={CARD_CLS}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1 max-w-2xl">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-cyan-400" />
+              <h3 className="text-sm font-semibold text-slate-100">
+                {en ? "Combined Incident Report" : "Incident Report Gabungan"}
+              </h3>
+            </div>
+            <p className="text-xs text-slate-400">
+              {en
+                ? "One-click bundle combining a fresh Evidence Pack, Hardening Checklist, latest Baseline Drift (baseline vs live state), and recent Audit Trail entries. Produces incident.html (print-ready), incident.json, manifest.json, and manifest.sha256 under %LOCALAPPDATA%\\SandiDesk\\reports\\incident\\. Organization, examiner, and reference are taken from the report template above; hostname, username, serial, and IP/MAC are redacted before writing."
+                : "Satu klik untuk menggabungkan Paket Bukti baru, Hardening Checklist, Drift Baseline terbaru (baseline vs kondisi live), dan entri Jejak Audit terbaru. Menghasilkan incident.html (siap cetak), incident.json, manifest.json, dan manifest.sha256 di %LOCALAPPDATA%\\SandiDesk\\reports\\incident\\. Instansi, pemeriksa, dan referensi diambil dari template laporan di atas; hostname, username, serial, dan IP/MAC disensor sebelum ditulis."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleIncidentReport()}
+              disabled={incidentBusy}
+              className={BTN_PRIMARY}
+            >
+              {incidentBusy ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <ShieldAlert className="w-3.5 h-3.5" />
+              )}
+              {incidentBusy
+                ? en
+                  ? "Collecting..."
+                  : "Mengumpulkan..."
+                : en
+                  ? "Generate Incident Report"
+                  : "Buat Incident Report"}
+            </button>
+          </div>
+        </div>
+
+        {lastIncident && (
+          <div className="mt-3 rounded-md bg-cyan-500/10 border border-cyan-500/25 px-3 py-2.5 text-[11px] text-cyan-100 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {lastIncident.reportId}
+              </span>
+              <span>{formatBytes(lastIncident.totalBytes)}</span>
+              {lastIncident.hardeningScore !== null && (
+                <span>
+                  {en ? "Hardening" : "Hardening"}: {lastIncident.hardeningScore}/100
+                </span>
+              )}
+              {lastIncident.securityScore !== null && (
+                <span>
+                  {en ? "Security" : "Keamanan"}: {lastIncident.securityScore}/100
+                </span>
+              )}
+              <span>
+                {en ? "Baseline drift" : "Drift baseline"}:{" "}
+                {lastIncident.baselineId
+                  ? `${lastIncident.baselineTotalChanges} ${en ? "changes" : "perubahan"}`
+                  : en
+                    ? "no baseline"
+                    : "belum ada"}
+              </span>
+              <span>
+                {en ? "Audit" : "Audit"}: {lastIncident.auditCount}
+              </span>
+            </div>
+            <div className="text-cyan-100/80">
+              {en ? "Evidence pack" : "Paket bukti"}:{" "}
+              <span className="font-mono">{lastIncident.evidencePackId}</span>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="font-mono break-all text-cyan-100/80">{lastIncident.htmlPath}</span>
+              <button
+                type="button"
+                onClick={() => void api.openInExplorer(lastIncident.htmlPath)}
+                className="shrink-0 inline-flex items-center gap-1 text-cyan-200 hover:text-white underline cursor-pointer"
+              >
+                <FolderOpen className="w-3 h-3" />
+                {en ? "Show" : "Buka"}
+              </button>
+            </div>
+            {lastIncident.warnings.length > 0 && (
+              <div className="space-y-1 pt-1">
+                {lastIncident.warnings.map((w, i) => (
+                  <div key={i} className="flex items-start gap-1.5 text-amber-200">
+                    <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
+                    <span>{w}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <div className={CARD_CLS}>

@@ -27,6 +27,7 @@ import type {
   EvidenceOptions,
   EvidencePackResult,
   EvidencePackSummary,
+  IncidentReportResult,
   FileLockReport,
   FileSecurityReport,
   FirewallRuleItem,
@@ -255,6 +256,10 @@ export const api = {
 
   // R11 - Riwayat Perangkat USB (manual, read-only)
   scanUsbHistory: () => invoke<UsbHistoryReport>("scan_usb_history"),
+
+  // F8 - Incident Report gabungan (Evidence Pack + Audit Trail + Hardening + Baseline Diff)
+  generateIncidentReport: (options: EvidenceOptions) =>
+    invoke<IncidentReportResult>("generate_incident_report", { options }),
 
   pickFolder: async (defaultPath?: string, title?: string): Promise<string | null> => {
     const resolvedTitle =

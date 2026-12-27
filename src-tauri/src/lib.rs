@@ -10,6 +10,7 @@ mod folder_scan;
 mod hardening;
 mod history;
 mod i18n;
+mod incident;
 mod ioc;
 mod models;
 mod monitor;
@@ -32,6 +33,7 @@ use baseline::{BaselineDiffReport, BaselineSummary};
 use folder_scan::{FolderDiffReport, FolderSnapshot, FolderSnapshotSummary};
 use usb::UsbHistoryReport;
 use evidence::{EvidenceOptions, EvidencePackResult, EvidencePackSummary};
+use incident::IncidentReportResult;
 use hardening::{HardeningFixResult, HardeningReport};
 use ioc::{IocImportResult, IocScanReport, IocWatchlist};
 use reports::ReportTemplate;
@@ -1584,6 +1586,46 @@ async fn list_evidence_packs() -> Result<Vec<EvidencePackSummary>, String> {
 }
 
 #[tauri::command]
+async fn generate_incident_report(
+    window: tauri::WebviewWindow,
+    state: State<'_, Arc<Mutex<MonitorState>>>,
+    options: EvidenceOptions,
+) -> Result<IncidentReportResult, String> {
+    ensure_main_window(&window)?;
+    let st = Arc::clone(state.inner());
+    let log_case = options.case_ref.clone();
+    let log_redact = options.redact.labels().join(",");
+    let res = tauri::async_runtime::spawn_blocking(move || {
+        incident::generate_incident_report(options, &st)
+    })
+    .await
+    .map_err(|e| i18n::err("Gagal membuat incident report", "Failed to generate incident report", e))?;
+    match &res {
+        Ok(r) => audit_log::record(
+            "incident.generate",
+            &r.report_id,
+            &format!(
+                "case={}; redact={}; evidence={}; baseline={}; audit={}; bytes={}",
+                paths::one_line(&log_case, 80),
+                log_redact,
+                r.evidence_pack_id,
+                r.baseline_id.as_deref().unwrap_or("-"),
+                r.audit_count,
+                r.total_bytes
+            ),
+            "ok",
+        ),
+        Err(e) => audit_log::record(
+            "incident.generate",
+            "incident",
+            &format!("case={}; redact={}", paths::one_line(&log_case, 80), log_redact),
+            &format!("error: {e}"),
+        ),
+    }
+    res
+}
+
+#[tauri::command]
 async fn get_audit_trail(
     month: Option<String>,
     search: Option<String>,
@@ -2087,7 +2129,6 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(move |app, sc, event| {
@@ -2519,6 +2560,7 @@ pub fn run() {
             export_baseline_diff,
             generate_evidence_pack,
             list_evidence_packs,
+            generate_incident_report,
             get_audit_trail,
             export_audit_trail,
             run_hardening_checklist,

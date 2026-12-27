@@ -23,6 +23,7 @@ const PROTECTED_PROCS: &[&str] = &[
     "explorer.exe",
     "msmpeng.exe",
     "mydevice.exe",
+    "sandidesk.exe",
     "msedgewebview2.exe",
 ];
 
@@ -59,7 +60,10 @@ pub fn evaluate_diagnostics(snap: &SystemSnapshot, high_impact_startups: usize) 
         .iter()
         .filter(|p| {
             let l = p.name.to_lowercase();
-            l != "system idle" && l != "system" && l != "mydevice.exe"
+            l != "system idle"
+                && l != "system"
+                && l != "mydevice.exe"
+                && l != "sandidesk.exe"
         })
         .max_by(|a, b| {
             a.cpu_usage
@@ -70,7 +74,10 @@ pub fn evaluate_diagnostics(snap: &SystemSnapshot, high_impact_startups: usize) 
     let top_ram_app: Option<&ProcessEntry> = snap
         .top_processes
         .iter()
-        .filter(|p| p.name.to_lowercase() != "mydevice.exe")
+        .filter(|p| {
+            let l = p.name.to_lowercase();
+            l != "mydevice.exe" && l != "sandidesk.exe"
+        })
         .max_by_key(|p| p.memory_bytes);
 
     // 1. Thermal / Overheating Check

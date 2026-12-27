@@ -2,8 +2,6 @@ import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 
 import { getVersion } from "@tauri-apps/api/app";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { relaunch } from "@tauri-apps/plugin-process";
-import type { Update } from "@tauri-apps/plugin-updater";
 import { Sparkles, X } from "lucide-react";
 import { api } from "./api";
 import type {
@@ -22,7 +20,6 @@ import { Titlebar } from "./components/Titlebar";
 import { Sidebar } from "./components/Sidebar";
 import { ToastContainer } from "./components/Toast";
 import { WhatsNewModal } from "./components/WhatsNewModal";
-import { SaweriaPromptModal } from "./components/SaweriaPromptModal";
 import { DashboardPage } from "./pages/DashboardPage";
 import { formatBytes, formatTemp } from "./utils/format";
 
@@ -275,22 +272,11 @@ export default function App() {
   });
   const [shieldScanning, setShieldScanning] = useState(false);
 
-  // Official Tauri v2 Auto-Updater state
-  const pendingUpdateRef = useRef<Update | null>(null);
-  const [updateAvailableVersion, setUpdateAvailableVersion] = useState<string | null>(null);
-  const [updateStage, setUpdateStage] = useState<
-    "idle" | "available" | "downloading" | "installing"
-  >("idle");
-  const [updateProgressPct, setUpdateProgressPct] = useState(0);
-
   // Post-Update "What's New" Banner & Modal state
   const [appVersion, setAppVersion] = useState("3.2.0");
   const [postUpdateNotes, setPostUpdateNotes] = useState("");
   const [showPostUpdateBanner, setShowPostUpdateBanner] = useState(false);
   const [showWhatsNewModal, setShowWhatsNewModal] = useState(false);
-
-  // Occasional Saweria Support Prompt state
-  const [showSaweriaPrompt, setShowSaweriaPrompt] = useState(false);
 
   const toastIdRef = useRef(1);
   const watchdogIdRef = useRef(1);
@@ -552,57 +538,9 @@ export default function App() {
     }
   }, [appVersion]);
 
-  const handleTriggerUpdate = useCallback(async () => {
-    const upd = pendingUpdateRef.current;
-    if (!upd || updateStage === "downloading" || updateStage === "installing") return;
-    const isEn = settingsRef.current.language === "en";
-    setUpdateStage("downloading");
-    setUpdateProgressPct(0);
-    let totalBytes = 0;
-    let downloadedBytes = 0;
-    try {
-      try {
-        localStorage.setItem(
-          "mydevice_post_update_v1",
-          JSON.stringify({
-            version: upd.version,
-            notes: upd.body || "",
-            updatedAt: Date.now(),
-          })
-        );
-      } catch {
-        // ignore
-      }
-      await upd.downloadAndInstall((event) => {
-        if (event.event === "Started") {
-          totalBytes = event.data.contentLength ?? 0;
-          downloadedBytes = 0;
-          setUpdateProgressPct(0);
-        } else if (event.event === "Progress") {
-          downloadedBytes += event.data.chunkLength;
-          if (totalBytes > 0) {
-            setUpdateProgressPct(Math.min(100, Math.round((downloadedBytes / totalBytes) * 100)));
-          }
-        } else if (event.event === "Finished") {
-          setUpdateProgressPct(100);
-          setUpdateStage("installing");
-        }
-      });
-      setUpdateStage("installing");
-      await relaunch();
-    } catch (e) {
-      setUpdateStage("available");
-      pushToast(
-        "error",
-        isEn ? `Auto-update failed: ${String(e)}` : `Gagal mengunduh/memasang update: ${String(e)}`
-      );
-    }
-  }, [updateStage, pushToast]);
-
-  // Post-Update "What's New" detection + occasional Saweria support prompt
+  // Post-Update "What's New" detection
   useEffect(() => {
     let active = true;
-    let saweriaTimer: number | null = null;
 
     getVersion()
       .then((ver) => {
@@ -630,53 +568,8 @@ export default function App() {
       })
       .catch(() => {});
 
-    // Track opens & show respectful Saweria popup at most once every 30 days after 5+ opens
-    try {
-      const key = "mydevice_saweria_prompt_v1";
-      const raw = localStorage.getItem(key);
-      const data = raw
-        ? (JSON.parse(raw) as { openCount?: number; lastShownAt?: number; dismissedForever?: boolean })
-        : {};
-      const nextCount = (data.openCount ?? 0) + 1;
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          openCount: nextCount,
-          lastShownAt: data.lastShownAt ?? 0,
-          dismissedForever: Boolean(data.dismissedForever),
-        })
-      );
-      const thirtyDays = 30 * 24 * 60 * 60 * 1000;
-      const eligible =
-        !data.dismissedForever &&
-        nextCount >= 5 &&
-        (!data.lastShownAt || Date.now() - data.lastShownAt >= thirtyDays);
-      if (eligible) {
-        saweriaTimer = window.setTimeout(() => {
-          if (!active) return;
-          if (activeBoostAppRef.current) return;
-          setShowSaweriaPrompt(true);
-          try {
-            localStorage.setItem(
-              key,
-              JSON.stringify({
-                openCount: nextCount,
-                lastShownAt: Date.now(),
-                dismissedForever: false,
-              })
-            );
-          } catch {
-            // ignore
-          }
-        }, 25000);
-      }
-    } catch {
-      // ignore
-    }
-
     return () => {
       active = false;
-      if (saweriaTimer != null) window.clearTimeout(saweriaTimer);
     };
   }, []);
 
@@ -1015,7 +908,8 @@ export default function App() {
           if (knownStartupsRef.current !== null) {
             for (const s of startups) {
               // Ignore SandiDesk's own Auto-Start entry so toggling Auto-Start never false-alerts
-              if (s.name.trim().toLowerCase() === "mydevice") continue;
+              const ownName = s.name.trim().toLowerCase();
+              if (ownName === "sandidesk" || ownName === "mydevice") continue;
               const k = `${s.name}|${s.command}`;
               if (!knownStartupsRef.current.has(k)) {
                 const title = isEn
@@ -1379,10 +1273,6 @@ export default function App() {
         onMarkAlertsRead={() => setAlertHistory((prev) => prev.map((a) => ({ ...a, read: true })))}
         onClearAlerts={() => setAlertHistory([])}
         onOpenActiveShield={() => handleNavigate("security", "watchdog")}
-        updateAvailableVersion={updateAvailableVersion}
-        updateStage={updateStage}
-        updateProgressPct={updateProgressPct}
-        onTriggerUpdate={handleTriggerUpdate}
         onOpenCommandPalette={() => setShowPalette(true)}
       />
 
@@ -1607,30 +1497,6 @@ export default function App() {
         onClose={() => {
           setShowWhatsNewModal(false);
           dismissPostUpdateBanner();
-        }}
-      />
-
-      <SaweriaPromptModal
-        open={showSaweriaPrompt && !focusMode && !showWhatsNewModal && !showPalette && !showDiagnose}
-        language={settings.language}
-        onLater={() => setShowSaweriaPrompt(false)}
-        onNever={() => {
-          setShowSaweriaPrompt(false);
-          try {
-            const key = "mydevice_saweria_prompt_v1";
-            const raw = localStorage.getItem(key);
-            const data = raw ? JSON.parse(raw) : {};
-            localStorage.setItem(
-              key,
-              JSON.stringify({
-                ...data,
-                dismissedForever: true,
-                lastShownAt: Date.now(),
-              })
-            );
-          } catch {
-            // ignore
-          }
         }}
       />
 

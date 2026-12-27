@@ -3,10 +3,8 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import {
   Bell,
   CheckCheck,
-  Download,
   Flame,
   Globe,
-  Loader2,
   Minus,
   Search,
   ShieldAlert,
@@ -32,10 +30,6 @@ interface TitlebarProps {
   onMarkAlertsRead?: () => void;
   onClearAlerts?: () => void;
   onOpenActiveShield?: () => void;
-  updateAvailableVersion?: string | null;
-  updateStage?: "idle" | "available" | "downloading" | "installing";
-  updateProgressPct?: number;
-  onTriggerUpdate?: () => void;
   onOpenCommandPalette: () => void;
 }
 
@@ -52,10 +46,6 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
     onMarkAlertsRead,
     onClearAlerts,
     onOpenActiveShield,
-    updateAvailableVersion,
-    updateStage = "idle",
-    updateProgressPct = 0,
-    onTriggerUpdate,
     onOpenCommandPalette,
   }) => {
     const en = language === "en";
@@ -166,43 +156,8 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
           </kbd>
         </button>
 
-        {/* Right: Restart to Update, Alert Center, Focus Mode, Language & Native Window Controls */}
+        {/* Right: Alert Center, Focus Mode, Language & Native Window Controls */}
         <div className="flex items-center gap-1">
-          {updateAvailableVersion && updateStage !== "idle" && (
-            <button
-              type="button"
-              disabled={updateStage === "downloading" || updateStage === "installing"}
-              onClick={() => onTriggerUpdate?.()}
-              title={
-                en
-                  ? `Download verified SandiDesk v${updateAvailableVersion} update and restart automatically`
-                  : `Unduh update resmi SandiDesk v${updateAvailableVersion} (terverifikasi Ed25519) lalu restart otomatis`
-              }
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-300 disabled:opacity-80 transition cursor-pointer"
-            >
-              {updateStage === "downloading" ? (
-                <>
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                  <span>{updateProgressPct}%</span>
-                </>
-              ) : updateStage === "installing" ? (
-                <>
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                  <span>{en ? "Restarting..." : "Memulai ulang..."}</span>
-                </>
-              ) : (
-                <>
-                  <Download className="w-3 h-3" />
-                  <span className="hidden lg:inline">
-                    {en
-                      ? `Restart to Update (v${updateAvailableVersion})`
-                      : `Restart untuk Update (v${updateAvailableVersion})`}
-                  </span>
-                  <span className="lg:hidden">Update v{updateAvailableVersion}</span>
-                </>
-              )}
-            </button>
-          )}
           <div className="relative" ref={popoverRef}>
             <button
               type="button"

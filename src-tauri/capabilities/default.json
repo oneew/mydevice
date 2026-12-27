@@ -16,11 +16,10 @@
     {
       "identifier": "opener:allow-open-url",
       "allow": [
-        { "url": "https://github.com/mosyahi/mydevice" },
-        { "url": "https://github.com/mosyahi/mydevice/*" },
-        { "url": "https://github.com/mosyahi/mydevice/**" },
+        { "url": "https://github.com/oneew/mydevice" },
+        { "url": "https://github.com/oneew/mydevice/*" },
+        { "url": "https://github.com/oneew/mydevice/**" },
         { "url": "https://www.virustotal.com/gui/file/*" },
-        { "url": "https://saweria.co/mosyahi" },
         { "url": "https://apps.microsoft.com/detail/9NBLGGH4NNS1" }
       ]
     },
