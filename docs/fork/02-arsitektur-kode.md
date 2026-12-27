@@ -6,7 +6,7 @@ Peta cepat supaya sesi baru / kontributor langsung tahu di mana harus menyentuh 
 
 | Lapisan | Teknologi |
 |---|---|
-| Shell desktop | Tauri v2 (`tauri 2.13.1`), plugin: dialog, opener, notification, global-shortcut, single-instance, updater, process |
+| Shell desktop | Tauri v2 (`tauri 2.13.1`), plugin: dialog, opener, notification, global-shortcut, single-instance, process |
 | Backend | Rust (edition 2021), `sysinfo`, `winreg`, `reqwest` (rustls/native-tls), `tokio`, `rayon`, `blake3`, `sha2`, `sha1`, `md-5`, `trash`, `chrono`, `serde` |
 | Frontend | React 18, TypeScript, Vite 6, Tailwind CSS v4, `lucide-react` |
 | Target | Windows x64 (NSIS + MSI) |
@@ -42,6 +42,7 @@ mydevice-sandiman/
 | `audit_log.rs` | F3 Audit Trail: `AuditEntry` camelCase, append-only JSONL per bulan, query/filter, ekspor CSV/JSON |
 | `baseline.rs` | F2 Baseline Snapshot (9 kategori) + drift diff + ekspor HTML/JSON; kategori gagal dicatat & dilewati |
 | `evidence.rs` | F1 Evidence Pack: kumpulkan data, redaksi sebelum tulis, `report.html` + `data.json` + `manifest.json` + `manifest.sha256` |
+| `incident.rs` | F8 Incident Report gabungan: Evidence Pack baru + Hardening + Baseline Drift + Audit Trail, `incident.html` + `incident.json` + manifest SHA-256 |
 | `monitor.rs` | snapshot sistem (CPU/RAM/disk/net/GPU/proses), cache `MonitorState`, kill process, `run_hidden_powershell` (+ `_with_stdin`), admin check |
 | `win_telemetry.rs` | native Win32/PDH: sensor ACPI, GPU/VRAM via registry, battery via `powrprof`, ShellExecuteW, elevasi runas |
 | `storage.rs` | cleaner (kategori aman), disk analyzer, duplicate finder (BLAKE3+rayon), dev junk, installed apps, uninstall, move-to-trash, `uninstall_app`, `upgrade_winget_app`, file-lock guard |
@@ -101,7 +102,6 @@ mydevice-sandiman/
 ## Utang teknis yang diketahui
 
 - PowerShell masih dipakai di beberapa fitur (kandidat migrasi native).
-- `App.tsx` dan beberapa halaman sangat besar (60–125 KB) — pertimbangkan pecah saat menyentuh area itu.
-- `tauri-plugin-updater` masih terdaftar di builder Rust walau tidak dipakai (updater upstream nonaktif); bersihkan saat polish.
-- Ikon masih aset upstream; link GitHub/Saweria/statistik komunitas masih mengarah ke upstream (atribusi). Ganti/hapus saat rilis pribadi bila perlu.
-- `origin` masih `mosyahi/mydevice`; ganti ke repo pribadi sebelum push.
+- `App.tsx` dan beberapa halaman sangat besar (60-125 KB) - pertimbangkan pecah saat menyentuh area itu.
+- `get_github_community_stats` masih ada di backend (mengarah ke `oneew/mydevice`) tetapi tidak lagi dipanggil otomatis oleh UI; bisa dihapus bila tidak diperlukan.
+- `origin` = `https://github.com/oneew/mydevice` (repo fork pribadi).

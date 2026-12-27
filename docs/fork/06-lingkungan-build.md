@@ -85,6 +85,6 @@ Hasil build: `src-tauri\target\release\bundle\nsis\` dan `...\msi\`.
 
 ## Catatan fork
 
-- Updater upstream sudah dinonaktifkan (ADR D7, commit `8455d4f`): `plugins.updater.endpoints` = `[]`, izin `updater:default` dihapus, `check_github_updates` hanya stub manual. Rilis fork diperbarui manual; jangan pakai `TAURI_SIGNING_PRIVATE_KEY` upstream. Bila nanti ingin auto-update, buat endpoint + keypair minisign milik fork sendiri.
+- Updater upstream sudah dihapus total (ADR D7 + polish commit `694567f`): `tauri-plugin-updater`/`@tauri-apps/plugin-updater`, `plugins.updater`, `createUpdaterArtifacts`, dan UI Restart-to-Update tidak ada lagi. Tombol "Cek Pembaruan" hanya mengembalikan pesan manual (tanpa jaringan); rilis fork diperbarui manual. Jangan pakai `TAURI_SIGNING_PRIVATE_KEY` upstream. Bila nanti ingin auto-update, buat endpoint + keypair minisign milik fork sendiri.
 - Identifier app sudah diganti ke `io.github.oneew.sandidesk` (package `sandidesk`) agar tidak bentrok dengan upstream `com.mosyahi.mydevice`.
 - Skrip `scripts/setup-toolchain.ps1` idempoten (aman dijalankan ulang).

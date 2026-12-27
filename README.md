@@ -1,14 +1,13 @@
 <div align="center">
-  <img src="public/logo.png" alt="MyDevice Logo" width="112" height="112" />
-  <h1>MyDevice</h1>
-  <p><strong>Lightweight, open-source Windows desktop app for system monitoring, safe storage cleaning, and local security auditing — built with Rust &amp; Tauri v2.</strong></p>
+  <img src="public/logo.png" alt="SandiDesk Logo" width="112" height="112" />
+  <h1>SandiDesk</h1>
+  <p><strong>Private Windows workbench fork of MyDevice for sandiman / IT-security teams - offline-first, zero telemetry, built with Rust &amp; Tauri v2.</strong></p>
+  <p>Fitur fork SandiDesk: Evidence Pack, Baseline &amp; Drift, Audit Trail, Hardening Checklist, Custom Alert Rules + riwayat, IOC Watchlist lokal, Template Laporan &amp; CSV, Scan Folder, Riwayat USB, Backup/Restore, Status &amp; Tanda Tangan Startup, dan Incident Report gabungan.</p>
 
   <p>
-    <a href="https://github.com/mosyahi/mydevice/releases/latest"><img src="https://img.shields.io/github/v/release/mosyahi/mydevice?label=Release&color=10b981" alt="Latest Release" /></a>
-    <a href="https://github.com/mosyahi/mydevice/releases"><img src="https://img.shields.io/github/downloads/mosyahi/mydevice/total?label=Total%20Downloads&color=06b6d4" alt="Total Downloads" /></a>
-    <a href="https://github.com/mosyahi/mydevice/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mosyahi/mydevice/ci.yml?label=CI" alt="CI Status" /></a>
-    <a href="https://github.com/mosyahi/mydevice/stargazers"><img src="https://img.shields.io/github/stars/mosyahi/mydevice?style=flat&logo=github" alt="GitHub Stars" /></a>
-    <a href="https://saweria.co/mosyahi"><img src="https://img.shields.io/badge/Support-Saweria-f59e0b?logo=buymeacoffee&logoColor=white" alt="Support on Saweria" /></a>
+    <a href="https://github.com/oneew/mydevice/releases/latest"><img src="https://img.shields.io/github/v/release/oneew/mydevice?label=Release&color=10b981" alt="Latest Release" /></a>
+    <a href="https://github.com/oneew/mydevice/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/oneew/mydevice/ci.yml?label=CI" alt="CI Status" /></a>
+    <a href="https://github.com/oneew/mydevice/stargazers"><img src="https://img.shields.io/github/stars/oneew/mydevice?style=flat&logo=github" alt="GitHub Stars" /></a>
     <img src="https://img.shields.io/badge/Rust-1.80+-orange?logo=rust&logoColor=white" alt="Rust" />
     <img src="https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white" alt="Tauri v2" />
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?logo=windows&logoColor=white" alt="Windows" />
@@ -83,7 +82,7 @@ MyDevice combines live hardware monitoring, fast Rust disk tools, safe cleanup, 
 ### 1. System Overview, Quick Diagnose & Alert Center
 - **1-Click Quick Diagnose ("Why Is My PC Slow / Hot?"):** Checks CPU spikes, thermal throttling, RAM pressure, Disk I/O, low Drive C: space, and heavy startup apps in under 50 ms — with direct fix buttons (*Safe RAM Trim*, *Quick Clean*, *Power Saver*, *Processes*).
 - **1-Click `Optimize Now` & Native DNS Flush:** Combines safe RAM trimming, 24-hour protected Temp cleanup, and native `dnsapi.dll::DnsFlushResolverCache()` (works without Admin on Windows 11 24H2+/25H2).
-- **Titlebar Alert Center & Signed Auto-Updater:** Unified bell popover for Active Shield and system warnings, plus a **Restart to Update** button powered by official Tauri v2 Ed25519-signed updates with post-update "What's New" notes.
+- **Titlebar Alert Center:** Unified bell popover for Active Shield and system warnings, plus post-update "What's New" notes (SandiDesk updates are manual; the upstream auto-updater was removed).
 - **Live Taskbar Temperature Icon:** Renders a color-coded temperature badge (`<55°C` Blue, `55–74°C` Amber, `>=75°C` Red) right in the Windows System Tray via native PDH thermal counters, with live hover tooltip (Temp, CPU, RAM, GPU, Battery).
 - **24-Hour Local History & Telemetry:** Per-core CPU matrix, RAM/Swap, 64-bit GPU VRAM (`nvidia-smi` + 64-bit Registry for Intel Arc / AMD / iGPU), physical disk Read/Write speeds, Wi-Fi signal/link speed, live ping, and local ring buffer (`%LOCALAPPDATA%\MyDevice\telemetry_24h.json`).
 
@@ -91,7 +90,7 @@ MyDevice combines live hardware monitoring, fast Rust disk tools, safe cleanup, 
 - **Grouped App View:** Merges multi-process apps (Chrome, Brave, Edge, VS Code, Electron) into a single expandable row showing total RAM, CPU, and PID count.
 - **Dev Port Killer:** Lists listening TCP/UDP ports with `DEV` tags (`3000`, `5173`, `8000`, `8080`, `3306`, `5432`, etc.) so stuck dev servers can be closed in one click.
 - **Per-App Bandwidth & Firewall Block:** Tracks live I/O throughput and remote hosts per app via Win32 `GetProcessIoCounters`, with 1-click **Block Internet**.
-- **Self & System Protection:** Critical Windows processes (`System`, `csrss.exe`, `lsass.exe`, `svchost.exe`, `explorer.exe`) and MyDevice's own WebView2 UI cannot be accidentally killed.
+- **Self & System Protection:** Critical Windows processes (`System`, `csrss.exe`, `lsass.exe`, `svchost.exe`, `explorer.exe`) and SandiDesk's own WebView2 UI cannot be accidentally killed.
 
 ### 3. Storage, File Lock Hunter & Winget App Updater
 - **Safe System & Dev Cleaner:** Previews exact sizes before cleaning:
@@ -120,10 +119,9 @@ MyDevice combines live hardware monitoring, fast Rust disk tools, safe cleanup, 
 
 ## Safety & Privacy
 
-- **100% Local, Zero Telemetry:** No analytics, no tracking, no accounts. Network requests only happen when you ask for them (ping, DNS benchmark, optional VirusTotal lookup with your own key, Winget update, or GitHub update/release info on the Help page).
+- **100% Local, Zero Telemetry:** No analytics, no tracking, no accounts, and no auto-update pings. Network requests only happen when you ask for them (ping, DNS benchmark, optional VirusTotal lookup with your own key, Winget update).
 - **Hardened Execution & Credential Storage:**
   - Strict Content Security Policy (CSP), isolated Tauri v2 capabilities, main-window IPC gate (`ensure_main_window`) on privileged commands, and allowlisted external URL opener (`opener:allow-open-url`).
-  - **Ed25519-Signed Auto-Updates:** Official `tauri-plugin-updater` verifies every update signature cryptographically before installing.
   - Optional VirusTotal API key is stored natively in **Windows Credential Manager** (`cred_store.rs`), never in browser `localStorage`, with strict printable ASCII validation.
   - Centralized absolute Windows system binary paths (`sysbin.rs`) with zero relative fallbacks, strict Startup Registry/folder allowlists, Registry-verified uninstaller invocation, zero `cmd.exe` calls, native Win32 `ShellExecuteW`, and Base64 UTF-8 PowerShell `stdin` piping.
   - Symlink/reparse-point (`FILE_ATTRIBUTE_REPARSE_POINT`) and UNC/control-char path protection across cleaner, Explorer, file lock, firewall, and Recycle Bin trash operations, plus OneDrive cloud-only placeholder skipping in Duplicate Finder.
@@ -161,7 +159,7 @@ flowchart LR
 ## Getting Started
 
 ### Download (Recommended)
-Grab the latest Windows installer (`MyDevice_3.2.0_x64-setup.exe` or `.msi`) with SHA-256 checksums and Ed25519 updater signatures (`latest.json` / `.sig`) from [GitHub Releases](https://github.com/mosyahi/mydevice/releases/latest).
+Grab the latest Windows installer (`SandiDesk_3.2.0_x64-setup.exe` or `.msi`) from [GitHub Releases](https://github.com/oneew/mydevice/releases/latest). Updates are installed manually; there are no updater signature files.
 
 ### Build from Source
 
@@ -188,18 +186,18 @@ npm run tauri build
 ```
 
 Release artifacts are written to `src-tauri/target/release/`:
-- **Portable Executable:** `src-tauri/target/release/mydevice.exe`
-- **NSIS Installer:** `src-tauri/target/release/bundle/nsis/MyDevice_3.2.0_x64-setup.exe` (and `.sig`)
-- **MSI Installer:** `src-tauri/target/release/bundle/msi/MyDevice_3.2.0_x64_en-US.msi`
+- **Portable Executable:** `src-tauri/target/release/sandidesk.exe`
+- **NSIS Installer:** `src-tauri/target/release/bundle/nsis/SandiDesk_3.2.0_x64-setup.exe`
+- **MSI Installer:** `src-tauri/target/release/bundle/msi/SandiDesk_3.2.0_x64_en-US.msi`
 
 ---
 
 ## Roadmap
 
-- [x] **GitHub Actions CI/CD & Auto-Release** — automated Windows build, unit tests, and SHA-256 release publishing
-- [x] **Full EN / ID Localization** — complete English & Indonesian UI, Tray, Mini HUD, backend messages, and HTML reports
-- [ ] **Winget & Scoop Manifests** — one-command installation (`winget install mosyahi.mydevice`)
-- [ ] **More Native Win32 Migration** — replace remaining PowerShell CIM queries with direct Win32 bindings
+- [x] **GitHub Actions CI/CD & Auto-Release** - automated Windows build, unit tests, and SHA-256 release publishing
+- [x] **Full EN / ID Localization** - complete English & Indonesian UI, Tray, Mini HUD, backend messages, and HTML reports
+- [ ] **Winget & Scoop Manifests** - one-command installation (`winget install oneew/mydevice`)
+- [ ] **More Native Win32 Migration** - replace remaining PowerShell CIM queries with direct Win32 bindings
 
 ---
 

@@ -35,14 +35,14 @@ MIT mewajibkan sertakan copyright & izin; jangan hapus `LICENSE`/atribusi. Boleh
 ### D7 — Identitas SandiDesk & updater nonaktif
 - **Nama produk:** SandiDesk; judul window `SandiDesk - Meja Kerja Sandiman`; tagline "Meja Kerja Sandiman".
 - **Kode:** package npm `sandidesk`, crate Rust `sandidesk` (`sandidesk_lib`), identifier Tauri `io.github.oneew.sandidesk`. Tidak bentrok dengan instalasi upstream.
-- **Atribusi:** footer/Help menyebut fork pribadi MyDevice (MIT); link upstream (repo, issues, Saweria, statistik komunitas) masih dipertahankan.
-- **Ikon:** masih memakai aset logo upstream. Desain ikon pengganti adalah pekerjaan polish terpisah.
-- **Updater upstream dinonaktifkan** (commit `8455d4f`):
-  - `plugins.updater.endpoints` di `tauri.conf.json` = `[]`;
+- **Atribusi:** footer/Help menyebut fork pribadi MyDevice (MIT); link GitHub/issues mengarah ke `oneew/mydevice`, Saweria dan statistik komunitas upstream dihapus dari UI.
+- **Ikon:** diganti ikon kustom SandiDesk (perisai + prompt `>_`) untuk semua ukuran `src-tauri/icons/` dan `public/logo.png` (polish commit `694567f`).
+- **Updater upstream dihapus total** (commit `8455d4f`, dilanjutkan polish `694567f`):
+  - `tauri-plugin-updater` + `@tauri-apps/plugin-updater` dihapus dari dependensi;
+  - `plugins.updater` dan `createUpdaterArtifacts` dihapus dari `tauri.conf.json`;
   - izin `updater:default` dihapus dari `capabilities/default.json`;
   - `check_github_updates` mengembalikan pesan "diperbarui manual" tanpa jaringan;
-  - efek `check()` di frontend dihapus agar tidak pernah menawarkan rilis upstream.
-  - `tauri-plugin-updater` masih terdaftar di builder Rust tetapi tidak dipanggil; boleh dibersihkan saat polish.
+  - state/tombol update di `App.tsx`/`Titlebar.tsx` dihapus.
 - **Konsekuensi:** rilis fork diperbarui manual. Bila nanti ingin auto-update, buat endpoint + keypair minisign milik fork sendiri; jangan pakai pubkey/endpoint upstream.
 
 ### D9 - Pemisahan data lokal fork
@@ -51,7 +51,7 @@ Data fitur fork disimpan di `%LOCALAPPDATA%\SandiDesk\`:
 - `audit\actions-YYYY-MM.jsonl` - Audit Trail append-only (bulan mengikuti UTC pada `ts`);
 - `baselines\b-YYYYMMDD-HHMMSS.json` - Baseline Snapshot;
 - `evidence\EP-YYYYMMDD-HHMMSS\` - Evidence Pack (`report.html`, `data.json`, `manifest.json`, `manifest.sha256`);
-- `reports\` - ekspor laporan (diff baseline, audit CSV/JSON, laporan kesehatan, CSV proses/koneksi/startup).
+- `reports\` - ekspor laporan (diff baseline, audit CSV/JSON, laporan kesehatan, CSV proses/koneksi/startup, riwayat USB) dan Incident Report gabungan di `reports\incident\IR-YYYYMMDD-HHMMSS\` (`incident.html`, `incident.json`, `manifest.json`, `manifest.sha256`).
 - `hardening\` - backup perubahan registry hardening (`backups.json`) + referensi kebijakan (`reference.txt`).
 - `alerts\` - konfigurasi aturan alert (`rules.json`).
 - `ioc\` - watchlist IOC lokal (`watchlist.json`).
@@ -60,6 +60,6 @@ Data fitur fork disimpan di `%LOCALAPPDATA%\SandiDesk\`:
 Konsekuensi: data fork tidak bercampur dengan data upstream `%LOCALAPPDATA%\MyDevice\`; folder dibuat otomatis saat fitur pertama kali dipakai. Tidak ada telemetry atau unggahan otomatis.
 
 ### D lainnya — masih terbuka
-- Repo hosting pribadi (GitHub private / Git server lokal) untuk remote `origin`; saat ini `origin` masih menunjuk `mosyahi/mydevice`.
-- Desain ikon pengganti dan pembersihan plugin updater yang tidak terpakai.
+- Repo hosting pribadi sudah dibuat: `https://github.com/oneew/mydevice`.
 - Keputusan API key AI / penyedia saat Fase 4 dimulai.
+- (Selesai) Desain ikon pengganti, pembersihan plugin updater, audit link Saweria/upstream, dan Incident Report gabungan - polish commit `694567f`.
