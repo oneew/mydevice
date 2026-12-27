@@ -205,6 +205,10 @@ pub struct SecurityAuditReport {
     pub checks: Vec<SecurityCheckItem>,
 }
 
+fn default_startup_enabled() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StartupItem {
@@ -216,6 +220,15 @@ pub struct StartupItem {
     pub can_delete: bool,
     pub impact: String,        // "High" | "Medium" | "Low"
     pub impact_reason: String,
+    /// Status aktif/nonaktif (Task Manager StartupApproved). Default true untuk baseline lama.
+    #[serde(default = "default_startup_enabled")]
+    pub enabled: bool,
+    /// Status Authenticode: "Valid" | "NotSigned" | "HashMismatch" | "NotTrusted" | ... | "Unavailable" | "Unknown".
+    #[serde(default)]
+    pub signature_status: String,
+    /// Nama penerbit (CN) dari sertifikat penanda tangan, kosong bila tidak ada.
+    #[serde(default)]
+    pub publisher: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

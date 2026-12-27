@@ -24,6 +24,9 @@ import {
   FileCheck2,
   EyeOff,
   Settings,
+  FolderOpen,
+  Usb,
+  Download,
 } from "lucide-react";
 import type { AppLanguage, NavTab } from "../types";
 
@@ -88,7 +91,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       { id: "nav_hardening", label: en ? "Open Hardening Checklist" : "Buka Hardening Checklist", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "hardening checklist uac defender firewall bitlocker secure boot tpm smb rdp smartscreen", icon: FileCheck2, run: () => onNavigate("workbench", "hardening") },
       { id: "nav_alert_rules", label: en ? "Open Custom Alert Rules" : "Buka Aturan Alert Kustom", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "alert rules cpu ram temp disk battery hosts startup port baseline drift notification", icon: FileCheck2, run: () => onNavigate("workbench", "alerts") },
       { id: "nav_ioc", label: en ? "Open IOC Watchlist" : "Buka Watchlist IOC", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "ioc watchlist hash filename ip port indicator compromise csv json scan", icon: FileCheck2, run: () => onNavigate("workbench", "ioc") },
-      { id: "nav_reports", label: en ? "Open Report Template & CSV Export" : "Buka Template Laporan & Ekspor CSV", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "report template csv export process connections startup kop pdf", icon: FileCheck2, run: () => onNavigate("workbench", "reports") },
+      { id: "nav_folder", label: en ? "Open Folder Scan (Snapshot + Diff)" : "Buka Pindai Folder (Snapshot + Perubahan)", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "folder scan snapshot hash sha256 diff perubahan integritas berkas", icon: FolderOpen, run: () => onNavigate("workbench", "folder") },
+      { id: "nav_usb", label: en ? "Open USB Device History (Manual)" : "Buka Riwayat Perangkat USB (Manual)", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "usb history registry usbstor flashdisk perangkat riwayat", icon: Usb, run: () => onNavigate("workbench", "usb") },
+      { id: "nav_reports", label: en ? "Open Report Template, CSV Export & Backup" : "Buka Template Laporan, Ekspor CSV & Backup", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "report template csv export process connections startup kop pdf backup restore", icon: Download, run: () => onNavigate("workbench", "reports") },
       { id: "nav_tools", label: en ? "Open Auto-Booster & Quick Actions" : "Buka Auto-Booster & Aksi Cepat", category: "System Tools", keywords: "auto booster game rules power plan quick action", icon: Wrench, run: () => onNavigate("tools", "booster") },
       { id: "nav_priv", label: en ? "Open Privacy Hardening Tweaker" : "Buka Privacy Hardening Tweaker", category: "System Tools", keywords: "privacy telemetry hardening windows", icon: EyeOff, run: () => onNavigate("tools", "privacy") },
       { id: "nav_help", label: en ? "Open Help, Guide & Tutorial" : "Buka Bantuan, Panduan & Tutorial", category: en ? "Navigation" : "Navigasi", keywords: "help tutorial faq guide shortcut github", icon: HelpCircle, run: () => onNavigate("help") },

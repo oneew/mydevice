@@ -484,7 +484,13 @@ fn map_startup(items: &[StartupItem]) -> ItemMap {
                 it.id.clone(),
                 (
                     clean(&it.name),
-                    format!("{} | {} | {}", it.command, it.location, it.scope),
+                    format!(
+                        "{} | {} | {} | {}",
+                        it.command,
+                        it.location,
+                        it.scope,
+                        if it.enabled { "enabled" } else { "disabled" }
+                    ),
                 ),
             )
         })
@@ -1016,6 +1022,9 @@ mod tests {
                     can_delete: true,
                     impact: "Low".to_string(),
                     impact_reason: "test".to_string(),
+                    enabled: true,
+                    signature_status: "Valid".to_string(),
+                    publisher: "Test Publisher".to_string(),
                 }],
                 scheduled_tasks: vec![ScheduledTaskItem {
                     name: "TaskA".to_string(),
@@ -1112,6 +1121,9 @@ mod tests {
             can_delete: true,
             impact: "Low".to_string(),
             impact_reason: "test".to_string(),
+            enabled: true,
+            signature_status: "NotSigned".to_string(),
+            publisher: String::new(),
         });
         target.categories.scheduled_tasks.clear();
         target.categories.listening_ports.push(PortSnapshot {
@@ -1130,7 +1142,10 @@ mod tests {
         let cat = |key: &str| report.categories.iter().find(|c| c.key == key).unwrap();
         assert_eq!(cat("startup").added.len(), 1);
         assert_eq!(cat("startup").changed.len(), 1);
-        assert_eq!(cat("startup").changed[0].before, "\"C:\\foo.exe\" | HKCU Run | user");
+        assert_eq!(
+            cat("startup").changed[0].before,
+            "\"C:\\foo.exe\" | HKCU Run | user | enabled"
+        );
         assert_eq!(cat("scheduledTasks").removed.len(), 1);
         assert_eq!(cat("listeningPorts").added.len(), 1);
         assert_eq!(cat("powerPlan").changed.len(), 1);

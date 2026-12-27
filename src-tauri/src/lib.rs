@@ -1,10 +1,12 @@
 mod active_shield;
 mod alerts;
 mod audit_log;
+mod backup;
 mod baseline;
 mod diagnostics;
 mod evidence;
 mod file_lock;
+mod folder_scan;
 mod hardening;
 mod history;
 mod i18n;
@@ -20,11 +22,15 @@ mod storage;
 mod sysbin;
 mod tools;
 mod tray_icon;
+mod usb;
 mod win_telemetry;
 
-use alerts::{AlertRule, AlertRulesConfig};
+use alerts::{AlertHistoryEntry, AlertRule, AlertRulesConfig};
 use audit_log::AuditLogReport;
+use backup::{BackupExportResult, BackupRestoreResult};
 use baseline::{BaselineDiffReport, BaselineSummary};
+use folder_scan::{FolderDiffReport, FolderSnapshot, FolderSnapshotSummary};
+use usb::UsbHistoryReport;
 use evidence::{EvidenceOptions, EvidencePackResult, EvidencePackSummary};
 use hardening::{HardeningFixResult, HardeningReport};
 use ioc::{IocImportResult, IocScanReport, IocWatchlist};
@@ -1866,6 +1872,184 @@ async fn export_startup_csv(window: tauri::WebviewWindow) -> Result<String, Stri
     res
 }
 
+// ---------------------------------------------------------------------------
+// R8 - Scan Folder (Snapshot + Diff)
+// ---------------------------------------------------------------------------
+
+#[tauri::command]
+async fn scan_folder_snapshot(
+    window: tauri::WebviewWindow,
+    path: String,
+) -> Result<FolderSnapshot, String> {
+    ensure_main_window(&window)?;
+    let log_path = paths::one_line(&path, 160);
+    let res = tauri::async_runtime::spawn_blocking(move || folder_scan::scan_folder(&path))
+        .await
+        .map_err(|e| i18n::err("Gagal memindai folder", "Failed to scan folder", e))?;
+    match &res {
+        Ok(s) => audit_log::record(
+            "folder.scan",
+            &paths::one_line(&s.path, 160),
+            &format!(
+                "files={}; hashed={}; bytes={}; truncated={}; skippedLarge={}; skippedUnreadable={}",
+                s.file_count, s.hashed, s.total_bytes, s.truncated, s.skipped_large, s.skipped_unreadable
+            ),
+            "ok",
+        ),
+        Err(e) => audit_log::record("folder.scan", &log_path, "", &format!("error: {e}")),
+    }
+    res
+}
+
+#[tauri::command]
+async fn list_folder_snapshots() -> Result<Vec<FolderSnapshotSummary>, String> {
+    tauri::async_runtime::spawn_blocking(folder_scan::list_snapshots)
+        .await
+        .map_err(|e| i18n::err("Gagal membaca daftar snapshot folder", "Failed to list folder snapshots", e))
+}
+
+#[tauri::command]
+async fn diff_folder_snapshot(
+    window: tauri::WebviewWindow,
+    id: String,
+) -> Result<FolderDiffReport, String> {
+    ensure_main_window(&window)?;
+    let log_id = id.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || folder_scan::diff_snapshot(&id))
+        .await
+        .map_err(|e| i18n::err("Gagal membandingkan folder", "Failed to compare folder", e))?;
+    match &res {
+        Ok(r) => audit_log::record(
+            "folder.diff",
+            &log_id,
+            &format!(
+                "added={}; modified={}; removed={}; unchanged={}; files={}; target={}",
+                r.added.len(),
+                r.modified.len(),
+                r.removed.len(),
+                r.unchanged,
+                r.files_scanned,
+                paths::one_line(&r.path, 120)
+            ),
+            "ok",
+        ),
+        Err(e) => audit_log::record("folder.diff", &log_id, "", &format!("error: {e}")),
+    }
+    res
+}
+
+#[tauri::command]
+async fn delete_folder_snapshot(window: tauri::WebviewWindow, id: String) -> Result<(), String> {
+    ensure_main_window(&window)?;
+    let log_id = id.clone();
+    let res = tauri::async_runtime::spawn_blocking(move || folder_scan::delete_snapshot(&id))
+        .await
+        .map_err(|e| i18n::err("Gagal menghapus snapshot folder", "Failed to delete folder snapshot", e))?;
+    match &res {
+        Ok(_) => audit_log::record("folder.delete", &log_id, "", "ok"),
+        Err(e) => audit_log::record("folder.delete", &log_id, "", &format!("error: {e}")),
+    }
+    res
+}
+
+// ---------------------------------------------------------------------------
+// R9 - Riwayat Alert (Notification Center)
+// ---------------------------------------------------------------------------
+
+#[tauri::command]
+fn get_alert_history(limit: Option<u32>) -> Vec<AlertHistoryEntry> {
+    alerts::get_history(limit)
+}
+
+#[tauri::command]
+fn clear_alert_history(window: tauri::WebviewWindow) -> Result<(), String> {
+    ensure_main_window(&window)?;
+    let res = alerts::clear_history();
+    match &res {
+        Ok(_) => audit_log::record("alerts.history.clear", "alerts", "", "ok"),
+        Err(e) => audit_log::record("alerts.history.clear", "alerts", "", &format!("error: {e}")),
+    }
+    res
+}
+
+// ---------------------------------------------------------------------------
+// R10 - Backup & Restore data SandiDesk
+// ---------------------------------------------------------------------------
+
+#[tauri::command]
+async fn export_app_backup(window: tauri::WebviewWindow) -> Result<BackupExportResult, String> {
+    ensure_main_window(&window)?;
+    let res = tauri::async_runtime::spawn_blocking(backup::export_backup)
+        .await
+        .map_err(|e| i18n::err("Gagal membuat backup", "Failed to create backup", e))?;
+    let (exported, warnings) = res?;
+    audit_log::record(
+        "backup.export",
+        &paths::one_line(&exported.path, 160),
+        &format!(
+            "files={}; bytes={}; warnings={}",
+            exported.file_count,
+            exported.total_bytes,
+            warnings.len()
+        ),
+        "ok",
+    );
+    Ok(exported)
+}
+
+#[tauri::command]
+async fn restore_app_backup(
+    window: tauri::WebviewWindow,
+    path: String,
+) -> Result<BackupRestoreResult, String> {
+    ensure_main_window(&window)?;
+    let log_path = paths::one_line(&path, 160);
+    let res = tauri::async_runtime::spawn_blocking(move || backup::restore_backup(&path))
+        .await
+        .map_err(|e| i18n::err("Gagal memulihkan backup", "Failed to restore backup", e))?;
+    match &res {
+        Ok(r) => audit_log::record(
+            "backup.restore",
+            &log_path,
+            &format!(
+                "restored={}; skipped={}; safety={}",
+                r.restored,
+                r.skipped,
+                r.safety_backup_path.as_deref().map(|p| paths::one_line(p, 120)).unwrap_or_default()
+            ),
+            "ok",
+        ),
+        Err(e) => audit_log::record("backup.restore", &log_path, "", &format!("error: {e}")),
+    }
+    res
+}
+
+// ---------------------------------------------------------------------------
+// R11 - Riwayat Perangkat USB (manual, read-only)
+// ---------------------------------------------------------------------------
+
+#[tauri::command]
+async fn scan_usb_history(window: tauri::WebviewWindow) -> Result<UsbHistoryReport, String> {
+    ensure_main_window(&window)?;
+    let res = tauri::async_runtime::spawn_blocking(usb::scan_usb_history)
+        .await
+        .map_err(|e| i18n::err("Gagal memindai riwayat USB", "Failed to scan USB history", e))?;
+    match &res {
+        Ok(r) => audit_log::record(
+            "usb.history.scan",
+            "usb",
+            &format!(
+                "devices={}; file={}",
+                r.devices.len(),
+                paths::one_line(&r.exported_path, 120)
+            ),
+            "ok",
+        ),
+        Err(e) => audit_log::record("usb.history.scan", "usb", "", &format!("error: {e}")),
+    }
+    res
+}
+
 fn wait_for_previous_instance_if_requested() {
     let args: Vec<String> = std::env::args().collect();
     if let Some(pos) = args.iter().position(|a| a == "--wait-pid") {
@@ -2353,7 +2537,16 @@ pub fn run() {
             save_report_template,
             export_processes_csv,
             export_connections_csv,
-            export_startup_csv
+            export_startup_csv,
+            scan_folder_snapshot,
+            list_folder_snapshots,
+            diff_folder_snapshot,
+            delete_folder_snapshot,
+            get_alert_history,
+            clear_alert_history,
+            export_app_backup,
+            restore_app_backup,
+            scan_usb_history
         ])
         .run(tauri::generate_context!())
         .expect("error while running SandiDesk application");

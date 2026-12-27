@@ -186,7 +186,7 @@ export default function App() {
   const [storageSubTab, setStorageSubTab] = useState<"cleaner" | "analyzer" | "duplicates" | "devjunk" | "locks" | "apps">("cleaner");
   const [securitySubTab, setSecuritySubTab] = useState<"audit" | "watchdog" | "firewall" | "dns" | "lan" | "threats" | "privacy" | "startup" | "network" | "events" | "scanner">("audit");
   const [workbenchSubTab, setWorkbenchSubTab] = useState<
-    "evidence" | "baseline" | "audit" | "hardening" | "alerts" | "ioc" | "reports"
+    "evidence" | "baseline" | "audit" | "hardening" | "alerts" | "ioc" | "folder" | "usb" | "reports"
   >("evidence");
   const [toolsSubTab, setToolsSubTab] = useState<"booster" | "privacy">("booster");
 
@@ -200,7 +200,7 @@ export default function App() {
       setSecuritySubTab(subTab as "audit" | "watchdog" | "firewall" | "dns" | "lan" | "threats" | "privacy" | "startup" | "network" | "events" | "scanner");
     } else if (tab === "workbench" && subTab) {
       setWorkbenchSubTab(
-        subTab as "evidence" | "baseline" | "audit" | "hardening" | "alerts" | "ioc" | "reports"
+        subTab as "evidence" | "baseline" | "audit" | "hardening" | "alerts" | "ioc" | "folder" | "usb" | "reports"
       );
     } else if (tab === "tools" && subTab) {
       setToolsSubTab(subTab as "booster" | "privacy");

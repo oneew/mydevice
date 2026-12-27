@@ -178,6 +178,9 @@ export interface StartupItem {
   canDelete: boolean;
   impact: "High" | "Medium" | "Low";
   impactReason: string;
+  enabled: boolean;
+  signatureStatus: string;
+  publisher: string;
 }
 
 export interface NetworkConnection {
@@ -968,6 +971,8 @@ export type WorkbenchTab =
   | "hardening"
   | "alerts"
   | "ioc"
+  | "folder"
+  | "usb"
   | "reports";
 
 export interface HardeningCounts {
@@ -1102,4 +1107,90 @@ export interface ReportTemplate {
   examiner: string;
   reference: string;
   footerNote: string;
+}
+
+export interface AlertHistoryEntry {
+  ts: string;
+  ruleId: string;
+  ruleName: string;
+  kind: string;
+  severity: string;
+  message: string;
+}
+
+export interface FolderFileEntry {
+  relPath: string;
+  size: number;
+  modified: number;
+  sha256: string;
+}
+
+export interface FolderSnapshotSummary {
+  id: string;
+  path: string;
+  label: string;
+  scannedAt: string;
+  fileCount: number;
+  totalBytes: number;
+  hashed: number;
+  skippedLarge: number;
+  skippedUnreadable: number;
+  truncated: boolean;
+}
+
+export interface FolderSnapshot extends FolderSnapshotSummary {
+  durationMs: number;
+  files: FolderFileEntry[];
+}
+
+export interface FolderChange {
+  relPath: string;
+  beforeSha256: string;
+  afterSha256: string;
+  sizeBefore: number;
+  sizeAfter: number;
+}
+
+export interface FolderDiffReport {
+  snapshotId: string;
+  path: string;
+  label: string;
+  comparedAt: string;
+  filesScanned: number;
+  added: FolderChange[];
+  modified: FolderChange[];
+  removed: FolderChange[];
+  unchanged: number;
+  warnings: string[];
+}
+
+export interface BackupExportResult {
+  path: string;
+  fileCount: number;
+  totalBytes: number;
+  createdAt: string;
+}
+
+export interface BackupRestoreResult {
+  restored: number;
+  skipped: number;
+  warnings: string[];
+  safetyBackupPath: string | null;
+}
+
+export interface UsbDevice {
+  id: string;
+  name: string;
+  vendor: string;
+  product: string;
+  serial: string;
+  class: string;
+}
+
+export interface UsbHistoryReport {
+  schema: number;
+  scannedAt: string;
+  devices: UsbDevice[];
+  exportedPath: string;
+  warnings: string[];
 }

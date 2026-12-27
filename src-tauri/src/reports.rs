@@ -238,6 +238,9 @@ fn startup_rows(list: &[StartupItem]) -> Vec<Vec<String>> {
         "impact".into(),
         "impactReason".into(),
         "canDelete".into(),
+        "enabled".into(),
+        "signatureStatus".into(),
+        "publisher".into(),
     ]];
     for s in list {
         rows.push(vec![
@@ -249,6 +252,9 @@ fn startup_rows(list: &[StartupItem]) -> Vec<Vec<String>> {
             s.impact.clone(),
             s.impact_reason.clone(),
             s.can_delete.to_string(),
+            s.enabled.to_string(),
+            s.signature_status.clone(),
+            s.publisher.clone(),
         ]);
     }
     rows

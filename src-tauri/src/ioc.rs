@@ -720,7 +720,7 @@ fn hash_cache() -> &'static Mutex<HashMap<String, (u64, u64, String)>> {
     HASH_CACHE.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-fn sha256_file(path: &Path) -> Option<String> {
+pub(crate) fn sha256_file(path: &Path) -> Option<String> {
     let meta = fs::metadata(path).ok()?;
     if !meta.is_file() || meta.len() > MAX_HASH_FILE_BYTES {
         return None;

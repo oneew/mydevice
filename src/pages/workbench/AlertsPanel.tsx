@@ -3,16 +3,25 @@ import {
   Bell,
   BellRing,
   Check,
+  Clock,
   History,
   Loader2,
   Plus,
+  RefreshCw,
   RotateCcw,
   Save,
+  Trash2,
   Volume2,
   X,
 } from "lucide-react";
 import { api } from "../../api";
-import type { AlertActions, AlertRule, AlertRuleKind, AlertRulesConfig } from "../../types";
+import type {
+  AlertActions,
+  AlertHistoryEntry,
+  AlertRule,
+  AlertRuleKind,
+  AlertRulesConfig,
+} from "../../types";
 import { BTN_PRIMARY, BTN_SECONDARY, CARD_CLS, INPUT_CLS, errText } from "./shared";
 
 interface AlertsPanelProps {
@@ -78,6 +87,51 @@ export const AlertsPanel: React.FC<AlertsPanelProps> = ({ en, onToast }) => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [history, setHistory] = useState<AlertHistoryEntry[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyClearing, setHistoryClearing] = useState(false);
+
+  const loadHistory = useCallback(async () => {
+    setHistoryLoading(true);
+    try {
+      setHistory(await api.getAlertHistory(200));
+    } catch (e) {
+      onToast(
+        "error",
+        `${en ? "Failed to load alert history" : "Gagal memuat riwayat alert"}: ${errText(e)}`
+      );
+    } finally {
+      setHistoryLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [en, onToast]);
+
+  const handleClearHistory = async () => {
+    if (historyClearing) return;
+    const ok = window.confirm(
+      en
+        ? "Clear all stored alert history? This cannot be undone."
+        : "Hapus seluruh riwayat alert yang tersimpan? Tindakan ini tidak dapat dibatalkan."
+    );
+    if (!ok) return;
+    setHistoryClearing(true);
+    try {
+      await api.clearAlertHistory();
+      setHistory([]);
+      onToast("success", en ? "Alert history cleared." : "Riwayat alert dihapus.");
+    } catch (e) {
+      onToast(
+        "error",
+        `${en ? "Failed to clear alert history" : "Gagal menghapus riwayat alert"}: ${errText(e)}`
+      );
+    } finally {
+      setHistoryClearing(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadHistory();
+  }, [loadHistory]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -465,6 +519,95 @@ export const AlertsPanel: React.FC<AlertsPanelProps> = ({ en, onToast }) => {
           })}
         </div>
       )}
+
+      {/* Riwayat alert terpicu */}
+      <div className={CARD_CLS}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1 max-w-2xl">
+            <div className="flex items-center gap-2">
+              <History className="w-4 h-4 text-cyan-400" />
+              <h3 className="text-sm font-semibold text-slate-100">
+                {en ? "Triggered Alert History" : "Riwayat Alert Terpicu"}
+              </h3>
+              {history.length > 0 && (
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">
+                  {history.length}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-400">
+              {en
+                ? "Every triggered alert is recorded here (newest first) even if toast/notification is off. Up to 500 most recent entries are kept in %LOCALAPPDATA%\\SandiDesk\\alerts\\events.jsonl."
+                : "Setiap alert yang terpicu dicatat di sini (terbaru lebih dulu) meski toast/notifikasi nonaktif. Maksimal 500 entri terbaru disimpan di %LOCALAPPDATA%\\SandiDesk\\alerts\\events.jsonl."}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void loadHistory()}
+              disabled={historyLoading}
+              className={BTN_SECONDARY}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${historyLoading ? "animate-spin" : ""}`} />
+              {en ? "Refresh" : "Segarkan"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleClearHistory()}
+              disabled={historyClearing || history.length === 0}
+              className={BTN_SECONDARY}
+            >
+              {historyClearing ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Trash2 className="w-3.5 h-3.5" />
+              )}
+              {en ? "Clear" : "Hapus"}
+            </button>
+          </div>
+        </div>
+
+        {history.length === 0 ? (
+          <div className="mt-3 rounded-md bg-slate-950/50 border border-slate-800 px-3 py-4 text-center text-[11px] text-slate-500">
+            {historyLoading
+              ? en
+                ? "Loading history..."
+                : "Memuat riwayat..."
+              : en
+              ? "No alerts have triggered yet."
+              : "Belum ada alert yang terpicu."}
+          </div>
+        ) : (
+          <div className="mt-3 rounded-md bg-slate-950/50 border border-slate-800 divide-y divide-slate-800/70 max-h-80 overflow-y-auto">
+            {history.map((h, i) => {
+              const tone =
+                h.severity === "critical"
+                  ? "text-rose-300 border-rose-500/40 bg-rose-500/10"
+                  : h.severity === "warning"
+                  ? "text-amber-300 border-amber-500/40 bg-amber-500/10"
+                  : "text-cyan-300 border-cyan-500/40 bg-cyan-500/10";
+              return (
+                <div key={`${h.ts}-${h.ruleId}-${i}`} className="px-3 py-2 text-[11px] space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Clock className="w-3 h-3 text-slate-500 shrink-0" />
+                    <span className="font-mono text-slate-400">
+                      {h.ts.replace("T", " ").replace(/\.\d+Z$/, "Z").replace(/Z$/, " UTC")}
+                    </span>
+                    <span className="font-semibold text-slate-200">{h.ruleName}</span>
+                    <span
+                      className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border ${tone}`}
+                    >
+                      {h.severity || "info"}
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-mono ml-auto">{h.kind}</span>
+                  </div>
+                  <div className="text-slate-300 pl-5 break-words">{h.message}</div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

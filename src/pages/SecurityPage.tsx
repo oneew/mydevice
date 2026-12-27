@@ -1598,7 +1598,8 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                 <table className="w-full text-left border-collapse text-xs">
                   <thead className="sticky top-0 bg-slate-950 border-b border-slate-800 text-slate-400 text-[11px] uppercase">
                     <tr>
-                      <th className="py-2.5 px-4">{en ? "App Name" : "Nama Aplikasi"}</th>
+                      <th className="py-2.5 px-4">{en ? "App Name / Publisher" : "Nama Aplikasi / Penerbit"}</th>
+                      <th className="py-2.5 px-3">{en ? "Status & Signature" : "Status & Tanda Tangan"}</th>
                       <th className="py-2.5 px-3">Impact</th>
                       <th className="py-2.5 px-3">Scope</th>
                       <th className="py-2.5 px-3">{en ? "Command" : "Perintah"}</th>
@@ -1613,9 +1614,67 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                           : st.impact === "Medium"
                           ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
                           : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
+                      const sigValid = st.signatureStatus === "Valid";
+                      const sigBad =
+                        st.signatureStatus === "HashMismatch" ||
+                        st.signatureStatus === "NotTrusted" ||
+                        st.signatureStatus === "Incompatible";
+                      const sigClass = sigValid
+                        ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                        : st.signatureStatus === "NotSigned"
+                        ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                        : sigBad
+                        ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+                        : "bg-slate-700/40 text-slate-400 border-slate-600/40";
                       return (
-                      <tr key={st.id} className="hover:bg-slate-800/40">
-                        <td className="py-2.5 px-4 font-semibold text-slate-100">{st.name}</td>
+                      <tr key={st.id} className={`hover:bg-slate-800/40 ${st.enabled ? "" : "opacity-70"}`}>
+                        <td className="py-2.5 px-4">
+                          <div className="font-semibold text-slate-100">{st.name}</div>
+                          {st.publisher && (
+                            <div className="text-[10px] text-slate-500 truncate max-w-[260px]" title={st.publisher}>
+                              {st.publisher}
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <div className="flex flex-wrap items-center gap-1">
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                                st.enabled
+                                  ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/30"
+                                  : "bg-slate-700/40 text-slate-400 border-slate-600/40"
+                              }`}
+                            >
+                              {st.enabled
+                                ? en
+                                  ? "Enabled"
+                                  : "Aktif"
+                                : en
+                                ? "Disabled"
+                                : "Nonaktif"}
+                            </span>
+                            {st.signatureStatus && (
+                              <span
+                                title={
+                                  en
+                                    ? "Authenticode signature status of the startup executable"
+                                    : "Status tanda tangan Authenticode executable startup"
+                                }
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold border ${sigClass}`}
+                              >
+                                {st.signatureStatus === "Valid"
+                                  ? en
+                                    ? "Signed"
+                                    : "Bertanda Tangan"
+                                  : st.signatureStatus === "NotSigned"
+                                  ? en
+                                    ? "Unsigned"
+                                    : "Tanpa Tanda Tangan"
+                                  : st.signatureStatus}
+                              </span>
+                            )}
+                          </div>
+                        </td>
                         <td className="py-2.5 px-3">
                           <span
                             title={st.impactReason}

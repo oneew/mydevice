@@ -22,6 +22,7 @@ import {
   Shield,
   ShieldCheck,
   Trash2,
+  Usb,
 } from "lucide-react";
 import { api } from "../api";
 import type {
@@ -35,9 +36,11 @@ import type {
 } from "../types";
 import { formatBytes } from "../utils/format";
 import { AlertsPanel } from "./workbench/AlertsPanel";
+import { FolderPanel } from "./workbench/FolderPanel";
 import { HardeningPanel } from "./workbench/HardeningPanel";
 import { IocPanel } from "./workbench/IocPanel";
 import { ReportsPanel } from "./workbench/ReportsPanel";
+import { UsbPanel } from "./workbench/UsbPanel";
 
 interface EvidencePageProps {
   language?: AppLanguage;
@@ -1514,12 +1517,14 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
   );
 
   const tabs: { id: WorkbenchTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: "evidence", label: en ? "Evidence Pack" : "Evidence Pack", icon: FileCheck2 },
-    { id: "baseline", label: en ? "Baseline & Drift" : "Baseline & Drift", icon: GitCompare },
-    { id: "audit", label: en ? "Audit Trail" : "Audit Trail", icon: History },
-    { id: "hardening", label: en ? "Hardening" : "Hardening", icon: Shield },
+    { id: "evidence", label: en ? "Evidence Pack" : "Paket Bukti", icon: FileCheck2 },
+    { id: "baseline", label: en ? "Baseline & Drift" : "Baseline & Perubahan", icon: GitCompare },
+    { id: "audit", label: en ? "Audit Trail" : "Jejak Audit", icon: History },
+    { id: "hardening", label: en ? "Hardening" : "Pengerasan", icon: Shield },
     { id: "alerts", label: en ? "Alert Rules" : "Aturan Alert", icon: BellRing },
     { id: "ioc", label: en ? "IOC Watchlist" : "Watchlist IOC", icon: Radar },
+    { id: "folder", label: en ? "Folder Scan" : "Pindai Folder", icon: FolderOpen },
+    { id: "usb", label: en ? "USB History" : "Riwayat USB", icon: Usb },
     { id: "reports", label: en ? "Reports & CSV" : "Laporan & CSV", icon: FileSpreadsheet },
   ];
 
@@ -1533,8 +1538,8 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
             {en
-              ? "Case-ready evidence packs, configuration drift baselines, hardening checks, custom alerts, IOC watchlist, and a local audit trail."
-              : "Paket bukti siap kasus, baseline drift konfigurasi, checklist hardening, alert kustom, watchlist IOC, dan audit trail lokal."}
+              ? "Case-ready evidence packs, configuration drift baselines, hardening checks, custom alerts, IOC watchlist, folder integrity snapshots, USB history, and a local audit trail."
+              : "Paket bukti siap kasus, baseline perubahan konfigurasi, checklist pengerasan, alert kustom, watchlist IOC, snapshot integritas folder, riwayat USB, dan jejak audit lokal."}
           </p>
         </div>
         <div className="flex flex-wrap rounded-md bg-slate-900 border border-slate-800 p-0.5 text-xs font-semibold">
@@ -1568,6 +1573,8 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
       )}
       {tab === "alerts" && <AlertsPanel en={en} onToast={onToast} />}
       {tab === "ioc" && <IocPanel en={en} onToast={onToast} />}
+      {tab === "folder" && <FolderPanel en={en} onToast={onToast} />}
+      {tab === "usb" && <UsbPanel en={en} onToast={onToast} />}
       {tab === "reports" && <ReportsPanel en={en} onToast={onToast} />}
     </div>
   );

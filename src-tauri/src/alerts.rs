@@ -26,6 +26,18 @@ use tauri_plugin_notification::NotificationExt;
 
 pub const ALERTS_SCHEMA: u32 = 1;
 pub const MAX_RULES: usize = 50;
+pub const MAX_HISTORY_ENTRIES: usize = 500;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AlertHistoryEntry {
+    pub ts: String,
+    pub rule_id: String,
+    pub rule_name: String,
+    pub kind: String,
+    pub severity: String,
+    pub message: String,
+}
 pub const HEAVY_INTERVAL_SECS: u64 = 15;
 pub const DRIFT_INTERVAL_SECS: u64 = 90;
 
@@ -408,6 +420,17 @@ fn emit_event(app: &AppHandle, ev: &PendingEvent) {
         toast: ev.rule.actions.toast,
         sound: ev.rule.actions.sound,
     };
+    append_history_to(
+        &history_path(),
+        &AlertHistoryEntry {
+            ts: event.ts.clone(),
+            rule_id: event.rule_id.clone(),
+            rule_name: event.rule_name.clone(),
+            kind: event.kind.clone(),
+            severity: event.severity.clone(),
+            message: event.message.clone(),
+        },
+    );
     if ev.rule.actions.toast || ev.rule.actions.sound {
         let _ = app.emit("mydevice://custom-alert", &event);
     }
@@ -437,6 +460,83 @@ fn emit_event(app: &AppHandle, ev: &PendingEvent) {
             .body(paths::one_line(&ev.message, 220))
             .show();
     }
+}
+
+// ---------------------------------------------------------------------------
+// Riwayat alert (Notification Center) - JSONL di alerts\events.jsonl
+// ---------------------------------------------------------------------------
+
+fn history_path() -> PathBuf {
+    paths::subdir("alerts").join("events.jsonl")
+}
+
+fn read_history_from(path: &std::path::Path, limit: usize) -> Vec<AlertHistoryEntry> {
+    let Ok(raw) = fs::read_to_string(path) else {
+        return Vec::new();
+    };
+    let mut out: Vec<AlertHistoryEntry> = raw
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .filter_map(|l| serde_json::from_str::<AlertHistoryEntry>(l).ok())
+        .collect();
+    if out.len() > limit {
+        let skip = out.len() - limit;
+        out.drain(..skip);
+    }
+    out.reverse();
+    out
+}
+
+fn append_history_to(path: &std::path::Path, entry: &AlertHistoryEntry) {
+    let Some(parent) = path.parent() else {
+        return;
+    };
+    if fs::create_dir_all(parent).is_err() {
+        return;
+    }
+    let Ok(line) = serde_json::to_string(entry) else {
+        return;
+    };
+    let existing = fs::read_to_string(path).unwrap_or_default();
+    let count = existing.lines().filter(|l| !l.trim().is_empty()).count();
+    let body = if count >= MAX_HISTORY_ENTRIES {
+        let mut lines: Vec<&str> = existing.lines().filter(|l| !l.trim().is_empty()).collect();
+        let keep_from = (lines.len() + 1).saturating_sub(MAX_HISTORY_ENTRIES);
+        let mut trimmed = lines.split_off(keep_from).join("\n");
+        if !trimmed.is_empty() {
+            trimmed.push('\n');
+        }
+        trimmed.push_str(&line);
+        trimmed.push('\n');
+        trimmed
+    } else {
+        let mut body = existing;
+        if !body.is_empty() && !body.ends_with('\n') {
+            body.push('\n');
+        }
+        body.push_str(&line);
+        body.push('\n');
+        body
+    };
+    let _ = fs::write(path, body);
+}
+
+/// Riwayat alert terbaru lebih dulu (maks 500 tersimpan, default 200 dikembalikan).
+pub fn get_history(limit: Option<u32>) -> Vec<AlertHistoryEntry> {
+    let lim = limit
+        .unwrap_or(200)
+        .clamp(1, MAX_HISTORY_ENTRIES as u32) as usize;
+    read_history_from(&history_path(), lim)
+}
+
+pub fn clear_history() -> Result<(), String> {
+    let path = history_path();
+    if path.exists() {
+        fs::remove_file(&path).map_err(|e| {
+            i18n::err("Gagal menghapus riwayat alert", "Failed to clear alert history", e)
+        })?;
+    }
+    Ok(())
 }
 
 fn numeric_message(en: bool, kind: &str, value: f64, threshold: f64, duration_secs: u64) -> String {
@@ -506,7 +606,7 @@ fn hosts_hash() -> Option<String> {
 fn startup_hash() -> String {
     let mut parts: Vec<String> = security::list_startup_items()
         .into_iter()
-        .map(|s| format!("{}|{}", s.id, s.command))
+        .map(|s| format!("{}|{}|{}", s.id, s.command, if s.enabled { "on" } else { "off" }))
         .collect();
     parts.sort();
     sha256_hex(parts.join("\n").as_bytes())
@@ -950,5 +1050,36 @@ mod tests {
         assert!(cooldown_ok(None, 60, t0));
         assert!(!cooldown_ok(Some(t0), 60, t0 + Duration::from_secs(30)));
         assert!(cooldown_ok(Some(t0), 60, t0 + Duration::from_secs(60)));
+    }
+
+    #[test]
+    fn history_append_read_and_trim() {
+        let dir = std::env::temp_dir().join(format!(
+            "sandidesk-alert-history-test-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let path = dir.join("events.jsonl");
+        let make = |i: usize| AlertHistoryEntry {
+            ts: format!("2026-12-27T00:00:{:02}Z", i % 60),
+            rule_id: format!("rule-{i}"),
+            rule_name: format!("Rule {i}"),
+            kind: "cpu".into(),
+            severity: "warning".into(),
+            message: format!("msg {i}"),
+        };
+        for i in 0..(MAX_HISTORY_ENTRIES + 5) {
+            append_history_to(&path, &make(i));
+        }
+        let all = read_history_from(&path, MAX_HISTORY_ENTRIES);
+        assert_eq!(all.len(), MAX_HISTORY_ENTRIES);
+        assert_eq!(all[0].rule_id, format!("rule-{}", MAX_HISTORY_ENTRIES + 4));
+        let latest5 = read_history_from(&path, 5);
+        assert_eq!(latest5.len(), 5);
+        assert_eq!(latest5[0].rule_id, format!("rule-{}", MAX_HISTORY_ENTRIES + 4));
+        let _ = fs::remove_dir_all(&dir);
     }
 }

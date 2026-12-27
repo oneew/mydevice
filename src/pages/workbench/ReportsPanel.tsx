@@ -1,15 +1,25 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
   FileSpreadsheet,
   FileText,
+  FolderOpen,
   Loader2,
   Network,
   Play,
   RefreshCw,
   Save,
+  Upload,
 } from "lucide-react";
 import { api } from "../../api";
-import type { ReportTemplate } from "../../types";
+import type {
+  BackupExportResult,
+  BackupRestoreResult,
+  ReportTemplate,
+} from "../../types";
+import { formatBytes } from "../../utils/format";
 import { BTN_PRIMARY, BTN_SECONDARY, CARD_CLS, INPUT_CLS, errText } from "./shared";
 
 interface ReportsPanelProps {
@@ -31,6 +41,64 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ en, onToast }) => {
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [backupBusy, setBackupBusy] = useState<"export" | "restore" | null>(null);
+  const [lastBackup, setLastBackup] = useState<BackupExportResult | null>(null);
+  const [lastRestore, setLastRestore] = useState<BackupRestoreResult | null>(null);
+
+  const handleBackup = async () => {
+    if (backupBusy) return;
+    setBackupBusy("export");
+    try {
+      const res = await api.exportAppBackup();
+      setLastBackup(res);
+      onToast(
+        "success",
+        en
+          ? `Backup created: ${res.fileCount} files (${formatBytes(res.totalBytes)}).`
+          : `Backup dibuat: ${res.fileCount} file (${formatBytes(res.totalBytes)}).`
+      );
+    } catch (e) {
+      onToast(
+        "error",
+        `${en ? "Failed to create backup" : "Gagal membuat backup"}: ${errText(e)}`
+      );
+    } finally {
+      setBackupBusy(null);
+    }
+  };
+
+  const handleRestore = async () => {
+    if (backupBusy) return;
+    const ok = window.confirm(
+      en
+        ? "Restore from a SandiDesk backup file?\n\nCurrent configuration files (templates, alert rules, IOC watchlist, baselines, hardening, folder snapshots) will be replaced by the backup contents. Existing audit log files are kept and not overwritten. A safety backup of the current state is created automatically first."
+        : "Pulihkan dari file backup SandiDesk?\n\nFile konfigurasi saat ini (template, aturan alert, watchlist IOC, baseline, hardening, snapshot folder) akan diganti dengan isi backup. File audit yang sudah ada dipertahankan dan tidak ditimpa. Backup pengaman kondisi saat ini dibuat otomatis lebih dulu."
+    );
+    if (!ok) return;
+    try {
+      const path = await api.pickFile(
+        en ? "Select SandiDesk Backup File" : "Pilih File Backup SandiDesk",
+        ["json"]
+      );
+      if (!path) return;
+      setBackupBusy("restore");
+      const res = await api.restoreAppBackup(path);
+      setLastRestore(res);
+      onToast(
+        res.skipped > 0 ? "info" : "success",
+        en
+          ? `Restore finished: ${res.restored} files restored, ${res.skipped} skipped. Reload the panel to see restored data.`
+          : `Restore selesai: ${res.restored} file dipulihkan, ${res.skipped} dilewati. Muat ulang panel untuk melihat data yang dipulihkan.`
+      );
+    } catch (e) {
+      onToast(
+        "error",
+        `${en ? "Failed to restore backup" : "Gagal memulihkan backup"}: ${errText(e)}`
+      );
+    } finally {
+      setBackupBusy(null);
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -260,6 +328,105 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ en, onToast }) => {
               </div>
             );
           })}
+        </div>
+      </div>
+
+      <div className={CARD_CLS}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1 max-w-2xl">
+            <div className="flex items-center gap-2">
+              <Download className="w-4 h-4 text-cyan-400" />
+              <h3 className="text-sm font-semibold text-slate-100">
+                {en ? "Backup & Restore SandiDesk Data" : "Backup & Restore Data SandiDesk"}
+              </h3>
+            </div>
+            <p className="text-xs text-slate-400">
+              {en
+                ? "Export your local SandiDesk data into one JSON bundle: audit trail, baselines, report template, alert rules & history, IOC watchlist, hardening notes, and folder snapshots. Useful before reinstalling Windows or moving to another PC. Evidence packs, generated reports, and the VirusTotal API key are not included (the API key stays in Windows Credential Manager)."
+                : "Ekspor data lokal SandiDesk ke satu bundel JSON: audit trail, baseline, template laporan, aturan & riwayat alert, watchlist IOC, catatan hardening, dan snapshot folder. Berguna sebelum install ulang Windows atau pindah PC. Paket bukti, laporan hasil generate, dan API key VirusTotal tidak disertakan (API key tetap di Windows Credential Manager)."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleBackup()}
+              disabled={backupBusy !== null}
+              className={BTN_PRIMARY}
+            >
+              {backupBusy === "export" ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              {en ? "Create Backup" : "Buat Backup"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleRestore()}
+              disabled={backupBusy !== null}
+              className={BTN_SECONDARY}
+            >
+              {backupBusy === "restore" ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Upload className="w-3.5 h-3.5" />
+              )}
+              {en ? "Restore from File..." : "Pulihkan dari File..."}
+            </button>
+          </div>
+        </div>
+
+        {lastBackup && (
+          <div className="mt-3 rounded-md bg-emerald-500/10 border border-emerald-500/25 px-3 py-2.5 text-[11px] text-emerald-200 space-y-1">
+            <div className="flex items-center gap-1.5 font-semibold">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {en ? "Latest backup" : "Backup terakhir"}: {lastBackup.fileCount}{" "}
+              {en ? "files" : "file"} &middot; {formatBytes(lastBackup.totalBytes)}
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-mono break-all text-emerald-100/80">{lastBackup.path}</span>
+              <button
+                type="button"
+                onClick={() => void api.openInExplorer(lastBackup.path)}
+                className="shrink-0 inline-flex items-center gap-1 text-emerald-200 hover:text-white underline cursor-pointer"
+              >
+                <FolderOpen className="w-3 h-3" />
+                {en ? "Show" : "Buka"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {lastRestore && (
+          <div className="mt-3 rounded-md bg-cyan-500/10 border border-cyan-500/25 px-3 py-2.5 text-[11px] text-cyan-100 space-y-1.5">
+            <div className="flex items-center gap-1.5 font-semibold">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {en ? "Restore result" : "Hasil restore"}: {lastRestore.restored}{" "}
+              {en ? "restored" : "dipulihkan"}, {lastRestore.skipped} {en ? "skipped" : "dilewati"}
+            </div>
+            {lastRestore.safetyBackupPath && (
+              <div className="text-cyan-100/80">
+                {en ? "Safety backup of previous state" : "Backup pengaman kondisi sebelumnya"}:{" "}
+                <span className="font-mono break-all">{lastRestore.safetyBackupPath}</span>
+              </div>
+            )}
+            {lastRestore.warnings.length > 0 && (
+              <div className="space-y-1 pt-1">
+                {lastRestore.warnings.map((w, i) => (
+                  <div key={i} className="flex items-start gap-1.5 text-amber-200">
+                    <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
+                    <span>{w}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="mt-2 text-[10px] text-slate-500">
+          {en
+            ? "Backups are saved to %LOCALAPPDATA%\\SandiDesk\\backups\\. A pre-restore safety backup is created automatically before any restore. Audit log files are append-only and never overwritten."
+            : "Backup disimpan ke %LOCALAPPDATA%\\SandiDesk\\backups\\. Backup pengaman pre-restore dibuat otomatis sebelum restore. File audit bersifat append-only dan tidak pernah ditimpa."}
         </div>
       </div>
 

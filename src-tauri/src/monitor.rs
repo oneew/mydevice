@@ -218,6 +218,10 @@ const PS_UTF8_PREAMBLE: &str =
 pub fn run_hidden_powershell(script: &str) -> Result<String, String> {
     let full_script = format!("{PS_UTF8_PREAMBLE}{script}");
     let mut cmd = Command::new(sysbin::powershell_exe());
+    // Bila aplikasi dijalankan dari PowerShell 7, PSModulePath warisan menunjuk modul
+    // PowerShell 7 yang gagal dimuat oleh Windows PowerShell 5.1 (mis. Microsoft.PowerShell.Security
+    // sehingga Get-AuthenticodeSignature tidak tersedia). Hapus agar 5.1 memakai path default-nya.
+    cmd.env_remove("PSModulePath");
     cmd.args([
         "-NoProfile",
         "-NonInteractive",
@@ -283,6 +287,8 @@ pub fn run_hidden_powershell_with_stdin(script: &str, stdin_data: &str) -> Resul
          $__md_lines = if ($__md_payload.Length -gt 0) { @($__md_payload -split \"`r?`n\") } else { @() }; ";
     let full_script = format!("{PS_UTF8_PREAMBLE}{PAYLOAD_DECODER}{script}");
     let mut cmd = Command::new(sysbin::powershell_exe());
+    // Lihat catatan di run_hidden_powershell: jangan warisi PSModulePath PowerShell 7.
+    cmd.env_remove("PSModulePath");
     cmd.args([
         "-NoProfile",
         "-NonInteractive",

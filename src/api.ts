@@ -5,11 +5,14 @@ import type {
   ActionResponse,
   ActiveShieldConfig,
   ActiveShieldScanResult,
+  AlertHistoryEntry,
   AlertRule,
   AlertRulesConfig,
   AppBandwidthEntry,
   AppLanguage,
   AuditLogReport,
+  BackupExportResult,
+  BackupRestoreResult,
   BaselineDiffReport,
   BaselineSummary,
   BatteryHealthReport,
@@ -27,6 +30,9 @@ import type {
   FileLockReport,
   FileSecurityReport,
   FirewallRuleItem,
+  FolderDiffReport,
+  FolderSnapshot,
+  FolderSnapshotSummary,
   GithubCommunityStats,
   HardeningFixResult,
   HardeningReport,
@@ -59,6 +65,7 @@ import type {
   ThermalGpuHealthReport,
   TrayIconMode,
   UpdateCheckResult,
+  UsbHistoryReport,
   WakeLockReport,
   WidgetRuntimeConfig,
   WingetUpgradeList,
@@ -230,6 +237,24 @@ export const api = {
   exportProcessesCsv: () => invoke<string>("export_processes_csv"),
   exportConnectionsCsv: () => invoke<string>("export_connections_csv"),
   exportStartupCsv: () => invoke<string>("export_startup_csv"),
+
+  // R8 - Scan Folder (Snapshot + Diff)
+  scanFolderSnapshot: (path: string) => invoke<FolderSnapshot>("scan_folder_snapshot", { path }),
+  listFolderSnapshots: () => invoke<FolderSnapshotSummary[]>("list_folder_snapshots"),
+  diffFolderSnapshot: (id: string) => invoke<FolderDiffReport>("diff_folder_snapshot", { id }),
+  deleteFolderSnapshot: (id: string) => invoke<void>("delete_folder_snapshot", { id }),
+
+  // R9 - Riwayat Alert (Notification Center)
+  getAlertHistory: (limit?: number) =>
+    invoke<AlertHistoryEntry[]>("get_alert_history", { limit: limit ?? null }),
+  clearAlertHistory: () => invoke<void>("clear_alert_history"),
+
+  // R10 - Backup & Restore data SandiDesk
+  exportAppBackup: () => invoke<BackupExportResult>("export_app_backup"),
+  restoreAppBackup: (path: string) => invoke<BackupRestoreResult>("restore_app_backup", { path }),
+
+  // R11 - Riwayat Perangkat USB (manual, read-only)
+  scanUsbHistory: () => invoke<UsbHistoryReport>("scan_usb_history"),
 
   pickFolder: async (defaultPath?: string, title?: string): Promise<string | null> => {
     const resolvedTitle =
