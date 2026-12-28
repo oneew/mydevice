@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { api } from "../api";
 import type {
-  AccentTheme,
   AppSettings,
   StartupPageTab,
   SystemSnapshot,
@@ -42,13 +41,6 @@ interface SettingsPageProps {
   onToggleWidget: () => void;
   onToast: (type: "success" | "error" | "info", text: string) => void;
 }
-
-const ACCENT_OPTIONS: { id: AccentTheme; label: string; hex: string }[] = [
-  { id: "cyan", label: "Ocean Blue", hex: "#3b82f6" },
-  { id: "emerald", label: "Emerald", hex: "#10b981" },
-  { id: "amber", label: "Amber", hex: "#f59e0b" },
-  { id: "violet", label: "Violet", hex: "#6366f1" },
-];
 
 const WIDGET_STYLE_OPTIONS: {
   id: WidgetStyle;
@@ -485,7 +477,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
             <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
               <Sun className="w-4 h-4 text-amber-400" />
-              {en ? "Theme & Accent Color" : "Tema & Warna Aksen"}
+              {en ? "Theme" : "Tema"}
             </h2>
             <div className="flex items-center justify-between gap-3 rounded-md bg-slate-950/70 border border-slate-800 p-3.5">
               <div>
@@ -500,30 +492,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 checked={settings.lightMode}
                 onToggle={() => onChange((prev) => ({ ...prev, lightMode: !prev.lightMode }))}
               />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              {ACCENT_OPTIONS.map((opt) => {
-                const selected = settings.theme === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => onChange((prev) => ({ ...prev, theme: opt.id }))}
-                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-md border text-xs font-semibold transition cursor-pointer ${
-                      selected
-                        ? "bg-slate-800 border-slate-500 text-slate-50"
-                        : "bg-slate-950/70 border-slate-800 text-slate-300 hover:bg-slate-800/50"
-                    }`}
-                  >
-                    <span
-                      className="w-4 h-4 rounded-full shrink-0 border border-white/20"
-                      style={{ backgroundColor: opt.hex }}
-                    />
-                    {opt.label}
-                  </button>
-                );
-              })}
             </div>
 
             <div className="flex items-center justify-between gap-3 rounded-md bg-slate-950/70 border border-slate-800 p-3.5">
