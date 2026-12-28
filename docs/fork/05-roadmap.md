@@ -63,6 +63,12 @@ Status per 28 Desember 2026 (diperbarui setelah polish rilis `694567f`, palet wa
 - [x] **Menu Scan / Antivirus** - modul `defender_scan.rs` + halaman `ScanPage.tsx` + item sidebar "Pemindaian / Antivirus" (ID) / "Antivirus Scan" (EN): Quick, Full, Pindai Folder, Pindai Berkas via `MpCmdRun.exe`; status Defender, progress + output live, hasil, riwayat 30 scan (`scan/history.json`); validasi path ketat; audit `defender.scan.start`/`defender.scan.finish`; opsi startup page, Command Palette, dan `defender_full_scan` di Tools.
 - [x] Verifikasi: `npm run build` lulus, `cargo check --all-targets` lulus, `cargo test --lib` **118 passed, 0 failed**; build rilis NSIS/MSI sukses (`sandidesk.exe` SHA-256 `1BFEDD46...C9FD33`, NSIS `249BFF7A...56A19`, MSI `BF0FD0F5...52BA1`); smoke CDP lulus (disk USB, Mode Screenshot, export HTML bermask, status Defender, Custom + Quick Scan via UI, navigasi menu Scan, toggle tema); integrasi 8 rekomendasi dari analisis C.U.R.E (status code compile lulus, fitur ADS siap implementasi).
 
+## Fase 3.7 - Penyederhanaan UI (style netral, 28 Des 2026)
+
+- [x] Semua warna non-cyan (amber, rose, emerald, violet, indigo, sky, teal, orange, blue) dipetakan ke ramp abu netral via variabel CSS di `src/index.css` (`:root` + `html.light-theme`); cyan tetap satu aksen; framework tetap Tailwind.
+- [x] Kartu metrik di `HardwareHealthPage.tsx` diseragamkan (radius, border, padding, min-height seragam, teks netral slate) untuk seluruh aplikasi.
+- [x] Verifikasi: `npm run build` lulus; `npm run tauri build` rilis berikutnya lolos.
+
 ## Fase 4 - Integrasi AI (P1/P2)
 
 - [ ] Refactor layer data agar bisa dipakai di luar Tauri runtime

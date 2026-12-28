@@ -1404,8 +1404,8 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 )}
 
                 {d.smartLimited && (
-                  <div className="rounded-md bg-amber-500/8 border border-amber-500/25 p-3 flex items-start gap-2 text-[11px] text-amber-200/90">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <div className="rounded-lg border border-slate-800/80 bg-slate-950/40 p-3 flex items-start gap-2.5 text-[11px] text-slate-300">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400" />
                     <span className="leading-relaxed">
                       {en
                         ? "Temperature, wear, power-on hours, and error counters are not exposed by this USB bridge/enclosure. Drive health and identity above are read directly from Windows storage APIs. For full S.M.A.R.T. data, connect the drive via a native SATA/NVMe port or a bridge that supports SCSI/SAT pass-through."
@@ -1414,63 +1414,61 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   </div>
                 )}
 
-                {d.ads_scan_status.map((status) => (
-                  <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3 flex items-start gap-2 text-xs">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                    <span className="font-semibold text-slate-300">
-                      {en ? "ADS Scan" : "Pemindaian ADS"}: {status}
+                {d.ads_scan_status && (
+                  <div className="rounded-lg border border-slate-800/80 bg-slate-950/40 p-3 flex items-start gap-2.5 text-xs text-slate-300">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400" />
+                    <span>
+                      <span className="font-medium text-slate-200">{en ? "ADS Scan" : "Pemindaian ADS"}:</span> {d.ads_scan_status}
                     </span>
                   </div>
-                ))}
+                )}
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
-                  <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3">
-                    <p className="text-[11px] text-slate-400">{en ? "Temperature" : "Suhu"}</p>
-                    <p className={`text-lg font-bold tabular-nums mt-0.5 ${tempColor}`}>
+                  <div className="rounded-lg border border-slate-800/80 bg-slate-950/40 p-3 min-h-[76px]">
+                    <p className="text-[11px] text-slate-500">{en ? "Temperature" : "Suhu"}</p>
+                    <p className="text-lg font-semibold text-slate-200 tabular-nums mt-1">
                       {temp != null ? formatTemp(temp, tempUnit) : "-"}
                     </p>
                   </div>
-                  <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3">
-                    <p className="text-[11px] text-slate-400">Wear Level</p>
-                    <p className="text-lg font-bold text-cyan-300 tabular-nums mt-0.5">
+                  <div className="rounded-lg border border-slate-800/80 bg-slate-950/40 p-3 min-h-[76px]">
+                    <p className="text-[11px] text-slate-500">Wear Level</p>
+                    <p className="text-lg font-semibold text-slate-200 tabular-nums mt-1">
                       {d.wearPercent != null ? `${d.wearPercent}%` : "-"}
                     </p>
                   </div>
-                  <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3">
-                    <p className="text-[11px] text-slate-400">
-                      {en ? "Power-On Hours" : "Jam Nyala"}
-                    </p>
-                    <p className="text-lg font-bold text-slate-100 tabular-nums mt-0.5">
+                  <div className="rounded-lg border border-slate-800/80 bg-slate-950/40 p-3 min-h-[76px]">
+                    <p className="text-[11px] text-slate-500">{en ? "Power-On Hours" : "Jam Nyala"}</p>
+                    <p className="text-lg font-semibold text-slate-200 tabular-nums mt-1">
                       {d.powerOnHours != null ? `${d.powerOnHours.toLocaleString()}h` : "-"}
                     </p>
                   </div>
-                  <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3">
-                    <p className="text-[11px] text-slate-400">Read Errors</p>
-                    <p className="text-lg font-bold text-slate-100 tabular-nums mt-0.5">
+                  <div className="rounded-lg border border-slate-800/80 bg-slate-950/40 p-3 min-h-[76px]">
+                    <p className="text-[11px] text-slate-500">Read Errors</p>
+                    <p className="text-lg font-semibold text-slate-200 tabular-nums mt-1">
                       {d.readErrors != null ? d.readErrors : "-"}
                     </p>
                   </div>
-                  <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3">
-                    <p className="text-[11px] text-slate-400">Write Errors</p>
-                    <p className="text-lg font-bold text-slate-100 tabular-nums mt-0.5">
+                  <div className="rounded-lg border border-slate-800/80 bg-slate-950/40 p-3 min-h-[76px]">
+                    <p className="text-[11px] text-slate-500">Write Errors</p>
+                    <p className="text-lg font-semibold text-slate-200 tabular-nums mt-1">
                       {d.writeErrors != null ? d.writeErrors : "-"}
                     </p>
                   </div>
                 </div>
 
                 {temp != null && (
-                  <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3 space-y-1.5">
+                  <div className="rounded-lg border border-slate-800/80 bg-slate-950/40 p-3 space-y-2">
                     <div className="flex justify-between text-[11px]">
-                      <span className="text-slate-400">
+                      <span className="text-slate-500">
                         {en
                           ? `Thermal indicator (safe < ${formatTemp(65, tempUnit)})`
                           : `Indikator termal (aman < ${formatTemp(65, tempUnit)})`}
                       </span>
-                      <span className="font-mono font-semibold text-slate-200 tabular-nums">
+                      <span className="font-mono font-medium text-slate-300 tabular-nums">
                         {formatTemp(temp, tempUnit)} / {formatTemp(85, tempUnit)}
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-900 overflow-hidden">
+                    <div className="h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
                       <div className={`h-full rounded-full ${tempBarBg}`} style={{ width: `${tempPct}%` }} />
                     </div>
                   </div>
