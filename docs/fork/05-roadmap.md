@@ -1,6 +1,6 @@
 # 05 - Roadmap
 
-Status per 28 Desember 2026 (diperbarui setelah polish rilis `694567f`, palet warna `042ca41`, dan build installer NSIS/MSI). Centang saat selesai; tambahkan catatan tanggal.
+Status per 28 Desember 2026 (diperbarui setelah polish rilis `694567f`, palet warna `042ca41`, ikon logo `0ddaf23`, dan 4 temuan user `591d187`/merge `e09f05a`). Centang saat selesai; tambahkan catatan tanggal.
 
 ## Fase 0 - Fondasi (? selesai 26 Des 2026)
 
@@ -16,7 +16,7 @@ Status per 28 Desember 2026 (diperbarui setelah polish rilis `694567f`, palet wa
 - [x] `npm install` (0 vulnerability)
 - [x] `npm run build` (tsc + vite) sukses
 - [x] `cd src-tauri; cargo check --all-targets` sukses (1m 30s)
-- [x] `cargo test --lib` sukses - **56 passed, 0 failed** (1m 16s; 73 setelah Fase 2; 97 setelah Fase 3; 109 setelah Fase 3.5; 112 setelah polish + Incident Report)
+- [x] `cargo test --lib` sukses - **56 passed, 0 failed** (1m 16s; 73 setelah Fase 2; 97 setelah Fase 3; 109 setelah Fase 3.5; 112 setelah polish + Incident Report; 118 setelah 4 temuan user)
 - [x] **Refactor UI native console** (branch `refactor/ui-native-console`, commit `4fbb189`) - lihat `AI-HANDOFF.md`
 - [x] `npm run tauri dev` - aplikasi jalan, window utama terbuka & dashboard memuat data live (26 Des 2026); screenshot: `%LOCALAPPDATA%\Temp\opencode\ui-dark.png`
 - [x] Putuskan & catat di ADR: nama produk, identifier Tauri, kebijakan updater - ADR D7, commit `8455d4f`
@@ -54,6 +54,14 @@ Status per 28 Desember 2026 (diperbarui setelah polish rilis `694567f`, palet wa
 - [x] Verifikasi: `npm run build`, `cargo check --all-targets`, `cargo test --lib` **109 passed, 0 failed**; smoke `tauri dev` via CDP untuk startup signature, folder scan/diff, backup/restore, USB history, dan panel UI baru.
 - [x] Push ke GitHub (`origin` = `https://github.com/oneew/mydevice.git`, branch `feat/fase2-evidence-baseline-audit`).
 - [x] **Item 6 selesai (`694567f`)**: Incident Report gabungan (Evidence Pack + Hardening + Baseline Diff + Audit Trail) di `reports\incident\IR-*` dengan HTML/JSON/manifest/SHA-256 + audit `incident.generate`; smoke runtime lulus.
+
+## Fase 3.6 - 4 temuan user (selesai 28 Des 2026, commit `591d187`, merge `e09f05a`)
+
+- [x] **Toggle mode gelap/terang di top bar** - tombol Gelap/Terang (ikon Moon/Sun) tepat di kiri tombol bahasa di `Titlebar.tsx`, terhubung ke `settings.lightMode` (`html.light-theme`).
+- [x] **SSD portable di Hardware Health** - `get_disk_health` menggabungkan `Get-PhysicalDisk` + `Win32_DiskDrive` + `Get-Partition`: model, serial, firmware, interface, operational status, drive letters, `isUsb`; placeholder `Wear=0` USB diabaikan; badge "S.M.A.R.T. terbatas" + kartu Identitas Drive saat bridge tidak mengekspos sensor. Native SMART USB (SAT/SCSI pass-through) tidak didukung bridge SanDisk `VID_0781&PID_55BB`.
+- [x] **Mode Screenshot berfungsi di semua tab** - tombol dipindah ke tab strip Hardware Health; masking diperluas (computerName, manufacturer/model, motherboard/BIOS, serial, IPv4, MAC, GPU, RAM part number, nama volume, battery, nama disk) + Salin Spec; `export_health_report(privacy_mask)` menyensor HTML report (host/user/model/disk/volume/GPU).
+- [x] **Menu Scan / Antivirus** - modul `defender_scan.rs` + halaman `ScanPage.tsx` + item sidebar "Pemindaian / Antivirus" (ID) / "Antivirus Scan" (EN): Quick, Full, Pindai Folder, Pindai Berkas via `MpCmdRun.exe`; status Defender, progress + output live, hasil, riwayat 30 scan (`scan/history.json`); validasi path ketat; audit `defender.scan.start`/`defender.scan.finish`; opsi startup page, Command Palette, dan `defender_full_scan` di Tools.
+- [x] Verifikasi: `npm run build` lulus, `cargo check --all-targets` lulus, `cargo test --lib` **118 passed, 0 failed**; build rilis NSIS/MSI sukses (`sandidesk.exe` SHA-256 `1BFEDD46...C9FD33`, NSIS `249BFF7A...56A19`, MSI `BF0FD0F5...52BA1`); smoke CDP lulus (disk USB, Mode Screenshot, export HTML bermask, status Defender, Custom + Quick Scan via UI, navigasi menu Scan, toggle tema).
 
 ## Fase 4 - Integrasi AI (P1/P2)
 
