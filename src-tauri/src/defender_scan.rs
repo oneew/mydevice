@@ -233,7 +233,16 @@ pub fn validate_scan_target(raw: &str) -> Result<PathBuf, String> {
         .into());
     }
     let bytes = trimmed.as_bytes();
-    if bytes.len() < 4 || !bytes[0].is_ascii_alphabetic() || bytes[1] != b':' || bytes[2] != b'\\' {
+    let looks_like_drive_root = bytes.len() == 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && bytes[2] == b'\\';
+    if !(looks_like_drive_root
+        || (bytes.len() >= 4
+            && bytes[0].is_ascii_alphabetic()
+            && bytes[1] == b':'
+            && bytes[2] == b'\\'))
+    {
         return Err(tr(
             "Gunakan path absolut lokal, contoh: C:\\Folder\\Berkas",
             "Use a local absolute path, e.g. C:\\Folder\\File",
@@ -714,6 +723,16 @@ mod tests {
             assert!(validate_scan_target(&sys32.to_string_lossy()).is_ok());
             let valid = sys32.to_string_lossy();
             assert!(validate_scan_target(&format!(" {valid} ")).is_ok());
+        }
+    }
+
+    #[test]
+    fn validates_drive_root_paths() {
+        // Drive roots seperti C:\, D:\, E:\ harus lolos validasi path.
+        for root in ["C:\\", "D:\\", "E:\\", "F:\\"] {
+            if Path::new(root).is_dir() {
+                assert!(validate_scan_target(root).is_ok(), "drive root {} should be valid", root);
+            }
         }
     }
 

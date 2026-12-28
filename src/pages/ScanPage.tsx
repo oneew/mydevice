@@ -5,6 +5,7 @@ import {
   Clock,
   FileSearch,
   FolderOpen,
+  HardDrive,
   History,
   Loader2,
   Radar,
@@ -95,6 +96,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
   const [loadingStatus, setLoadingStatus] = useState(false);
   const [starting, setStarting] = useState(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [driveLetter, setDriveLetter] = useState("C");
 
   const refreshScan = useCallback(async () => {
     try {
@@ -491,6 +493,45 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
             </div>
           );
         })}
+      </div>
+
+      {/* Scan drive root */}
+      <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4 flex items-center gap-3">
+        <div className="w-9 h-9 rounded-md border flex items-center justify-center shrink-0 text-cyan-400 bg-cyan-500/10 border border-cyan-500/25">
+          <HardDrive className="w-4.5 h-4.5" />
+        </div>
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div>
+            <h3 className="text-sm font-bold text-slate-100">
+              {en ? "Scan Drive (root)" : "Pindai Drive (root)"}
+            </h3>
+            <p className="text-[11px] text-slate-400 leading-relaxed mt-0.5">
+              {en ? "Scan the root directory of a drive (C, D, E, ...)." : "Pindai root folder dari drive (C, D, E, ...)."}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <select
+              value={driveLetter}
+              onChange={(e) => setDriveLetter(e.target.value)}
+              className="rounded-md bg-slate-950 border border-slate-800 px-2 py-1.5 text-xs text-slate-200"
+            >
+              {["C", "D", "E", "F"].map((letter) => (
+                <option key={letter} value={letter}>
+                  {letter}:\
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => void startScan("custom", driveLetter + ":\\")}
+              disabled={busy}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-slate-950 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              style={{ backgroundColor: "var(--accent-hex)" }}
+            >
+              {en ? "Scan" : "Pindai"}
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Current / last scan status */}
