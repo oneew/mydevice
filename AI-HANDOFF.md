@@ -14,12 +14,11 @@
 ## 2. Lokasi & status repo
 
 - Path: `C:\Users\Administrator\mydevice-sandiman`
-- Branch aktif: `feat/fase2-evidence-baseline-audit` (dipakai untuk Fase 2, Fase 3, dan Fase 3.5)
-- Commit terbaru: `042ca41` (`style(ui): simplify SandiDesk color palette to single cyan accent`)
-- Commit sebelumnya: `da7b2a1` (docs handoff), `694567f` (`feat(release): add combined incident report and SandiDesk release polish`), `545bdae` (docs), `1703747` (Fase 3.5), `c065241` (Fase 3), `6a095da` (Fase 2)
-- `main` = mirror upstream. **Jangan commit/push langsung ke `main`** (lihat `AGENTS.md`); merge lewat Pull Request.
-- Remote `origin` = `https://github.com/oneew/mydevice.git`; branch `feat/fase2-evidence-baseline-audit` sudah di-push ke sana.
-- Working tree bersih setelah commit `042ca41`; build installer final dijalankan ulang agar memuat palet warna baru.
+- Branch aktif: `main` (branch fitur di-merge `--no-ff` ke `main` sesuai permintaan pemilik fork)
+- Commit terbaru: `e09f05a` (merge `feat/scan-smart-screenshot-theme`, fitur `591d187`), sebelumnya `65d7342` (merge Fase 2/3/3.5), `0ddaf23` (ikon logo), `4408269` (docs), `042ca41` (palet)
+- Commit fitur besar: `591d187` (4 temuan user: Scan Antivirus, SSD USB, Mode Screenshot, toggle tema), `0ddaf23` (ikon), `042ca41` (palet), `694567f` (Incident Report + polish rilis), `1703747` (Fase 3.5), `c065241` (Fase 3), `6a095da` (Fase 2)
+- `main` di fork ini adalah branch rilis; perubahan tetap dibuat di branch fitur lalu di-merge `--no-ff` (lihat `AGENTS.md`).
+- Remote `origin` = `https://github.com/oneew/mydevice.git`; `main` sudah di-push ke sana.
 
 ## 3. Sudah dikerjakan
 
@@ -45,10 +44,19 @@
 - [x] **Item 6 - Incident Report gabungan (`694567f`)**: `incident.rs` + command `generate_incident_report` + kartu UI di `ReportsPanel`. Menggabungkan Evidence Pack baru, Hardening, Baseline diff, dan Audit Trail (200 entri terakhir) ke `%LOCALAPPDATA%\SandiDesk\reports\incident\IR-YYYYMMDD-HHMMSS\{incident.html,incident.json,manifest.json,manifest.sha256}`; audit `incident.generate`; redaksi semua `true` dari UI. Smoke runtime membuktikan manifest SHA-256 cocok, 5 section HTML, CSS print, dan audit tercatat.
 - [x] **Polish rilis (`694567f`)**: plugin updater dihapus dari Rust/frontend/konfigurasi, prompt & tautan Saweria dihapus, URL GitHub mengarah ke `oneew/mydevice`, What's New menyorot SandiDesk, ikon kustom (`src-tauri/icons/`, `public/logo.png`), `sandidesk.exe` dikecualikan dari proteksi diri, HelpPage tanpa statistik/updater/Saweria, build release NSIS/MSI berhasil.
 - [x] **Palet warna minimal (`042ca41`)**: `src/index.css` memakai satu aksen cyan (`#22d3ee`) untuk tema gelap/terang; tema `emerald`/`amber`/`violet` dihapus dan pemilih aksen di SettingsPage disederhanakan menjadi toggle Tema (gelap/terang) + Bahasa.
+- [x] **4 temuan user (`591d187`, merge `e09f05a`, 28 Des 2026)**:
+  - **Toggle tema di top bar** (`Titlebar.tsx`, `App.tsx`): tombol Gelap/Terang (ikon Moon/Sun) tepat di kiri tombol bahasa, menulis `settings.lightMode` yang sudah menggerakkan `html.light-theme`.
+  - **SSD portable di Hardware Health** (`tools.rs`, `models.rs`, `HardwareHealthPage.tsx`): `get_disk_health` menggabungkan `Get-PhysicalDisk` + `Win32_DiskDrive` + `Get-Partition` sehingga identitas drive (`model`, `serialNumber`, `firmwareRevision`, `interfaceType`, `operationalStatus`, `driveLetters`, `isUsb`) tetap terbaca meski bridge USB tidak mendukung S.M.A.R.T. Placeholder `Wear=0` USB diabaikan, `smartLimited` menandai sensor tidak tersedia, UI menampilkan kartu Identitas Drive + badge USB + "S.M.A.R.T. terbatas". (Bridge SanDisk `VID_0781&PID_55BB` menolak SAT/SCSI log page; native SMART USB tidak tersedia.)
+  - **Mode Screenshot** (`HardwareHealthPage.tsx`, `tools.rs`, `lib.rs`, `App.tsx`): tombol dipindah ke tab strip sehingga terlihat di semua tab Hardware Health; masking diperluas (computerName, manufacturer/model, motherboard/BIOS, serial, IPv4, MAC, GPU/adapter, RAM manufacturer/part number, nama volume, battery, nama disk) di semua tab + Salin Spec; ekspor HTML `export_health_report(privacy_mask)` menyensor host/user/model/disk/serial/volume.
+  - **Menu Scan / Antivirus** (`defender_scan.rs` baru, `ScanPage.tsx` baru, `Sidebar.tsx`, `App.tsx`, `CommandPalette.tsx`, `SettingsPage.tsx`, `ToolsPage.tsx`): nav sidebar "Pemindaian / Antivirus" (ID) / "Antivirus Scan" (EN) dengan Quick Scan, Full Scan, Pindai Folder, Pindai Berkas (via `MpCmdRun.exe` `-ScanType 1/2/3 -File`), status Windows Defender (`Get-MpComputerStatus`/`Get-MpThreatDetection`), progress + output live (polling 1 detik), riwayat 30 scan terakhir di `%LOCALAPPDATA%\SandiDesk\scan\history.json`. Path custom divalidasi ketat (absolut lokal, tolak UNC/control char/wildcard/`..`, cek keberadaan). Audit trail `defender.scan.start` dan `defender.scan.finish`. `run_quick_action` `defender_quick_scan`/`defender_full_scan` memakai modul yang sama.
+  - Command baru: `start_defender_scan`, `get_defender_scan_status`, `get_defender_scan_history`, `get_defender_status`; `export_health_report` menerima `privacy_mask`.
+  - Unit test baru: parsing JSON disk (single/array/legacy), tipe/outcome/validasi path scan, parsing status Defender + sentinel age `4294967295`.
 
 ## 4. Kontrak penting yang harus dipertahankan
 
-- **Data lokal:** `%LOCALAPPDATA%\SandiDesk\` (`audit/`, `baselines/`, `evidence/`, `reports/`, `hardening/`, `alerts/`, `ioc/`, `templates/`, `folders/`, `backups/`). Jangan campur dengan `%LOCALAPPDATA%\MyDevice\`.
+- **Data lokal:** `%LOCALAPPDATA%\SandiDesk\` (`audit/`, `baselines/`, `evidence/`, `reports/`, `hardening/`, `alerts/`, `ioc/`, `templates/`, `folders/`, `backups/`, `scan/`). Jangan campur dengan `%LOCALAPPDATA%\MyDevice\`.
+- **Antivirus Scan:** `scan/history.json` (maks 30 entri); `MpCmdRun.exe` dari `%ProgramFiles%\Windows Defender\` (fallback `Platform\*`); exit code `0` = bersih, `2` = ancaman ditemukan, lainnya = gagal; hanya satu scan berjalan pada satu waktu; path custom wajib absolut lokal. Audit `defender.scan.start` / `defender.scan.finish`.
+- **Hardware Health / Mode Screenshot:** `get_disk_health` = gabungan `Get-PhysicalDisk` + `Win32_DiskDrive` + `Get-Partition`; `smartLimited=true` bila tidak ada data sensor nyata; `export_health_report(privacy_mask=true)` menyensor host, user, model, nama/serial disk, volume, dan GPU.
 - **Audit Trail:** JSONL append-only bulanan `actions-YYYY-MM.jsonl`, field camelCase `{ts, action, target, paramsSummary, result, elevated, appVersion}`; tanpa command edit/hapus; nilai rahasia tidak dicatat (VT key = `<redacted>`); restore backup tidak menimpa file audit lama.
 - **Baseline:** `b-YYYYMMDD-HHMMSS.json`, kategori; kategori gagal masuk `failedCategories/warnings` dan dilewati (bukan drift). Nilai startup: `command | location | scope | enabled`.
 - **Evidence Pack:** folder `EP-YYYYMMDD-HHMMSS\` berisi `report.html`, `data.json`, `manifest.json`, `manifest.sha256`; redaksi sebelum tulis.
@@ -63,14 +71,21 @@
 
 ## 5. Verifikasi terakhir (lulus, 27-28 Des 2026)
 
-- `npm run build` (tsc + vite) - lulus setelah perubahan palet warna.
+- `npm run build` (tsc + vite) - lulus setelah 4 fitur baru (28 Des 2026).
 - `cd src-tauri; cargo check --all-targets` - lulus.
-- `cd src-tauri; cargo test --lib` - **112 passed, 0 failed**.
-- `npm run tauri build` - lulus (exit 0, ~13 menit); artefak:
-  - `src-tauri/target/release/bundle/nsis/SandiDesk_3.2.0_x64-setup.exe` (~3.65 MiB)
-  - `src-tauri/target/release/bundle/msi/SandiDesk_3.2.0_x64_en-US.msi` (~5.25 MiB)
-  - Installer final di-build ulang setelah commit `042ca41` agar memuat palet warna baru.
-- Smoke runtime `npm run tauri dev` via CDP (arg `--remote-debugging-port=9222` ditambahkan sementara di `tauri.conf.json`, sudah di-revert):
+- `cd src-tauri; cargo test --lib` - **118 passed, 0 failed** (6 test baru untuk disk health + Defender scan).
+- `npm run tauri build` di `main` (`e09f05a` + dokumen ini) - lulus (exit 0, ~8 menit; build pertama gagal karena proses `sandidesk.exe` lama masih berjalan, lalu dihentikan); artefak:
+  - `src-tauri/target/release/sandidesk.exe` - 15,423,488 bytes, SHA-256 `1BFEDD4609316EFD539D2181E0F9BF8D1BC87123F9702FFD922205D542C9FD33`
+  - `src-tauri/target/release/bundle/nsis/SandiDesk_3.2.0_x64-setup.exe` - 4,108,016 bytes (3.92 MiB), SHA-256 `249BFF7A752E58A99BFE87BD5046018EDC2BCDB305207B000CCB4AC538056A19`
+  - `src-tauri/target/release/bundle/msi/SandiDesk_3.2.0_x64_en-US.msi` - 5,853,184 bytes (5.58 MiB), SHA-256 `BF0FD0F53C79C63AC7A2595C246AD1BE3B7A55901BBFA454B0E8794A5B152BA1`
+- Smoke runtime 4 fitur baru (28 Des 2026, `npm run tauri dev` via CDP dengan `--remote-debugging-port=9222` sementara di `tauri.conf.json`, sudah di-revert):
+  - **Disk Health**: disk 0 Samsung NVMe (`Healthy`, 56°C, `smartLimited=false`, `C:`), disk 1 SanDisk Portable SSD (`isUsb=true`, serial `23363V403086`, firmware `6004`, `D:`, `smartLimited=true`, wear/temp `null`). Kartu "Identitas Drive" + badge USB + "S.M.A.R.T. terbatas" tampil di tab SSD / Disk.
+  - **Mode Screenshot**: tombol di tab strip terlihat di semua tab; aktif -> model/serial/nama disk/RAM part number disensor `••••••`; nonaktif -> `SanDisk Portable SSD` dan serial `23363V403086` tampil.
+  - **Export HTML**: `privacyMask=false` memuat user `Administrator`, serial Samsung/SanDisk, nama SanDisk; `privacyMask=true` -> `Host: ***`, tanpa user/serial/model/nama disk, catatan "Mode Screenshot: data sensitif disensor".
+  - **Defender Status**: `available=true`, antivirus & real-time aktif, signature `1.467.206.0` (age 0), `lastQuickScan=2026-12-28 10:11:00`, `fullScanAgeDays=null` (sentinel `4294967295` dibersihkan).
+  - **Scan Custom**: temp file `sd_scan_test.txt` -> `exitCode=0`, `outcome=clean`, output "found no threats", riwayat bertambah; path wildcard `C:\Windows\..\Windows\*` ditolak. **Scan Quick via UI**: tombol "Mulai Quick Scan" -> badge "Berjalan", durasi live, output MpCmdRun streaming, tombol scan disabled; selesai 1m 1s `exit=0`, status "Bersih", riwayat bertambah jadi 2.
+  - **Navigasi & Tema**: sidebar "Pemindaian / Antivirus" membuka halaman Scan; tombol tema di titlebar mengubah `html.light-theme` (background `rgb(243, 245, 248)`) dan kembali ke gelap.
+- Smoke runtime lama `npm run tauri dev` via CDP (arg `--remote-debugging-port=9222` ditambahkan sementara di `tauri.conf.json`, sudah di-revert):
   - **Incident Report**: API + UI menghasilkan `IR-20261227-153614` dan `IR-20261227-153859`; manifest SHA-256 cocok, 5 section HTML, print CSS ada.
   - **Hardening**: fix/revert `autorun` mengubah skor 71 → 75 → 71 dan tercatat di audit trail.
   - **Alert rules**: aturan uji terpicu, riwayat tercatat, audit `alert.trigger` muncul, lalu dikembalikan ke default (OFF) dan riwayat dibersihkan.
@@ -82,9 +97,9 @@
 
 ## 6. Status & langkah berikutnya
 
-1. **Semua fitur, polish, item 6, build installer, dan push selesai** di branch `feat/fase2-evidence-baseline-audit`.
-2. Opsional: buat Pull Request ke `main` via `https://github.com/oneew/mydevice/pull/new/feat/fase2-evidence-baseline-audit`, lalu review & merge.
-3. Opsional: uji instalasi bersih dari NSIS/MSI di mesin/VM terpisah.
+1. **Semua fitur, 4 temuan user, build installer, dan push selesai** di `main` (merge `e09f05a` + commit dokumen ini; build release dijalankan ulang setelah `e09f05a`).
+2. Opsional: uji instalasi bersih dari NSIS/MSI di mesin/VM terpisah.
+3. Opsional: uji Full Scan dan Custom Scan dari UI `Sandidesk` (Quick Scan & Custom sudah pernah diprobe via `MpCmdRun.exe`).
 4. Fase 4 (AI opsional) tetap dilewati sesuai keputusan offline-first; bila nanti diputuskan: layer data `--mcp` stdio read-only.
 
 ## 7. Risiko / catatan
@@ -95,6 +110,9 @@
 - Signature startup di-cache per proses (500 path); jika file exe diganti saat aplikasi berjalan, status tanda tangan baru muncul setelah aplikasi di-restart.
 - Scan folder dan signature startup berjalan di `spawn_blocking`; folder sangat besar dibatasi 5000 file/64 MB per file.
 - Mesin uji tidak punya `Enum\USBSTOR`, jadi jalur storage USB baru diuji lewat unit test parsing; verifikasi di mesin dengan flashdisk nyata bila perlu.
+- **S.M.A.R.T. USB:** bridge/enclosure USB umum (termasuk SanDisk Portable SSD `VID_0781&PID_55BB`) tidak mengekspos sensor via SAT/SCSI log page; SandiDesk menampilkan identitas drive + `smartLimited`. Jangan tampilkan `Wear=0` palsu sebagai 100% sehat.
+- **Scan Defender:** Full Scan bisa berjalan lama; jangan menutup paksa proses `MpCmdRun.exe` dari luar. Hanya satu scan aktif; riwayat maks 30 entri. `MpCmdRun` exit `2` = ancaman ditemukan.
+- **Mode Screenshot:** state `privacyMask` lokal per halaman (default dari `settings.defaultPrivacyMask`); ekspor dari Command Palette memakai `defaultPrivacyMask`.
 
 ## 8. Cara membaca cepat
 
