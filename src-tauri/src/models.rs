@@ -463,10 +463,28 @@ impl Default for WidgetRuntimeConfig {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DiskHealthInfo {
+    #[serde(default)]
+    pub device_id: String,
     pub friendly_name: String,
+    #[serde(default)]
+    pub model: Option<String>,
     pub media_type: String,
     pub bus_type: String,
+    #[serde(default)]
+    pub interface_type: Option<String>,
     pub health_status: String,
+    #[serde(default)]
+    pub operational_status: Option<String>,
+    #[serde(default)]
+    pub serial_number: Option<String>,
+    #[serde(default)]
+    pub firmware_revision: Option<String>,
+    #[serde(default)]
+    pub drive_letters: Vec<String>,
+    #[serde(default)]
+    pub is_usb: bool,
+    #[serde(default)]
+    pub smart_limited: bool,
     pub size_gb: f64,
     pub temperature_c: Option<i32>,
     pub wear_percent: Option<u32>,

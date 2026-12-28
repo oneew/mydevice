@@ -33,6 +33,9 @@ const StoragePage = lazy(() =>
 const SecurityPage = lazy(() =>
   import("./pages/SecurityPage").then((m) => ({ default: m.SecurityPage }))
 );
+const ScanPage = lazy(() =>
+  import("./pages/ScanPage").then((m) => ({ default: m.ScanPage }))
+);
 const EvidencePage = lazy(() =>
   import("./pages/EvidencePage").then((m) => ({ default: m.EvidencePage }))
 );
@@ -1264,6 +1267,13 @@ export default function App() {
             language: prev.language === "id" ? "en" : "id",
           }))
         }
+        lightMode={settings.lightMode}
+        onToggleLightMode={() =>
+          updateSettings((prev) => ({
+            ...prev,
+            lightMode: !prev.lightMode,
+          }))
+        }
         focusMode={focusMode}
         onToggleFocusMode={handleToggleFocusMode}
         watchdogEnabled={settings.watchdogEnabled}
@@ -1402,6 +1412,9 @@ export default function App() {
                   onToast={pushToast}
                 />
               )}
+              {activeTab === "scan" && (
+                <ScanPage language={settings.language} onToast={pushToast} />
+              )}
               {activeTab === "workbench" && (
                 <EvidencePage
                   language={settings.language}
@@ -1457,7 +1470,7 @@ export default function App() {
             onOpenDiagnose={() => setShowDiagnose(true)}
             onExportReport={() =>
               api
-                .exportHealthReport()
+                .exportHealthReport(settingsRef.current.defaultPrivacyMask)
                 .then((p) =>
                   pushToast(
                     "success",

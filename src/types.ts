@@ -302,10 +302,19 @@ export interface HardwareSpec {
 }
 
 export interface DiskHealthInfo {
+  deviceId?: string;
   friendlyName: string;
+  model?: string | null;
   mediaType: string;
   busType: string;
+  interfaceType?: string | null;
   healthStatus: string;
+  operationalStatus?: string | null;
+  serialNumber?: string | null;
+  firmwareRevision?: string | null;
+  driveLetters?: string[];
+  isUsb?: boolean;
+  smartLimited?: boolean;
   sizeGb: number;
   temperatureC: number | null;
   wearPercent: number | null;
@@ -610,6 +619,7 @@ export type NavTab =
   | "health"
   | "storage"
   | "security"
+  | "scan"
   | "workbench"
   | "tools"
   | "help"
@@ -621,10 +631,64 @@ export type StartupPageTab =
   | "health"
   | "storage"
   | "security"
+  | "scan"
   | "workbench"
   | "tools";
 
 export type AccentTheme = "cyan" | "emerald" | "amber" | "violet";
+
+export type DefenderScanType = "quick" | "full" | "custom";
+
+export type DefenderScanOutcome = "idle" | "running" | "clean" | "threats_found" | "failed";
+
+export interface DefenderScanState {
+  running: boolean;
+  scanType: DefenderScanType;
+  target: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  exitCode: number | null;
+  outcome: DefenderScanOutcome;
+  message: string;
+  output: string[];
+}
+
+export interface DefenderScanHistoryEntry {
+  id: string;
+  scanType: DefenderScanType;
+  target: string | null;
+  startedAt: string;
+  finishedAt: string | null;
+  exitCode: number | null;
+  outcome: DefenderScanOutcome;
+  message: string;
+}
+
+export interface DefenderThreat {
+  threatId: string;
+  threat: string;
+  initialDetectionTime: string | null;
+  actionSuccess: boolean;
+  resources: string[];
+}
+
+export interface DefenderStatus {
+  available: boolean;
+  amServiceEnabled: boolean;
+  antivirusEnabled: boolean;
+  realTimeProtectionEnabled: boolean;
+  tamperProtected: boolean;
+  engineVersion: string;
+  signatureVersion: string;
+  signatureAgeDays: number | null;
+  lastQuickScan: string | null;
+  lastFullScan: string | null;
+  quickScanAgeDays: number | null;
+  fullScanAgeDays: number | null;
+  threatCount: number;
+  threats: DefenderThreat[];
+  message: string;
+}
 
 export type AppLanguage = "id" | "en";
 

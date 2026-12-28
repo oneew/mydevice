@@ -18,6 +18,10 @@ import type {
   BatteryHealthReport,
   CleanResult,
   CleanerCategory,
+  DefenderScanHistoryEntry,
+  DefenderScanState,
+  DefenderScanType,
+  DefenderStatus,
   DevJunkScanResult,
   DeviceDriverHealthReport,
   DiagnosticReport,
@@ -154,7 +158,8 @@ export const api = {
   setOemThermalMode: (modeId: number) => invoke<string>("set_oem_thermal_mode", { modeId }),
   getAutostart: () => invoke<boolean>("get_autostart"),
   setAutostart: (enabled: boolean) => invoke<string>("set_autostart", { enabled }),
-  exportHealthReport: () => invoke<string>("export_health_report"),
+  exportHealthReport: (privacyMask?: boolean) =>
+    invoke<string>("export_health_report", { privacyMask: privacyMask ?? null }),
   getBatteryHealth: (refresh = false) =>
     invoke<BatteryHealthReport>("get_battery_health", { refresh }),
   getThermalGpuHealth: () => invoke<ThermalGpuHealthReport>("get_thermal_gpu_health"),
@@ -256,6 +261,14 @@ export const api = {
 
   // R11 - Riwayat Perangkat USB (manual, read-only)
   scanUsbHistory: () => invoke<UsbHistoryReport>("scan_usb_history"),
+
+  // Antivirus Scan (Windows Defender) - Quick / Full / Custom + status & riwayat
+  startDefenderScan: (scanType: DefenderScanType, path?: string) =>
+    invoke<DefenderScanState>("start_defender_scan", { scanType, path: path ?? null }),
+  getDefenderScanStatus: () => invoke<DefenderScanState>("get_defender_scan_status"),
+  getDefenderScanHistory: () =>
+    invoke<DefenderScanHistoryEntry[]>("get_defender_scan_history"),
+  getDefenderStatus: () => invoke<DefenderStatus>("get_defender_status"),
 
   // F8 - Incident Report gabungan (Evidence Pack + Audit Trail + Hardening + Baseline Diff)
   generateIncidentReport: (options: EvidenceOptions) =>

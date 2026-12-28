@@ -77,7 +77,13 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
     setPrivacyMask(Boolean(defaultPrivacyMask));
   }, [defaultPrivacyMask]);
 
+  const PRIVACY_MASK = "••••••";
   const maskSensitive = (val: string) => (privacyMask ? "••••-••••-••••" : val);
+  const maskValue = (val: string | null | undefined, fallback = "-") => {
+    if (privacyMask) return PRIVACY_MASK;
+    if (val == null || val.trim() === "") return fallback;
+    return val;
+  };
 
   // Battery state
   const [battery, setBattery] = useState<BatteryHealthReport | null>(null);
@@ -422,14 +428,14 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
     if (hw.cpuBaseMhz) cpuDetailParts.push(`${(hw.cpuBaseMhz / 1000).toFixed(2)} GHz`);
     if (hw.cpuL3Kb) cpuDetailParts.push(`L3 ${(hw.cpuL3Kb / 1024).toFixed(0)} MB`);
     const lines = [
-      `${hw.computerName} (${`${hw.manufacturer} ${hw.model}`.trim()})`,
+      `${maskValue(hw.computerName)} (${maskValue(`${hw.manufacturer} ${hw.model}`.trim())})`,
       `CPU: ${hw.cpu}${cpuDetailParts.length > 0 ? ` (${cpuDetailParts.join(" · ")})` : ""}`,
-      `GPU: ${hw.gpu.join(" / ") || "-"}`,
+      `GPU: ${hw.gpu.length > 0 ? hw.gpu.map((g) => maskValue(g)).join(" / ") : "-"}`,
       `RAM: ${hw.ramSummary}${hw.ramMaxCapacityGb ? ` (Max ${hw.ramMaxCapacityGb} GB)` : ""}`,
-      `Motherboard: ${hw.motherboard}`,
-      `BIOS: ${hw.bios}${hw.biosReleaseDate ? ` (${hw.biosReleaseDate})` : ""}`,
+      `Motherboard: ${maskValue(hw.motherboard)}`,
+      `BIOS: ${maskValue(hw.bios)}${hw.biosReleaseDate ? ` (${hw.biosReleaseDate})` : ""}`,
       `Serial: ${hw.serialNumber ? maskSensitive(hw.serialNumber) : "-"}`,
-      `OS: ${hw.osName}${hw.osDisplayVersion ? ` ${hw.osDisplayVersion}` : ""} — ${hw.osBuild}`,
+      `OS: ${hw.osName}${hw.osDisplayVersion ? ` ${hw.osDisplayVersion}` : ""} - ${hw.osBuild}`,
       `IPv4: ${hw.ipv4Addresses.length > 0 ? maskSensitive(hw.ipv4Addresses.join(", ")) : "-"}`,
       `MAC: ${hw.macAddresses && hw.macAddresses.length > 0 ? maskSensitive(hw.macAddresses.join(", ")) : "-"}`,
     ];
@@ -454,8 +460,13 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
     if (exporting) return;
     setExporting(true);
     try {
-      const p = await api.exportHealthReport();
-      onToast("success", en ? `HTML Health Report saved: ${p}` : `Laporan HTML disimpan: ${p}`);
+      const p = await api.exportHealthReport(privacyMask);
+      onToast(
+        "success",
+        en
+          ? `HTML Health Report saved${privacyMask ? " (sensitive data masked)" : ""}: ${p}`
+          : `Laporan HTML disimpan${privacyMask ? " (data sensitif disensor)" : ""}: ${p}`
+      );
     } catch (e) {
       onToast("error", String(e));
     } finally {
@@ -725,29 +736,52 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 p-1 rounded-md bg-slate-900 border border-slate-800">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer ${
-                active
-                  ? "bg-slate-800 text-slate-50 font-semibold border border-slate-700"
-                  : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 border border-transparent"
-              }`}
-            >
-              <Icon
-                className="w-3.5 h-3.5 shrink-0"
-                style={active ? { color: "var(--accent-hex)" } : undefined}
-              />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-2 p-1 rounded-md bg-slate-900 border border-slate-800">
+        <div className="flex flex-wrap gap-1.5">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer ${
+                  active
+                    ? "bg-slate-800 text-slate-50 font-semibold border border-slate-700"
+                    : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 border border-transparent"
+                }`}
+              >
+                <Icon
+                  className="w-3.5 h-3.5 shrink-0"
+                  style={active ? { color: "var(--accent-hex)" } : undefined}
+                />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() => setPrivacyMask((v) => !v)}
+          aria-pressed={privacyMask}
+          title={
+            en
+              ? "Mask device name, serial numbers, IPv4, MAC, and GPU/drive/battery models for safe screenshots. Applies to every tab, Copy Spec, and HTML export."
+              : "Sensor nama perangkat, nomor seri, IPv4, MAC, serta model GPU/disk/baterai agar aman saat screenshot. Berlaku di semua tab, Salin Spec, dan ekspor HTML."
+          }
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-semibold transition cursor-pointer ${
+            privacyMask
+              ? "bg-amber-500/15 text-amber-300 border-amber-500/40"
+              : "bg-slate-950/70 hover:bg-slate-800 text-slate-200 border-slate-800"
+          }`}
+        >
+          {privacyMask ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+          {en ? "Screenshot Mode" : "Mode Screenshot"}
+          {privacyMask && (
+            <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px] font-bold">ON</span>
+          )}
+        </button>
       </div>
     </div>
     );
@@ -1026,7 +1060,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 </div>
                 <div className="pt-3 border-t border-slate-800/80 text-xs flex justify-between gap-2">
                   <span className="text-slate-400">{en ? "Battery Name" : "Nama Baterai"}</span>
-                  <span className="font-medium text-slate-200 truncate">{battery?.name || "-"}</span>
+                  <span className="font-medium text-slate-200 truncate">{maskValue(battery?.name)}</span>
                 </div>
               </div>
             </div>
@@ -1271,15 +1305,37 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-[11px] font-semibold text-slate-300">
                         Disk {idx}
                       </span>
-                      <h2 className="text-base font-bold text-slate-100">{d.friendlyName}</h2>
+                      <h2 className="text-base font-bold text-slate-100 truncate">
+                        {privacyMask ? `Disk ${idx + 1}` : d.friendlyName}
+                      </h2>
+                      {d.isUsb && (
+                        <span className="px-2 py-0.5 rounded bg-cyan-500/12 text-cyan-300 border border-cyan-500/30 text-[10.5px] font-semibold">
+                          USB
+                        </span>
+                      )}
+                      {d.smartLimited && (
+                        <span
+                          className="px-2 py-0.5 rounded bg-amber-500/12 text-amber-300 border border-amber-500/30 text-[10.5px] font-semibold"
+                          title={
+                            en
+                              ? "This USB bridge does not expose S.M.A.R.T. sensors. Drive identity is still shown."
+                              : "Bridge USB ini tidak mengekspos sensor S.M.A.R.T. Identitas drive tetap ditampilkan."
+                          }
+                        >
+                          {en ? "S.M.A.R.T. limited" : "S.M.A.R.T. terbatas"}
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs text-slate-400 mt-1">
                       {d.mediaType} · {d.busType} · {d.sizeGb.toFixed(1)} GB
+                      {d.driveLetters && d.driveLetters.length > 0
+                        ? ` · ${d.driveLetters.join(", ")}`
+                        : ""}
                     </p>
                   </div>
                   <span
@@ -1290,9 +1346,73 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                     }`}
                   >
                     {d.healthStatus}
-                    {lifeLeft != null ? ` · ${lifeLeft}%` : ""}
+                    {lifeLeft != null && !d.smartLimited ? ` · ${lifeLeft}%` : ""}
                   </span>
                 </div>
+
+                {(d.model ||
+                  d.serialNumber ||
+                  d.firmwareRevision ||
+                  d.interfaceType ||
+                  d.operationalStatus ||
+                  d.deviceId) && (
+                  <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3.5">
+                    <p className="text-[11px] font-semibold text-slate-300 mb-2">
+                      {en ? "Drive Identity (Windows Storage / WMI)" : "Identitas Drive (Windows Storage / WMI)"}
+                    </p>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2 text-[11px]">
+                      <div className="min-w-0">
+                        <span className="text-slate-500 block">{en ? "Model" : "Model"}</span>
+                        <span className="font-mono font-semibold text-slate-200 break-words">
+                          {maskValue(d.model || d.friendlyName)}
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-slate-500 block">{en ? "Serial Number" : "Nomor Seri"}</span>
+                        <span className="font-mono font-semibold text-slate-200 break-words">
+                          {d.serialNumber ? maskSensitive(d.serialNumber) : "-"}
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-slate-500 block">{en ? "Firmware" : "Firmware"}</span>
+                        <span className="font-mono font-semibold text-slate-200">
+                          {maskValue(d.firmwareRevision)}
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-slate-500 block">{en ? "Interface" : "Antarmuka"}</span>
+                        <span className="font-mono font-semibold text-slate-200">
+                          {maskValue(d.interfaceType)}
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-slate-500 block">{en ? "Operational Status" : "Status Operasional"}</span>
+                        <span className="font-mono font-semibold text-slate-200">
+                          {d.operationalStatus || "-"}
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-slate-500 block">{en ? "Drive Letter" : "Huruf Drive"}</span>
+                        <span className="font-mono font-semibold text-slate-200">
+                          {d.driveLetters && d.driveLetters.length > 0
+                            ? d.driveLetters.join(", ")
+                            : "-"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {d.smartLimited && (
+                  <div className="rounded-md bg-amber-500/8 border border-amber-500/25 p-3 flex items-start gap-2 text-[11px] text-amber-200/90">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span className="leading-relaxed">
+                      {en
+                        ? "Temperature, wear, power-on hours, and error counters are not exposed by this USB bridge/enclosure. Drive health and identity above are read directly from Windows storage APIs. For full S.M.A.R.T. data, connect the drive via a native SATA/NVMe port or a bridge that supports SCSI/SAT pass-through."
+                        : "Suhu, wear level, jam nyala, dan penghitung error tidak diekspos oleh bridge/enclosure USB ini. Kesehatan dan identitas drive di atas dibaca langsung dari API penyimpanan Windows. Untuk data S.M.A.R.T. lengkap, sambungkan drive lewat port SATA/NVMe native atau bridge yang mendukung SCSI/SAT pass-through."}
+                    </span>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
                   <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3">
@@ -1428,7 +1548,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-slate-100">
-                    {vol.mountPoint} {vol.name ? `(${vol.name})` : ""}
+                    {vol.mountPoint} {vol.name ? `(${maskValue(vol.name)})` : ""}
                   </span>
                   <span className="text-[11px] text-slate-400">
                     {vol.fileSystem} · {vol.kind}
@@ -1729,7 +1849,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                         {en ? "Manufacturer" : "Manufaktur"}
                       </span>
                       <p className="font-semibold text-slate-200 mt-0.5 truncate">
-                        {slot.manufacturer}
+                        {maskValue(slot.manufacturer)}
                       </p>
                     </div>
                     <div>
@@ -1741,7 +1861,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                     <div>
                       <span className="text-[11px] text-slate-400">Part Number</span>
                       <p className="font-mono font-semibold text-slate-200 mt-0.5 truncate">
-                        {slot.partNumber}
+                        {maskValue(slot.partNumber)}
                       </p>
                     </div>
                     <div>
@@ -1775,7 +1895,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
     }
     if (snapshot?.gpu?.temperatureC != null && snapshot.gpu.temperatureC > 0) {
       sensors.push({
-        label: `GPU (${snapshot.gpu.name})`,
+        label: `GPU (${privacyMask ? PRIVACY_MASK : snapshot.gpu.name})`,
         temp: Math.round(snapshot.gpu.temperatureC),
         max: 95,
       });
@@ -1783,7 +1903,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
     disksHealth.forEach((d, idx) => {
       if (d.temperatureC != null && d.temperatureC > 0) {
         sensors.push({
-          label: `SSD ${idx} (${d.friendlyName})`,
+          label: privacyMask ? `SSD ${idx + 1}` : `SSD ${idx} (${d.friendlyName})`,
           temp: d.temperatureC,
           max: 85,
         });
@@ -1915,7 +2035,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                     className="rounded-md bg-slate-950/70 border border-slate-800 p-3.5 space-y-2 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-bold text-slate-100">{gpu.name}</span>
+                      <span className="font-bold text-slate-100">{maskValue(gpu.name)}</span>
                       {gpu.driverAgeDays != null && (
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-semibold border tabular-nums ${
@@ -1984,7 +2104,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-400 truncate">
-                      {disp.adapterName} · Max {disp.maxRefreshHz} Hz
+                      {maskValue(disp.adapterName)} · Max {disp.maxRefreshHz} Hz
                     </p>
                     {disp.canIncreaseHz && (
                       <div className="rounded-md bg-amber-500/10 border border-amber-500/30 p-2 text-[11px] text-amber-300">
@@ -2361,9 +2481,15 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-bold text-slate-50 truncate">
-                  {hw ? `${hw.manufacturer} ${hw.model}`.trim() || hw.computerName : en ? "Loading device..." : "Memuat perangkat..."}
+                  {hw
+                    ? privacyMask
+                      ? PRIVACY_MASK
+                      : `${hw.manufacturer} ${hw.model}`.trim() || hw.computerName
+                    : en
+                    ? "Loading device..."
+                    : "Memuat perangkat..."}
                 </h2>
-                {hw?.computerName && specBadge(hw.computerName, "cyan")}
+                {hw?.computerName && specBadge(privacyMask ? PRIVACY_MASK : hw.computerName, "cyan")}
               </div>
               <p className="text-xs text-slate-400 mt-0.5 break-words">
                 {osFullLine || (en ? "Reading Windows & SMBIOS identity..." : "Membaca identitas Windows & SMBIOS...")}
@@ -2384,23 +2510,12 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setPrivacyMask((v) => !v)}
-              title={
-                en
-                  ? "Mask Serial Number, IPv4, and MAC address for safe screenshots"
-                  : "Sensor Serial Number, IPv4, dan MAC agar aman saat screenshot"
-              }
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-semibold transition cursor-pointer ${
-                privacyMask
-                  ? "bg-amber-500/15 text-amber-300 border-amber-500/40"
-                  : "bg-slate-950/70 hover:bg-slate-800 text-slate-200 border-slate-700/80"
-              }`}
-            >
-              {privacyMask ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              {en ? "Screenshot Mode" : "Mode Screenshot"}
-            </button>
+            {privacyMask && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/40 text-[11px] font-semibold">
+                <EyeOff className="w-3.5 h-3.5" />
+                {en ? "Screenshot Mode ON" : "Mode Screenshot ON"}
+              </span>
+            )}
             <button
               type="button"
               onClick={() => loadSpecs(true)}
@@ -2508,7 +2623,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                         className="rounded-md bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="font-semibold text-slate-100 leading-snug">{g.name}</span>
+                          <span className="font-semibold text-slate-100 leading-snug">{maskValue(g.name)}</span>
                           {specBadge(isIntegrated ? "iGPU" : "dGPU / Adapter", isIntegrated ? "slate" : "cyan")}
                         </div>
                         <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-400 font-mono">
@@ -2533,7 +2648,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                       key={`${disp.adapterName}-${idx}`}
                       className="flex items-center justify-between gap-2 text-xs"
                     >
-                      <span className="text-slate-300 truncate">{disp.adapterName}</span>
+                      <span className="text-slate-300 truncate">{maskValue(disp.adapterName)}</span>
                       <span className="font-mono font-semibold text-cyan-300 shrink-0 tabular-nums">
                         {disp.width}×{disp.height} @ {disp.currentRefreshHz} Hz
                       </span>
@@ -2630,7 +2745,9 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                       className="rounded-md bg-slate-950/70 border border-slate-800 p-3 flex items-center justify-between gap-3 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-semibold text-slate-100 truncate">{d.friendlyName}</p>
+                        <p className="font-semibold text-slate-100 truncate">
+                          {privacyMask ? `Disk ${idx}` : d.friendlyName}
+                        </p>
                         <p className="text-[11px] text-slate-400 font-mono mt-0.5">
                           {d.mediaType} · {d.busType} · {d.sizeGb.toFixed(1)} GB
                           {d.temperatureC != null ? ` · ${formatTemp(d.temperatureC, tempUnit)}` : ""}
@@ -2673,8 +2790,8 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 </h3>
               </div>
               <div>
-                {renderRow("Motherboard", hw?.motherboard || "-")}
-                {renderRow("BIOS", hw?.bios || "-", true)}
+                {renderRow("Motherboard", maskValue(hw?.motherboard))}
+                {renderRow("BIOS", maskValue(hw?.bios), true)}
                 {renderRow(
                   en ? "BIOS Release Date" : "Tanggal Rilis BIOS",
                   hw?.biosReleaseDate || "-",

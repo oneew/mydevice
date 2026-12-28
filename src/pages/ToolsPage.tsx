@@ -460,10 +460,19 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
       id: "defender_quick_scan",
       title: "Defender Quick Scan",
       desc: en
-        ? "Start a Windows Defender Quick Scan in the background."
-        : "Mulai pemindaian cepat Windows Defender di latar belakang.",
+        ? "Start a Windows Defender Quick Scan in the background (track progress in the Antivirus Scan menu)."
+        : "Mulai pemindaian cepat Windows Defender di latar belakang (pantau progres di menu Pemindaian / Antivirus).",
       icon: Shield,
       tone: "text-emerald-400 bg-emerald-500/10 border-emerald-500/25",
+    },
+    {
+      id: "defender_full_scan",
+      title: "Defender Full Scan",
+      desc: en
+        ? "Start a Windows Defender Full Scan in the background (track progress in the Antivirus Scan menu)."
+        : "Mulai pemindaian penuh Windows Defender di latar belakang (pantau progres di menu Pemindaian / Antivirus).",
+      icon: Shield,
+      tone: "text-cyan-400 bg-cyan-500/10 border-cyan-500/25",
     },
     {
       id: "open_windows_security",

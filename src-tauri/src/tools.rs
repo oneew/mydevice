@@ -158,9 +158,23 @@ $obj | ConvertTo-Json -Compress
 struct RawDiskHealthInfo {
     device_id: Option<String>,
     friendly_name: String,
+    #[serde(default)]
+    model: Option<String>,
     media_type: String,
     bus_type: String,
     health_status: String,
+    #[serde(default)]
+    operational_status: Option<String>,
+    #[serde(default)]
+    interface_type: Option<String>,
+    #[serde(default)]
+    serial_number: Option<String>,
+    #[serde(default)]
+    firmware_revision: Option<String>,
+    #[serde(default)]
+    pnp_device_id: Option<String>,
+    #[serde(default)]
+    drive_letters: Vec<String>,
     size_gb: f64,
     temperature_c: Option<i32>,
     wear_percent: Option<u32>,
@@ -169,16 +183,49 @@ struct RawDiskHealthInfo {
     write_errors: Option<u64>,
 }
 
+fn clean_opt_text(value: Option<String>) -> Option<String> {
+    value.and_then(|s| {
+        let trimmed = s.trim();
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(trimmed.to_string())
+        }
+    })
+}
+
+fn parse_raw_disk_health_json(trimmed: &str) -> Result<Vec<RawDiskHealthInfo>, serde_json::Error> {
+    if trimmed.starts_with('[') {
+        serde_json::from_str::<Vec<RawDiskHealthInfo>>(trimmed)
+    } else {
+        serde_json::from_str::<RawDiskHealthInfo>(trimmed).map(|single| vec![single])
+    }
+}
+
 pub fn get_disk_health() -> Result<Vec<DiskHealthInfo>, String> {
     let script = r#"
-$disks = Get-PhysicalDisk -ErrorAction SilentlyContinue | ForEach-Object {
+$map = @{}
+Get-PhysicalDisk -ErrorAction SilentlyContinue | ForEach-Object {
+    $id = [string]$_.DeviceId
     $rel = $_ | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue
-    [PSCustomObject]@{
-        deviceId = [string]$_.DeviceId
+    $letters = @()
+    try {
+        $letters = @(Get-Partition -DiskNumber ([int]$_.DeviceId) -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):" })
+    } catch { }
+    $opStatus = ((@($_.OperationalStatus) | ForEach-Object { [string]$_ }) -join ', ')
+    $map[$id] = [ordered]@{
+        deviceId = $id
         friendlyName = [string]$_.FriendlyName
+        model = [string]$_.FriendlyName
         mediaType = [string]$_.MediaType
         busType = [string]$_.BusType
         healthStatus = [string]$_.HealthStatus
+        operationalStatus = $opStatus
+        interfaceType = $null
+        serialNumber = $null
+        firmwareRevision = $null
+        pnpDeviceId = $null
+        driveLetters = $letters
         sizeGb = [math]::Round($_.Size / 1GB, 1)
         temperatureC = if ($rel -and $null -ne $rel.Temperature -and $rel.Temperature -gt 0) { [int]$rel.Temperature } else { $null }
         wearPercent = if ($rel -and $null -ne $rel.Wear) { [uint32]$rel.Wear } else { $null }
@@ -187,19 +234,70 @@ $disks = Get-PhysicalDisk -ErrorAction SilentlyContinue | ForEach-Object {
         writeErrors = if ($rel -and $null -ne $rel.WriteErrorsTotal) { [uint64]$rel.WriteErrorsTotal } else { $null }
     }
 }
-if ($null -eq $disks) { Write-Output "[]" } else { ConvertTo-Json -Compress -InputObject @($disks) }
+Get-CimInstance Win32_DiskDrive -ErrorAction SilentlyContinue | ForEach-Object {
+    $id = [string]$_.Index
+    $serial = if ($_.SerialNumber) { ([string]$_.SerialNumber).Trim() } else { $null }
+    $fw = if ($_.FirmwareRevision) { ([string]$_.FirmwareRevision).Trim() } else { $null }
+    $model = if ($_.Model) { ([string]$_.Model).Trim() } else { $null }
+    $iface = if ($_.InterfaceType) { ([string]$_.InterfaceType).Trim() } else { $null }
+    $wmiMedia = if ($_.MediaType) { ([string]$_.MediaType).Trim() } else { $null }
+    $wmiStatus = if ($_.Status) { ([string]$_.Status).Trim() } else { $null }
+    $pnp = if ($_.PNPDeviceID) { ([string]$_.PNPDeviceID).Trim() } else { $null }
+    $sizeGb = if ($_.Size) { [math]::Round($_.Size / 1GB, 1) } else { 0 }
+    $letters = @()
+    try {
+        $letters = @(Get-Partition -DiskNumber ([int]$_.Index) -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):" })
+    } catch { }
+    if ($map.ContainsKey($id)) {
+        $e = $map[$id]
+    } else {
+        $busGuess = if ($pnp -like 'USB\*') { 'USB' } else { '' }
+        $healthGuess = if ($wmiStatus -eq 'OK') { 'Healthy' } else { if ($wmiStatus) { $wmiStatus } else { 'Unknown' } }
+        $e = [ordered]@{
+            deviceId = $id
+            friendlyName = if ($model) { $model } else { "Disk $id" }
+            model = $model
+            mediaType = if ($wmiMedia) { $wmiMedia } else { '' }
+            busType = $busGuess
+            healthStatus = $healthGuess
+            operationalStatus = if ($wmiStatus) { $wmiStatus } else { $null }
+            interfaceType = $iface
+            serialNumber = $null
+            firmwareRevision = $null
+            pnpDeviceId = $pnp
+            driveLetters = $letters
+            sizeGb = $sizeGb
+            temperatureC = $null
+            wearPercent = $null
+            powerOnHours = $null
+            readErrors = $null
+            writeErrors = $null
+        }
+        $map[$id] = $e
+    }
+    if ($serial) { $e['serialNumber'] = $serial }
+    if ($fw) { $e['firmwareRevision'] = $fw }
+    if ($model) {
+        $e['model'] = $model
+        if (-not $e['friendlyName']) { $e['friendlyName'] = $model }
+    }
+    if ($iface) { $e['interfaceType'] = $iface }
+    if ($pnp) { $e['pnpDeviceId'] = $pnp }
+    if ($wmiMedia -and ((-not $e['mediaType']) -or ($e['mediaType'] -eq 'Unspecified'))) { $e['mediaType'] = $wmiMedia }
+    if ((-not $e['healthStatus']) -and $wmiStatus) { $e['healthStatus'] = if ($wmiStatus -eq 'OK') { 'Healthy' } else { $wmiStatus } }
+    if (($e['sizeGb'] -le 0) -and ($sizeGb -gt 0)) { $e['sizeGb'] = $sizeGb }
+    if ((-not $e['driveLetters']) -and $letters.Count -gt 0) { $e['driveLetters'] = $letters }
+}
+$out = @($map.Values | Sort-Object { $sid = [string]$_.deviceId; if ($sid -match '^\d+$') { [int]$sid } else { 9999 } })
+if ($out.Count -eq 0) { Write-Output "[]" } else { ConvertTo-Json -Compress -InputObject @($out) -Depth 4 }
 "#;
     let out = run_hidden_powershell(script)?;
     let trimmed = out.trim();
     if trimmed.is_empty() || trimmed == "[]" || trimmed == "null" {
         return Ok(vec![]);
     }
-    let raw_disks: Vec<RawDiskHealthInfo> = if trimmed.starts_with('[') {
-        serde_json::from_str::<Vec<RawDiskHealthInfo>>(trimmed)
-    } else {
-        serde_json::from_str::<RawDiskHealthInfo>(trimmed).map(|single| vec![single])
-    }
-    .map_err(|e| crate::i18n::err("Gagal membaca status kesehatan SSD/HDD", "Failed to read SSD/HDD health status", e))?;
+    let raw_disks = parse_raw_disk_health_json(trimmed)
+        .map_err(|e| crate::i18n::err("Gagal membaca status kesehatan SSD/HDD", "Failed to read SSD/HDD health status", e))?;
 
     let trim_state = is_ntfs_trim_enabled();
     Ok(raw_disks
@@ -210,17 +308,48 @@ if ($null -eq $disks) { Write-Output "[]" } else { ConvertTo-Json -Compress -Inp
             let mut available_spare_percent: Option<u8> = None;
             let mut unsafe_shutdowns: Option<u64> = None;
             let mut media_errors: Option<u64> = None;
+
+            let device_id = clean_opt_text(d.device_id).unwrap_or_default();
+            let model = clean_opt_text(d.model);
+            let serial_number = clean_opt_text(d.serial_number);
+            let firmware_revision = clean_opt_text(d.firmware_revision);
+            let interface_type = clean_opt_text(d.interface_type);
+            let operational_status = clean_opt_text(d.operational_status);
+            let pnp_device_id = clean_opt_text(d.pnp_device_id);
+            let drive_letters: Vec<String> = d
+                .drive_letters
+                .into_iter()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect();
+
+            let bus_lower = d.bus_type.to_ascii_lowercase();
+            let iface_lower = interface_type
+                .as_deref()
+                .unwrap_or("")
+                .to_ascii_lowercase();
+            let pnp_lower = pnp_device_id
+                .as_deref()
+                .unwrap_or("")
+                .to_ascii_lowercase();
+            let is_usb = bus_lower == "usb"
+                || iface_lower == "usb"
+                || pnp_lower.starts_with("usb\\");
             let is_nvme = d.bus_type.eq_ignore_ascii_case("NVMe");
             let is_ssd = is_nvme || d.media_type.eq_ignore_ascii_case("SSD");
+
+            // USB bridges often expose a StorageReliabilityCounter with all-zero placeholders
+            // (Wear=0, Temperature=0, no power-on hours). Treat those as unavailable instead of
+            // reporting a misleading 0% wear / 100% life.
+            if is_usb && d.temperature_c.is_none() && d.power_on_hours.is_none() && d.wear_percent == Some(0)
+            {
+                d.wear_percent = None;
+            }
 
             // Always query native Win32 NVMe Health Log Page 0x02 for NVMe drives to populate
             // TBW, Total Read, Available Spare %, Unsafe Shutdowns, and Media Errors (0 PowerShell)
             if is_nvme {
-                if let Some(idx) = d
-                    .device_id
-                    .as_deref()
-                    .and_then(|s| s.trim().parse::<u32>().ok())
-                {
+                if let Ok(idx) = device_id.parse::<u32>() {
                     if let Some(nvme) = query_nvme_smart_native(idx) {
                         if d.temperature_c.is_none() {
                             d.temperature_c = nvme.temperature_c;
@@ -245,11 +374,29 @@ if ($null -eq $disks) { Write-Output "[]" } else { ConvertTo-Json -Compress -Inp
                     }
                 }
             }
+
+            let has_smart_data = d.temperature_c.is_some()
+                || d.wear_percent.is_some()
+                || d.power_on_hours.is_some()
+                || total_bytes_written.is_some()
+                || total_bytes_read.is_some()
+                || available_spare_percent.is_some()
+                || media_errors.is_some();
+
             DiskHealthInfo {
+                device_id,
                 friendly_name: d.friendly_name,
+                model,
                 media_type: d.media_type,
                 bus_type: d.bus_type,
+                interface_type,
                 health_status: d.health_status,
+                operational_status,
+                serial_number,
+                firmware_revision,
+                drive_letters,
+                is_usb,
+                smart_limited: !has_smart_data,
                 size_gb: d.size_gb,
                 temperature_c: d.temperature_c,
                 wear_percent: d.wear_percent,
@@ -1166,7 +1313,7 @@ fn resolve_desktop_dir() -> String {
     std::env::var("TEMP").unwrap_or_else(|_| "C:\\".into())
 }
 
-pub fn export_health_report(state: &Mutex<MonitorState>) -> Result<String, String> {
+pub fn export_health_report(state: &Mutex<MonitorState>, privacy_mask: bool) -> Result<String, String> {
     let snap = capture_snapshot(state)?;
     // Gather slow PowerShell telemetry panels concurrently (~3-4x faster export!)
     let (hw, battery, disks_health, sec) = std::thread::scope(|s| {
@@ -1192,10 +1339,15 @@ pub fn export_health_report(state: &Mutex<MonitorState>) -> Result<String, Strin
         .disks
         .iter()
         .map(|d| {
+            let volume_name = if privacy_mask {
+                "***".to_string()
+            } else {
+                d.name.clone()
+            };
             format!(
                 "<tr><td><strong>{}</strong> ({})</td><td>{} / {}</td><td>{:.1} GB / {:.1} GB ({:.1}%)</td></tr>",
                 html_escape(&d.mount_point),
-                html_escape(&d.name),
+                html_escape(&volume_name),
                 html_escape(&d.file_system),
                 html_escape(&d.kind),
                 d.used_space as f64 / 1073741824.0,
@@ -1207,12 +1359,24 @@ pub fn export_health_report(state: &Mutex<MonitorState>) -> Result<String, Strin
 
     let smart_rows: String = disks_health
         .iter()
-        .map(|d| {
+        .enumerate()
+        .map(|(idx, d)| {
+            let disk_name = if privacy_mask {
+                format!("Disk {}", idx + 1)
+            } else {
+                d.friendly_name.clone()
+            };
+            let serial_text = match d.serial_number.as_deref() {
+                Some(_) if privacy_mask => "***".to_string(),
+                Some(s) => s.to_string(),
+                None => "-".to_string(),
+            };
             format!(
-                "<tr><td>{}</td><td>{} ({})</td><td>{}</td><td>{}</td><td>{}</td></tr>",
-                html_escape(&d.friendly_name),
+                "<tr><td>{}</td><td>{} ({})</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                html_escape(&disk_name),
                 html_escape(&d.media_type),
                 html_escape(&d.bus_type),
+                html_escape(&serial_text),
                 html_escape(&d.health_status),
                 d.temperature_c
                     .map(|t| format!("{}°C", t))
@@ -1245,7 +1409,7 @@ pub fn export_health_report(state: &Mutex<MonitorState>) -> Result<String, Strin
         .map(|g| {
             format!(
                 "{} (Load: {} | Temp: {})",
-                g.name,
+                if privacy_mask { "***".to_string() } else { g.name.clone() },
                 g.utilization_percent
                     .map(|u| format!("{:.0}%", u))
                     .unwrap_or_else(|| "-".into()),
@@ -1299,7 +1463,7 @@ th{{color:#94a3b8;font-size:11px;text-transform:uppercase}}
 @media print{{body{{background:#fff;color:#0f172a}} .card,.kpi div{{background:#fff;border-color:#cbd5e1}}}}
 </style></head><body><div class="wrap">
 <h1>SandiDesk Pro — {title_h1}</h1>
-<div class="sub">Host: <strong>{host}</strong> &middot; User: {user} &middot; {generated_lbl}: {now}</div>
+<div class="sub">Host: <strong>{host}</strong> &middot; User: {user} &middot; {generated_lbl}: {now}{privacy_note}</div>
 <div class="kpi">
 <div><small>{kpi_sec}</small><strong>{score}/100</strong></div>
 <div><small>CPU Load</small><strong>{cpu:.1}%</strong></div>
@@ -1318,7 +1482,7 @@ th{{color:#94a3b8;font-size:11px;text-transform:uppercase}}
 <div class="card"><h2>{sec_parts}</h2>
 <table><thead><tr><th>Drive</th><th>Format</th><th>{th_usage}</th></tr></thead><tbody>{disk_rows}</tbody></table></div>
 <div class="card"><h2>{sec_smart}</h2>
-<table><thead><tr><th>Model</th><th>{th_type}</th><th>Status</th><th>{th_temp}</th><th>Wear</th></tr></thead><tbody>{smart_rows}</tbody></table></div>
+<table><thead><tr><th>Model</th><th>{th_type}</th><th>Serial</th><th>Status</th><th>{th_temp}</th><th>Wear</th></tr></thead><tbody>{smart_rows}</tbody></table></div>
 <div class="card"><h2>{sec_audit}</h2>
 <table><thead><tr><th>{th_check}</th><th>Status</th><th>Detail</th></tr></thead><tbody>{sec_rows}</tbody></table></div>
 </div></body></html>"#,
@@ -1339,20 +1503,35 @@ th{{color:#94a3b8;font-size:11px;text-transform:uppercase}}
         th_temp = tr("Suhu", "Temp"),
         sec_audit = tr("Audit Keamanan Windows", "Windows Security Audit"),
         th_check = tr("Pemeriksaan", "Check"),
-        host = html_escape(&snap.hostname),
-        user = html_escape(&snap.username),
+        host = html_escape(if privacy_mask { "***" } else { &snap.hostname }),
+        user = html_escape(if privacy_mask { "***" } else { &snap.username }),
         now = html_escape(&now_str),
+        privacy_note = if privacy_mask {
+            format!(
+                " &middot; <span style='color:#fbbf24'>{}</span>",
+                html_escape(tr(
+                    "Mode Screenshot: data sensitif disensor",
+                    "Screenshot Mode: sensitive data masked"
+                ))
+            )
+        } else {
+            String::new()
+        },
         score = sec.score,
         cpu = snap.cpu_usage,
         ram = snap.memory_percent,
         procs = snap.process_count,
         os = html_escape(&snap.os_version),
         kernel = html_escape(&snap.kernel_version),
-        model = html_escape(
-            &hw.as_ref()
-                .map(|h| format!("{} {}", h.manufacturer, h.model))
-                .unwrap_or_else(|| "-".into())
-        ),
+        model = if privacy_mask {
+            "***".to_string()
+        } else {
+            html_escape(
+                &hw.as_ref()
+                    .map(|h| format!("{} {}", h.manufacturer, h.model))
+                    .unwrap_or_else(|| "-".into()),
+            )
+        },
         cpu_brand = html_escape(&snap.cpu_brand),
         cores = snap.cpu_cores.len(),
         gpu = html_escape(&gpu_text),
@@ -1365,8 +1544,8 @@ th{{color:#94a3b8;font-size:11px;text-transform:uppercase}}
         disk_rows = disk_rows,
         smart_rows = if smart_rows.is_empty() {
             tr(
-                "<tr><td colspan='5'>Sensor S.M.A.R.T. tidak tersedia / memerlukan hak Administrator</td></tr>",
-                "<tr><td colspan='5'>S.M.A.R.T. sensors unavailable / requires Administrator privileges</td></tr>",
+                "<tr><td colspan='6'>Sensor S.M.A.R.T. tidak tersedia / memerlukan hak Administrator</td></tr>",
+                "<tr><td colspan='6'>S.M.A.R.T. sensors unavailable / requires Administrator privileges</td></tr>",
             )
             .into()
         } else {
@@ -2259,6 +2438,32 @@ pub fn open_path_in_explorer(path_str: &str) -> Result<String, String> {
     Ok(tr("Windows Explorer dibuka.", "Windows Explorer opened.").into())
 }
 
+fn defender_scan_action_response(scan_type: &str) -> ActionResponse {
+    match crate::defender_scan::start_scan(scan_type, None) {
+        Ok(_) => ActionResponse {
+            ok: true,
+            message: if scan_type == "full" {
+                tr(
+                    "Full Scan Windows Defender dimulai di latar belakang! Pantau progres di menu Scan.",
+                    "Windows Defender Full Scan started in the background! Track progress in the Scan menu.",
+                )
+            } else {
+                tr(
+                    "Quick Scan Windows Defender dimulai di latar belakang! Pantau progres di menu Scan.",
+                    "Windows Defender Quick Scan started in the background! Track progress in the Scan menu.",
+                )
+            }
+            .into(),
+            output: Some(format!("scanType={scan_type}")),
+        },
+        Err(e) => ActionResponse {
+            ok: false,
+            message: e,
+            output: None,
+        },
+    }
+}
+
 pub fn run_quick_action(action: &str) -> Result<ActionResponse, String> {
     match action {
         "flush_dns" => {
@@ -2358,55 +2563,8 @@ pub fn run_quick_action(action: &str) -> Result<ActionResponse, String> {
                 })
             }
         }
-        "defender_quick_scan" => {
-            let pf = std::env::var("ProgramFiles").unwrap_or_else(|_| r"C:\Program Files".into());
-            let mpcmd = format!(r"{}\Windows Defender\MpCmdRun.exe", pf);
-            if Path::new(&mpcmd).is_file() {
-                let mut cmd = Command::new(&mpcmd);
-                cmd.args(["-Scan", "-ScanType", "1"]);
-                #[cfg(windows)]
-                cmd.creation_flags(CREATE_NO_WINDOW);
-                cmd.spawn()
-                    .map_err(|e| crate::i18n::err("Gagal memulai Windows Defender Quick Scan", "Failed to start Windows Defender Quick Scan", e))?;
-                Ok(ActionResponse {
-                    ok: true,
-                    message: tr(
-                        "Quick Scan Windows Defender dimulai di latar belakang!",
-                        "Windows Defender Quick Scan started in the background!",
-                    )
-                    .into(),
-                    output: Some(mpcmd),
-                })
-            } else {
-                let mut cmd = Command::new(sysbin::powershell_exe());
-                cmd.args([
-                    "-NoProfile",
-                    "-NonInteractive",
-                    "-ExecutionPolicy",
-                    "Bypass",
-                    "-Command",
-                    "Start-MpScan -ScanType QuickScan",
-                ]);
-                #[cfg(windows)]
-                cmd.creation_flags(CREATE_NO_WINDOW);
-                cmd.spawn().map_err(|e| {
-                    if is_en() {
-                        format!("Failed to start Windows Defender Quick Scan: {e}")
-                    } else {
-                        crate::i18n::err("Gagal memulai Windows Defender Quick Scan", "Failed to start Windows Defender Quick Scan", e)
-                    }
-                })?;
-                Ok(ActionResponse {
-                    ok: true,
-                    message: tr(
-                        "Quick Scan Windows Defender dimulai di latar belakang!",
-                        "Windows Defender Quick Scan started in the background!",
-                    )
-                    .into(),
-                    output: None,
-                })
-            }
-        }
+        "defender_quick_scan" => Ok(defender_scan_action_response("quick")),
+        "defender_full_scan" => Ok(defender_scan_action_response("full")),
         "open_windows_security" => {
             let _ = Command::new(sysbin::windows_exe("explorer.exe"))
                 .arg("windowsdefender:")
@@ -3504,6 +3662,26 @@ pub async fn get_github_community_stats() -> Result<GithubCommunityStats, String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parses_raw_disk_health_json_single_and_array() {
+        let single = r#"{"deviceId":"1","friendlyName":"SanDisk Portable SSD","model":"SanDisk Portable SSD SCSI Disk Device","mediaType":"SSD","busType":"USB","healthStatus":"Healthy","operationalStatus":"OK","interfaceType":"SCSI","serialNumber":"23363V403086","firmwareRevision":"6004","pnpDeviceId":"SCSI\\DISK","driveLetters":["D:"],"sizeGb":931.5,"temperatureC":null,"wearPercent":0,"powerOnHours":null,"readErrors":null,"writeErrors":null}"#;
+        let one = parse_raw_disk_health_json(single).expect("single disk json");
+        assert_eq!(one.len(), 1);
+        assert_eq!(one[0].device_id.as_deref(), Some("1"));
+        assert_eq!(one[0].serial_number.as_deref(), Some("23363V403086"));
+        assert_eq!(one[0].firmware_revision.as_deref(), Some("6004"));
+        assert_eq!(one[0].drive_letters, vec!["D:".to_string()]);
+        assert_eq!(one[0].interface_type.as_deref(), Some("SCSI"));
+
+        let legacy = r#"[{"friendlyName":"Old Disk","mediaType":"SSD","busType":"NVMe","healthStatus":"Healthy","sizeGb":476.9,"temperatureC":41,"wearPercent":2,"powerOnHours":100,"readErrors":0,"writeErrors":0}]"#;
+        let arr = parse_raw_disk_health_json(legacy).expect("array disk json");
+        assert_eq!(arr.len(), 1);
+        assert_eq!(arr[0].device_id, None);
+        assert!(arr[0].drive_letters.is_empty());
+
+        assert!(parse_raw_disk_health_json("not json").is_err());
+    }
 
     #[test]
     fn validates_windows_power_plan_guids_strictly() {
