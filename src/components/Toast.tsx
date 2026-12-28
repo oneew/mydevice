@@ -34,7 +34,7 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onDismis
         return (
           <div
             key={t.id}
-            className={`flex items-start gap-2.5 px-3.5 py-3 rounded-xl border shadow-2xl text-xs overflow-hidden ${styles}`}
+            className={`flex items-start gap-2.5 px-3.5 py-3 rounded-lg border shadow-md text-xs overflow-hidden ${styles}`}
           >
             <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${iconColor}`} />
             <span className="leading-relaxed flex-1 min-w-0 break-words line-clamp-3">

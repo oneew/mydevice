@@ -310,7 +310,7 @@ static BATTERY_WEAR_CACHE: OnceLock<Mutex<Option<(String, Vec<BatteryWearPoint>)
 fn battery_wear_history_path() -> Option<PathBuf> {
     std::env::var("LOCALAPPDATA")
         .ok()
-        .map(|base| PathBuf::from(base).join("MyDevice").join("battery_wear_history.json"))
+        .map(|base| PathBuf::from(base).join("SandiDesk").join("battery_wear_history.json"))
 }
 
 fn record_and_load_battery_wear_history(
@@ -1017,8 +1017,8 @@ pub fn set_oem_thermal_mode(mode_id: u32) -> Result<String, String> {
     }
     if !crate::win_telemetry::is_process_elevated_native() {
         return Err(tr(
-            "Jalankan MyDevice sebagai Admin untuk mengganti mode termal Lenovo.",
-            "Run MyDevice as Admin to switch Lenovo thermal mode.",
+            "Jalankan SandiDesk sebagai Admin untuk mengganti mode termal Lenovo.",
+            "Run SandiDesk as Admin to switch Lenovo thermal mode.",
         )
         .into());
     }
@@ -1062,7 +1062,7 @@ pub fn get_autostart_enabled() -> bool {
     {
         let has_run_key = RegKey::predef(HKEY_CURRENT_USER)
             .open_subkey("Software\\Microsoft\\Windows\\CurrentVersion\\Run")
-            .and_then(|k| k.get_value::<String, _>("MyDevice"))
+            .and_then(|k| k.get_value::<String, _>("SandiDesk"))
             .is_ok();
         if !has_run_key {
             return false;
@@ -1071,7 +1071,7 @@ pub fn get_autostart_enabled() -> bool {
         if let Ok(approved) = RegKey::predef(HKEY_CURRENT_USER)
             .open_subkey("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run")
         {
-            if let Ok(raw) = approved.get_raw_value("MyDevice") {
+            if let Ok(raw) = approved.get_raw_value("SandiDesk") {
                 if let Some(&first) = raw.bytes.first() {
                     if first % 2 == 1 {
                         return false;
@@ -1100,22 +1100,22 @@ pub fn set_autostart_enabled(enabled: bool) -> Result<String, String> {
             let exe = std::env::current_exe()
                 .map_err(|e| crate::i18n::err("Gagal membaca lokasi aplikasi", "Failed to read application path", e))?;
             let val = format!("\"{}\" --minimized", exe.to_string_lossy());
-            key.set_value("MyDevice", &val)
+            key.set_value("SandiDesk", &val)
                 .map_err(|e| crate::i18n::err("Gagal mengaktifkan Auto-Start", "Failed to enable Auto-Start", e))?;
             // Clear any prior Task Manager StartupApproved disabled marker so Auto-Start truly activates
             if let Ok(approved) = RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(
                 "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run",
                 KEY_SET_VALUE,
             ) {
-                let _ = approved.delete_value("MyDevice");
+                let _ = approved.delete_value("SandiDesk");
             }
             Ok(tr(
-                "Auto-Start diaktifkan! MyDevice akan otomatis berjalan di tray saat Windows menyala.",
-                "Auto-Start enabled! MyDevice will automatically start in the tray when Windows boots.",
+                "Auto-Start diaktifkan! SandiDesk akan otomatis berjalan di tray saat Windows menyala.",
+                "Auto-Start enabled! SandiDesk will automatically start in the tray when Windows boots.",
             )
             .into())
         } else {
-            let _ = key.delete_value("MyDevice");
+            let _ = key.delete_value("SandiDesk");
             Ok(tr("Auto-Start dinonaktifkan.", "Auto-Start disabled.").into())
         }
     }
@@ -1186,7 +1186,7 @@ pub fn export_health_report(state: &Mutex<MonitorState>) -> Result<String, Strin
     let file_stamp = Local::now().format("%Y%m%d-%H%M%S").to_string();
 
     let target_dir = resolve_desktop_dir();
-    let report_path = format!("{}\\MyDevice-Health-Report-{}.html", target_dir, file_stamp);
+    let report_path = format!("{}\\SandiDesk-Health-Report-{}.html", target_dir, file_stamp);
 
     let disk_rows: String = snap
         .disks
@@ -1280,7 +1280,7 @@ pub fn export_health_report(state: &Mutex<MonitorState>) -> Result<String, Strin
 
     let html = format!(
         r#"<!doctype html>
-<html lang="{lang_code}"><head><meta charset="utf-8"><title>MyDevice Health Report — {host}</title>
+<html lang="{lang_code}"><head><meta charset="utf-8"><title>SandiDesk Health Report — {host}</title>
 <style>
 body{{font-family:'Segoe UI',system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:32px;line-height:1.5}}
 .wrap{{max-width:960px;margin:0 auto}}
@@ -1298,7 +1298,7 @@ th{{color:#94a3b8;font-size:11px;text-transform:uppercase}}
 .critical{{background:#7f1d1d;color:#f87171}} .unknown{{background:#334155;color:#cbd5e1}}
 @media print{{body{{background:#fff;color:#0f172a}} .card,.kpi div{{background:#fff;border-color:#cbd5e1}}}}
 </style></head><body><div class="wrap">
-<h1>MyDevice Pro — {title_h1}</h1>
+<h1>SandiDesk Pro — {title_h1}</h1>
 <div class="sub">Host: <strong>{host}</strong> &middot; User: {user} &middot; {generated_lbl}: {now}</div>
 <div class="kpi">
 <div><small>{kpi_sec}</small><strong>{score}/100</strong></div>
@@ -2320,7 +2320,7 @@ pub fn run_quick_action(action: &str) -> Result<ActionResponse, String> {
             let base = std::env::var("LOCALAPPDATA")
                 .map(PathBuf::from)
                 .unwrap_or_else(|_| std::env::temp_dir());
-            let reports_dir = base.join("MyDevice").join("reports");
+            let reports_dir = base.join("SandiDesk").join("reports");
             let _ = fs::create_dir_all(&reports_dir);
             let stamp = Local::now().format("%Y%m%d-%H%M%S");
             let report_path = reports_dir
@@ -2512,8 +2512,8 @@ pub fn run_quick_action(action: &str) -> Result<ActionResponse, String> {
                 Ok(_) => Ok(ActionResponse {
                     ok: true,
                     message: tr(
-                        "Membuka ulang MyDevice dengan hak Administrator...",
-                        "Relaunching MyDevice with Administrator privileges...",
+                        "Membuka ulang SandiDesk dengan hak Administrator...",
+                        "Relaunching SandiDesk with Administrator privileges...",
                     )
                     .into(),
                     output: None,
@@ -3198,8 +3198,8 @@ fn parse_semver_tuple(v: &str) -> Option<(u64, u64, u64)> {
 }
 
 fn sanitize_github_release_url(candidate: Option<&str>, fallback: &str) -> String {
-    const ALLOWED_PREFIX: &str = "https://github.com/mosyahi/mydevice/";
-    const ALLOWED_EXACT: &str = "https://github.com/mosyahi/mydevice";
+    const ALLOWED_PREFIX: &str = "https://github.com/oneew/mydevice/";
+    const ALLOWED_EXACT: &str = "https://github.com/oneew/mydevice";
     if let Some(raw) = candidate {
         let trimmed = raw.trim();
         if !trimmed.chars().any(|c| c.is_control() || c.is_whitespace())
@@ -3246,9 +3246,9 @@ fn build_update_result(current: String, tag: String, url: String) -> UpdateCheck
             format!("Versi baru v{} tersedia di GitHub Releases!", tag)
         }
     } else if is_en() {
-        format!("MyDevice v{} is up to date.", current)
+        format!("SandiDesk v{} is up to date.", current)
     } else {
-        format!("MyDevice v{} sudah versi terbaru.", current)
+        format!("SandiDesk v{} sudah versi terbaru.", current)
     };
     UpdateCheckResult {
         current_version: current,
@@ -3259,16 +3259,17 @@ fn build_update_result(current: String, tag: String, url: String) -> UpdateCheck
     }
 }
 
+#[allow(dead_code)]
 async fn check_github_updates_via_redirect(current: &str, repo_url: &str) -> Option<UpdateCheckResult> {
     let client = reqwest::Client::builder()
         .https_only(true)
         .redirect(reqwest::redirect::Policy::none())
         .timeout(std::time::Duration::from_secs(8))
-        .user_agent(format!("MyDevice/{}", current))
+        .user_agent(format!("SandiDesk/{}", current))
         .build()
         .ok()?;
     let resp = client
-        .get("https://github.com/mosyahi/mydevice/releases/latest")
+        .get("https://github.com/oneew/mydevice/releases/latest")
         .send()
         .await
         .ok()?;
@@ -3283,95 +3284,25 @@ async fn check_github_updates_via_redirect(current: &str, repo_url: &str) -> Opt
 }
 
 pub async fn check_github_updates() -> Result<UpdateCheckResult, String> {
+    // Fork SandiDesk: pembaruan dikelola manual; jangan mengecek/mengiklankan rilis upstream.
     let current = env!("CARGO_PKG_VERSION").to_string();
-    let repo_url = "https://github.com/mosyahi/mydevice/releases".to_string();
-    let api_url = "https://api.github.com/repos/mosyahi/mydevice/releases/latest";
-
-    let client = reqwest::Client::builder()
-        .https_only(true)
-        .timeout(std::time::Duration::from_secs(10))
-        .user_agent(format!("MyDevice/{}", current))
-        .build()
-        .map_err(|e| crate::i18n::err("Gagal membuat HTTP client", "Failed to create HTTP client", e))?;
-
-    match client
-        .get(api_url)
-        .header(reqwest::header::ACCEPT, "application/vnd.github+json")
-        .send()
-        .await
-    {
-        Ok(resp) => {
-            let status = resp.status().as_u16();
-            if status == 404 {
-                return Ok(UpdateCheckResult {
-                    current_version: current.clone(),
-                    latest_version: current,
-                    has_update: false,
-                    release_url: repo_url,
-                    message: tr(
-                        "Anda menggunakan versi terbaru (belum ada tag rilis resmi di GitHub Releases).",
-                        "You are using the latest version (no official release tag on GitHub Releases yet).",
-                    )
-                    .into(),
-                });
-            }
-            if status != 200 {
-                // Non-API fallback avoids GitHub's 60 req/hr unauthenticated IP rate limit (HTTP 403/429)
-                if let Some(fallback_res) =
-                    check_github_updates_via_redirect(&current, &repo_url).await
-                {
-                    return Ok(fallback_res);
-                }
-                return Err(if status == 403 || status == 429 {
-                    tr(
-                        "Batas cek API GitHub tercapai sementara (HTTP 403). Silakan buka halaman GitHub Releases secara langsung atau coba beberapa saat lagi.",
-                        "GitHub API rate limit reached temporarily (HTTP 403). Please open GitHub Releases directly or try again later.",
-                    )
-                    .into()
-                } else if is_en() {
-                    format!("GitHub API returned HTTP {}.", status)
-                } else {
-                    format!("GitHub API mengembalikan status HTTP {}.", status)
-                });
-            }
-            let json = resp
-                .json::<serde_json::Value>()
-                .await
-                .map_err(|e| {
-                    if is_en() {
-                        format!("Failed to read GitHub response: {e}")
-                    } else {
-                        crate::i18n::err("Gagal membaca respons GitHub", "Failed to read GitHub response", e)
-                    }
-                })?;
-            let tag = json["tag_name"]
-                .as_str()
-                .unwrap_or(&current)
-                .trim()
-                .trim_start_matches(['v', 'V'])
-                .to_string();
-            let url = sanitize_github_release_url(json["html_url"].as_str(), &repo_url);
-            Ok(build_update_result(current, tag, url))
-        }
-        Err(e) => {
-            if let Some(fallback_res) =
-                check_github_updates_via_redirect(&current, &repo_url).await
-            {
-                return Ok(fallback_res);
-            }
-            Err(if is_en() {
-                format!("Failed to check GitHub updates: {}", e)
-            } else {
-                crate::i18n::err("Gagal memeriksa pembaruan GitHub", "Failed to check GitHub updates", e)
-            })
-        }
-    }
+    Ok(UpdateCheckResult {
+        current_version: current.clone(),
+        latest_version: current,
+        has_update: false,
+        release_url: String::new(),
+        message: tr(
+            "SandiDesk (fork pribadi) diperbarui manual - tidak ada pengecekan otomatis.",
+            "SandiDesk (private fork) is updated manually - no automatic update check.",
+        )
+        .into(),
+    })
 }
 
 fn community_stats_cache_path() -> Option<PathBuf> {
     std::env::var("LOCALAPPDATA")
         .ok()
-        .map(|base| PathBuf::from(base).join("MyDevice").join("community_stats_cache.json"))
+        .map(|base| PathBuf::from(base).join("SandiDesk").join("community_stats_cache.json"))
 }
 
 fn load_community_stats_disk_cache() -> Option<GithubCommunityStats> {
@@ -3416,10 +3347,10 @@ async fn fetch_community_stats_via_shields(
     disk_hint: Option<&GithubCommunityStats>,
 ) -> Option<GithubCommunityStats> {
     let dl_req = client
-        .get("https://img.shields.io/github/downloads/mosyahi/mydevice/total.json")
+        .get("https://img.shields.io/github/downloads/oneew/mydevice/total.json")
         .send();
     let star_req = client
-        .get("https://img.shields.io/github/stars/mosyahi/mydevice.json")
+        .get("https://img.shields.io/github/stars/oneew/mydevice.json")
         .send();
     let (dl_res, star_res) = tokio::join!(dl_req, star_req);
 
@@ -3480,16 +3411,16 @@ pub async fn get_github_community_stats() -> Result<GithubCommunityStats, String
     let client = reqwest::Client::builder()
         .https_only(true)
         .timeout(std::time::Duration::from_secs(8))
-        .user_agent(format!("MyDevice/{}", current))
+        .user_agent(format!("SandiDesk/{}", current))
         .build()
         .map_err(|e| format!("HTTP client error: {e}"))?;
 
     let releases_req = client
-        .get("https://api.github.com/repos/mosyahi/mydevice/releases?per_page=100")
+        .get("https://api.github.com/repos/oneew/mydevice/releases?per_page=100")
         .header(reqwest::header::ACCEPT, "application/vnd.github+json")
         .send();
     let repo_req = client
-        .get("https://api.github.com/repos/mosyahi/mydevice")
+        .get("https://api.github.com/repos/oneew/mydevice")
         .header(reqwest::header::ACCEPT, "application/vnd.github+json")
         .send();
 
@@ -3654,28 +3585,28 @@ None.
 
     #[test]
     fn sanitizes_github_release_urls_strictly() {
-        let fallback = "https://github.com/mosyahi/mydevice/releases";
+        let fallback = "https://github.com/oneew/mydevice/releases";
         assert_eq!(
             sanitize_github_release_url(
-                Some("https://github.com/mosyahi/mydevice/releases/tag/v3.0.1"),
+                Some("https://github.com/oneew/mydevice/releases/tag/v3.0.1"),
                 fallback
             ),
-            "https://github.com/mosyahi/mydevice/releases/tag/v3.0.1"
+            "https://github.com/oneew/mydevice/releases/tag/v3.0.1"
         );
         assert_eq!(
-            sanitize_github_release_url(Some("https://github.com/mosyahi/mydevice"), fallback),
-            "https://github.com/mosyahi/mydevice"
+            sanitize_github_release_url(Some("https://github.com/oneew/mydevice"), fallback),
+            "https://github.com/oneew/mydevice"
         );
         assert_eq!(
             sanitize_github_release_url(Some("https://evil.example/payload"), fallback),
             fallback
         );
         assert_eq!(
-            sanitize_github_release_url(Some("http://github.com/mosyahi/mydevice/releases"), fallback),
+            sanitize_github_release_url(Some("http://github.com/oneew/mydevice/releases"), fallback),
             fallback
         );
         assert_eq!(
-            sanitize_github_release_url(Some("https://github.com/mosyahi/mydevice-evil/releases"), fallback),
+            sanitize_github_release_url(Some("https://github.com/oneew/mydevice-evil/releases"), fallback),
             fallback
         );
         assert_eq!(
@@ -3733,20 +3664,20 @@ None.
     fn extracts_tag_from_github_redirect_location() {
         assert_eq!(
             extract_tag_from_release_url(
-                "https://github.com/mosyahi/mydevice/releases/tag/v3.1.0"
+                "https://github.com/oneew/mydevice/releases/tag/v3.1.0"
             )
             .as_deref(),
             Some("3.1.0")
         );
         assert_eq!(
             extract_tag_from_release_url(
-                "https://github.com/mosyahi/mydevice/releases/tag/V3.2.1/?ref=main"
+                "https://github.com/oneew/mydevice/releases/tag/V3.2.1/?ref=main"
             )
             .as_deref(),
             Some("3.2.1")
         );
         assert_eq!(
-            extract_tag_from_release_url("https://github.com/mosyahi/mydevice/releases"),
+            extract_tag_from_release_url("https://github.com/oneew/mydevice/releases"),
             None
         );
     }

@@ -42,77 +42,77 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
   const defaultHighlights = en
     ? [
         {
-          title: "1-Click Signed Auto-Updater",
-          desc: "Future releases show a 'Restart to Update' button right in the Titlebar with Ed25519 signature verification.",
+          title: "Meja Kerja Sandiman (Evidence & Audit)",
+          desc: "Evidence Pack (HTML + JSON + manifest SHA-256), Baseline & Drift, Audit Trail JSONL bulanan, serta Incident Report gabungan dalam satu klik.",
         },
         {
-          title: "Adaptive Power Mode & OEM Thermal",
-          desc: "Universal Windows Power Mode Overlays (Best Efficiency / Balanced / Best Performance) plus auto-detected Lenovo LOQ/Legion thermal control.",
+          title: "Hardening Checklist",
+          desc: "Audit UAC, Defender, Firewall, BitLocker, Secure Boot, TPM, SMBv1, RDP-NLA, autorun, SmartScreen, dan lainnya dengan skor + perbaikan registry aman & reversibel.",
         },
         {
-          title: "Active Shield & Titlebar Alert Center",
-          desc: "5 local real-time sensors (LOLBins, Outbound C2, Hosts hash, ARP/MITM, Cam/Mic) with 1-click containment and unified alert history.",
+          title: "Custom Alert Rules + Riwayat Alert",
+          desc: "Aturan alert lokal untuk metrik ringan maupun perubahan proses/port/hosts/startup/drift baseline, lengkap dengan riwayat 500 kejadian terakhir.",
         },
         {
-          title: "Privacy Hardening (14 Safe Tweaks)",
-          desc: "Expanded reversible HKCU privacy controls with live Privacy Score and 1-click Apply All Safe.",
+          title: "Watchlist IOC Lokal",
+          desc: "Impor IOC (SHA-256, nama file, port, IP, catatan) dari CSV/JSON lalu cocokkan saat scan proses, file, dan koneksi jaringan.",
         },
         {
-          title: "Hardware Health+ & Optimize Now",
-          desc: "Unified Health Score banner, NVMe Deep S.M.A.R.T. (TBW, Media Errors, TRIM), Battery Wear History, Device Driver Checker, and 1-click Overview optimization.",
+          title: "Scan Folder, Backup/Restore & Riwayat USB",
+          desc: "Snapshot integritas folder + diff file baru/diubah/dihapus, backup/restore data lokal SandiDesk, dan riwayat perangkat USB manual (read-only).",
         },
         {
-          title: "Native Win32 Turbo Performance",
-          desc: "Direct Win32 calls for battery polling, parallel file scanning, and TCP/UDP tables — dramatically faster and lighter.",
+          title: "Status & Tanda Tangan Startup",
+          desc: "Item startup nonaktif tetap tampil, status enabled + verifikasi Authenticode + publisher ditampilkan di tabel dan ekspor CSV.",
         },
       ]
     : [
         {
-          title: "Auto-Updater Resmi 1-Klik (Signed)",
-          desc: "Rilis berikutnya otomatis memunculkan tombol 'Restart to Update' di Titlebar dengan verifikasi tanda tangan kriptografi Ed25519.",
+          title: "Meja Kerja Sandiman (Bukti & Audit)",
+          desc: "Paket Bukti (HTML + JSON + manifest SHA-256), Baseline & Perubahan, Jejak Audit JSONL bulanan, serta Incident Report gabungan dalam satu klik.",
         },
         {
-          title: "Mode Daya Adaptif & Thermal OEM",
-          desc: "Overlay Mode Daya Windows universal (Hemat Daya / Seimbang / Performa Maks) ditambah deteksi otomatis kontrol termal Lenovo LOQ/Legion.",
+          title: "Hardening Checklist",
+          desc: "Audit UAC, Defender, Firewall, BitLocker, Secure Boot, TPM, SMBv1, RDP-NLA, autorun, SmartScreen, dan lainnya lengkap dengan skor + perbaikan registry aman & reversibel.",
         },
         {
-          title: "Active Shield & Alert Center di Titlebar",
-          desc: "5 sensor lokal real-time (LOLBins, Outbound C2, hash file hosts, ARP/MITM, Kamera/Mic) lengkap dengan aksi cepat 1-klik dan riwayat peringatan.",
+          title: "Aturan Alert Kustom + Riwayat Alert",
+          desc: "Aturan alert lokal untuk metrik ringan maupun perubahan proses/port/hosts/startup/drift baseline, lengkap dengan riwayat 500 kejadian terakhir.",
         },
         {
-          title: "Privacy Hardening (14 Tweak Aman)",
-          desc: "Kontrol privasi HKCU diperluas dengan Skor Privasi dan tombol Terapkan Semua Aman.",
+          title: "Watchlist IOC Lokal",
+          desc: "Impor IOC (SHA-256, nama file, port, IP, catatan) dari CSV/JSON lalu cocokkan saat scan proses, file, dan koneksi jaringan.",
         },
         {
-          title: "Hardware Health+ & Optimalkan 1-Klik",
-          desc: "Skor Kesehatan terpadu, NVMe Deep S.M.A.R.T. (TBW, Media Errors, TRIM), Riwayat Kesehatan Baterai, Pengecekan Driver, dan tombol Optimalkan di Overview.",
+          title: "Pindai Folder, Backup/Restore & Riwayat USB",
+          desc: "Snapshot integritas folder + diff file baru/diubah/dihapus, backup/restore data lokal SandiDesk, dan riwayat perangkat USB manual (read-only).",
         },
         {
-          title: "Performa Turbo Native Win32",
-          desc: "Migrasi polling baterai, scan folder paralel, dan inspeksi jaringan ke Win32 native agar jauh lebih cepat dan ringan.",
+          title: "Status & Tanda Tangan Startup",
+          desc: "Item startup nonaktif tetap tampil, status enabled + verifikasi Authenticode + publisher ditampilkan di tabel dan ekspor CSV.",
         },
       ];
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden"
+        className="w-full max-w-lg rounded-lg bg-slate-900 border border-slate-700 shadow-md overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 bg-gradient-to-r from-cyan-500/12 via-slate-900 to-emerald-500/12 border-b border-slate-800 flex items-start justify-between gap-3">
+        <div className="px-5 py-4 bg-slate-900 border-b border-slate-800 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-md bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center shrink-0">
               <Sparkles className="w-5 h-5 text-cyan-400" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-100">
                 {en
-                  ? `Welcome to MyDevice v${version}`
-                  : `Selamat Datang di MyDevice v${version}`}
+                  ? `Welcome to SandiDesk v${version}`
+                  : `Selamat Datang di SandiDesk v${version}`}
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
                 {en
@@ -125,7 +125,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-100 cursor-pointer"
+            className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -146,7 +146,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
             : defaultHighlights.map((item, i) => (
                 <div
                   key={i}
-                  className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 flex items-start gap-2.5"
+                  className="rounded-md bg-slate-950/70 border border-slate-800 p-3 flex items-start gap-2.5"
                 >
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <div className="text-xs">
@@ -162,9 +162,9 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
           <button
             type="button"
             onClick={() =>
-              openUrl("https://github.com/mosyahi/mydevice/releases/latest").catch(() => {})
+              openUrl("https://github.com/oneew/mydevice/releases").catch(() => {})
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             {en ? "View on GitHub" : "Lihat di GitHub"}
@@ -172,7 +172,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white cursor-pointer transition"
+            className="px-4 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white cursor-pointer transition"
           >
             {en ? "Got it" : "Tutup"}
           </button>

@@ -349,7 +349,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* Top Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
         <div>
-          <h2 className="text-lg font-bold text-slate-50 tracking-tight">
+          <h2 className="text-[15px] font-semibold text-slate-50 tracking-tight">
             {t(language, "overviewTitle")}
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
@@ -359,13 +359,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-xs text-slate-300">
             <Clock className="w-3.5 h-3.5 text-slate-400" />
             <span className="tabular-nums">{formatUptime(snapshot.uptimeSecs, language)}</span>
           </div>
           <button
             onClick={() => onNavigate("processes")}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition cursor-pointer"
           >
             <Layers className="w-3.5 h-3.5 text-slate-400" />
             <span className="tabular-nums">
@@ -375,7 +375,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           {snapshot.battery && (
             <button
               onClick={() => onNavigate("health", "battery")}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition cursor-pointer"
             >
               {snapshot.battery.isCharging ? (
                 <BatteryCharging className="w-3.5 h-3.5 text-emerald-400" />
@@ -394,7 +394,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 ? "Toggle Compact / Full Dashboard layout"
                 : "Ganti tampilan Dashboard Ringkas / Lengkap"
             }
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs transition cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs transition cursor-pointer ${
               compactMode
                 ? "bg-cyan-500/15 border-cyan-500/40 text-cyan-300 font-semibold"
                 : "bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-300"
@@ -415,7 +415,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 ? "Refresh security audit, S.M.A.R.T., cleaner estimate, and ping"
                 : "Segarkan audit, S.M.A.R.T., cleaner, dan ping"
             }
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingSecondary ? "animate-spin" : ""}`} />
             Sync
@@ -425,7 +425,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
       {/* System Health Insight Banner + Quick Actions Strip */}
       {optimizeSummary && (
-        <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 text-[11px] text-emerald-300 flex items-center justify-between gap-2">
+        <div className="rounded-md bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 text-[11px] text-emerald-300 flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
             {optimizeSummary}
@@ -439,7 +439,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </button>
         </div>
       )}
-      <div className="rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-md bg-slate-900 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs min-w-0">
           {primaryInsight.tone === "ok" ? (
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -458,7 +458,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 ? "Safe 1-click maintenance: Trim RAM + Temp (>24h) + Flush DNS"
                 : "Perawatan aman 1-klik: Trim RAM + Temp (>24 jam) + Flush DNS"
             }
-            className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 border border-emerald-500/60 text-[11px] font-semibold text-white transition cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-cyan-600 hover:bg-cyan-500 disabled:opacity-60 border border-cyan-500/60 text-[11px] font-semibold text-white transition cursor-pointer"
           >
             <Zap className="w-3 h-3" />
             {optimizing
@@ -564,14 +564,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* ROW 1: 4 Primary Hardware Telemetry Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
         {/* CPU */}
-        <div className="rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
+        <div className="rounded-md bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 <Cpu className="w-3.5 h-3.5 text-cyan-400" />
                 CPU
               </div>
-              <div className="text-2xl font-bold mt-1.5 tabular-nums text-slate-50">
+              <div className="text-[22px] font-semibold mt-1.5 tabular-nums text-slate-50">
                 {snapshot.cpuUsage.toFixed(1)}%
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5 truncate" title={snapshot.cpuBrand}>
@@ -593,14 +593,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
 
         {/* RAM */}
-        <div className="rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
+        <div className="rounded-md bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 <MemoryStick className="w-3.5 h-3.5 text-emerald-400" />
                 Memory
               </div>
-              <div className="text-2xl font-bold mt-1.5 tabular-nums text-slate-50">
+              <div className="text-[22px] font-semibold mt-1.5 tabular-nums text-slate-50">
                 {snapshot.memoryPercent.toFixed(1)}%
               </div>
               <p className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
@@ -620,14 +620,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
 
         {/* GPU & 64-bit VRAM */}
-        <div className="rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
+        <div className="rounded-md bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 <Monitor className="w-3.5 h-3.5 text-amber-400" />
                 Graphics (GPU)
               </div>
-              <div className="text-2xl font-bold mt-1.5 tabular-nums text-slate-50">
+              <div className="text-[22px] font-semibold mt-1.5 tabular-nums text-slate-50">
                 {snapshot.gpu?.utilizationPercent != null
                   ? `${snapshot.gpu.utilizationPercent.toFixed(0)}%`
                   : "Idle"}
@@ -657,7 +657,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
 
         {/* Network & Physical Disk I/O */}
-        <div className="rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
+        <div className="rounded-md bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
               <span className="flex items-center gap-1.5">
@@ -703,7 +703,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* ROW 2: 3-Column Operational Intelligence Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
         {/* Column 1: Top Resource Consumers */}
-        <div className="rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
+        <div className="rounded-md bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <div className="text-xs font-semibold text-slate-100">
@@ -774,7 +774,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
 
         {/* Column 2: Storage Partitions + Cleaner Estimate + S.M.A.R.T. */}
-        <div className="rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
+        <div className="rounded-md bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
@@ -797,7 +797,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 return (
                   <div
                     key={`${d.mountPoint}-${idx}`}
-                    className="rounded-lg bg-slate-950 border border-slate-800 p-2.5"
+                    className="rounded-md bg-slate-950 border border-slate-800 p-2.5"
                   >
                     <div className="flex items-center justify-between text-xs mb-1.5">
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -832,7 +832,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
 
             {/* Cleanable Junk Estimate */}
-            <div className="rounded-lg bg-slate-950 border border-slate-800 p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div className="rounded-md bg-slate-950 border border-slate-800 p-2.5 flex items-center justify-between gap-2 text-xs">
               <div className="min-w-0">
                 <div className="text-[10px] text-slate-500 uppercase">
                   {en ? "Temp / Cache Estimate" : "Estimasi Cache / Temp"}
@@ -859,7 +859,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 {diskHealth.slice(0, 2).map((dh, i) => (
                   <div
                     key={`${dh.friendlyName}-${i}`}
-                    className="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800"
+                    className="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-md bg-slate-950 border border-slate-800"
                   >
                     <div className="truncate pr-2">
                       <span className="font-medium text-slate-200">{dh.friendlyName}</span>
@@ -897,7 +897,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
 
         {/* Column 3: Security & Privacy Posture */}
-        <div className="rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
+        <div className="rounded-md bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
@@ -924,7 +924,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 securityAudit.checks.slice(0, 5).map((chk) => (
                   <div
                     key={chk.id}
-                    className="flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800"
+                    className="flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-md bg-slate-950 border border-slate-800"
                   >
                     <span className="text-slate-300 truncate">{chk.title}</span>
                     <span className="shrink-0 flex items-center gap-1 text-[10px] font-semibold">
@@ -959,7 +959,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               )}
 
               {/* Live Cam/Mic Indicator */}
-              <div className="flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800">
+              <div className="flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-md bg-slate-950 border border-slate-800">
                 <span className="flex items-center gap-1.5 text-slate-300">
                   <Camera className="w-3.5 h-3.5 text-slate-400" />
                   {en ? "Camera & Microphone" : "Kamera & Mikrofon"}
@@ -994,7 +994,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* ROW 3: Per-Thread CPU Matrix + Connectivity & Battery Detail (hidden in Compact Mode) */}
       {!compactMode && (
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-3.5">
-        <div className="xl:col-span-2 rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between gap-3">
+        <div className="xl:col-span-2 rounded-md bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between gap-3">
           <div>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
@@ -1012,7 +1012,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 return (
                   <div
                     key={i}
-                    className="rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-2 flex flex-col gap-1.5"
+                    className="rounded-md bg-slate-950 border border-slate-800 px-2.5 py-2 flex flex-col gap-1.5"
                   >
                     <div className="flex items-center justify-between text-[10px] font-mono">
                       <span className="text-slate-500">T{i}</span>
@@ -1051,14 +1051,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
 
         {/* Connectivity, Startup & Battery Panel */}
-        <div className="rounded-xl bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between gap-3">
+        <div className="rounded-md bg-slate-900 border border-slate-800 p-4 flex flex-col justify-between gap-3">
           <div className="space-y-2.5">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
               <Globe className="w-3.5 h-3.5 text-slate-400" />
               {t(language, "netBattery")}
             </div>
 
-            <div className="divide-y divide-slate-800 rounded-lg bg-slate-950 border border-slate-800 px-3 text-xs">
+            <div className="divide-y divide-slate-800 rounded-md bg-slate-950 border border-slate-800 px-3 text-xs">
               <div className="py-2 flex justify-between gap-2">
                 <span className="text-slate-400">Wi-Fi</span>
                 <span className="font-medium text-slate-200 truncate">

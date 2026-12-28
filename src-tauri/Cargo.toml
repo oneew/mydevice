@@ -1,12 +1,12 @@
 [package]
-name = "mydevice"
+name = "sandidesk"
 version = "3.2.0"
-description = "MyDevice — Lightweight Open-Source Windows System Monitor, Cleaner & Security Suite"
-authors = ["Mosyahi"]
+description = "SandiDesk - Meja Kerja Sandiman (Windows security workbench, fork of MyDevice)"
+authors = ["oneew", "Mosyahi (MyDevice upstream)"]
 edition = "2021"
 
 [lib]
-name = "mydevice_lib"
+name = "sandidesk_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -19,7 +19,6 @@ tauri-plugin-opener = "2"
 tauri-plugin-notification = "2"
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-single-instance = "2"
-tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

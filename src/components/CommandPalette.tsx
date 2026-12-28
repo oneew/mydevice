@@ -21,8 +21,12 @@ import {
   Lock,
   Package,
   FileSearch,
+  FileCheck2,
   EyeOff,
   Settings,
+  FolderOpen,
+  Usb,
+  Download,
 } from "lucide-react";
 import type { AppLanguage, NavTab } from "../types";
 
@@ -81,6 +85,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       { id: "nav_sec", label: en ? "Open Security Audit & Watchdog" : "Buka Audit Keamanan & Watchdog", category: "Security", keywords: "security defender audit watchdog threat startup", icon: ShieldCheck, run: () => onNavigate("security", "audit") },
       { id: "nav_dns", label: en ? "Open DNS Speed Switcher & Hosts Shield" : "Buka DNS Speed Switcher & Hosts Shield", category: "Security", keywords: "dns cloudflare adguard hosts hijack", icon: Globe, run: () => onNavigate("security", "dns") },
       { id: "nav_scan", label: en ? "Open File Scanner (VirusTotal)" : "Buka File Scanner (VirusTotal)", category: "Security", keywords: "virustotal vt hash sha256 blake3 scanner", icon: FileSearch, run: () => onNavigate("security", "scanner") },
+      { id: "nav_evidence", label: en ? "Open Evidence Pack (Case-Ready Report)" : "Buka Evidence Pack (Laporan Siap Kasus)", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "evidence bukti pack manifest sha256 redact case laporan", icon: FileCheck2, run: () => onNavigate("workbench", "evidence") },
+      { id: "nav_baseline", label: en ? "Open Baseline Snapshot & Drift Diff" : "Buka Baseline Snapshot & Drift Diff", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "baseline snapshot drift diff perubahan konfigurasi", icon: FileCheck2, run: () => onNavigate("workbench", "baseline") },
+      { id: "nav_audit", label: en ? "Open Audit Trail (Local Action Log)" : "Buka Audit Trail (Log Aksi Lokal)", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "audit trail log riwayat aksi jsonl csv", icon: FileCheck2, run: () => onNavigate("workbench", "audit") },
+      { id: "nav_hardening", label: en ? "Open Hardening Checklist" : "Buka Hardening Checklist", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "hardening checklist uac defender firewall bitlocker secure boot tpm smb rdp smartscreen", icon: FileCheck2, run: () => onNavigate("workbench", "hardening") },
+      { id: "nav_alert_rules", label: en ? "Open Custom Alert Rules" : "Buka Aturan Alert Kustom", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "alert rules cpu ram temp disk battery hosts startup port baseline drift notification", icon: FileCheck2, run: () => onNavigate("workbench", "alerts") },
+      { id: "nav_ioc", label: en ? "Open IOC Watchlist" : "Buka Watchlist IOC", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "ioc watchlist hash filename ip port indicator compromise csv json scan", icon: FileCheck2, run: () => onNavigate("workbench", "ioc") },
+      { id: "nav_folder", label: en ? "Open Folder Scan (Snapshot + Diff)" : "Buka Pindai Folder (Snapshot + Perubahan)", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "folder scan snapshot hash sha256 diff perubahan integritas berkas", icon: FolderOpen, run: () => onNavigate("workbench", "folder") },
+      { id: "nav_usb", label: en ? "Open USB Device History (Manual)" : "Buka Riwayat Perangkat USB (Manual)", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "usb history registry usbstor flashdisk perangkat riwayat", icon: Usb, run: () => onNavigate("workbench", "usb") },
+      { id: "nav_reports", label: en ? "Open Report Template, CSV Export & Backup" : "Buka Template Laporan, Ekspor CSV & Backup", category: en ? "Evidence & Baseline" : "Bukti & Baseline", keywords: "report template csv export process connections startup kop pdf backup restore", icon: Download, run: () => onNavigate("workbench", "reports") },
       { id: "nav_tools", label: en ? "Open Auto-Booster & Quick Actions" : "Buka Auto-Booster & Aksi Cepat", category: "System Tools", keywords: "auto booster game rules power plan quick action", icon: Wrench, run: () => onNavigate("tools", "booster") },
       { id: "nav_priv", label: en ? "Open Privacy Hardening Tweaker" : "Buka Privacy Hardening Tweaker", category: "System Tools", keywords: "privacy telemetry hardening windows", icon: EyeOff, run: () => onNavigate("tools", "privacy") },
       { id: "nav_help", label: en ? "Open Help, Guide & Tutorial" : "Buka Bantuan, Panduan & Tutorial", category: en ? "Navigation" : "Navigasi", keywords: "help tutorial faq guide shortcut github", icon: HelpCircle, run: () => onNavigate("help") },
@@ -146,11 +159,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center pt-20 p-4"
+      className="fixed inset-0 z-50 bg-black/60 flex items-start justify-center pt-20 p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden"
+        className="w-full max-w-xl rounded-lg bg-slate-900 border border-slate-700 shadow-md overflow-hidden"
       >
         <div className="flex items-center gap-2.5 px-4 py-3 border-b border-slate-800">
           <Search className="w-4 h-4 text-slate-400 shrink-0" />
@@ -186,7 +199,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   cmd.run();
                   onClose();
                 }}
-                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-left text-xs transition cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md text-left text-xs transition cursor-pointer ${
                   active
                     ? "bg-slate-800 text-slate-50 font-semibold"
                     : "text-slate-300 hover:bg-slate-800/50"

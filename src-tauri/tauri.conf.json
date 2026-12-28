@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "MyDevice",
+  "productName": "SandiDesk",
   "version": "3.2.0",
-  "identifier": "com.mosyahi.mydevice",
+  "identifier": "io.github.oneew.sandidesk",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "MyDevice — System Monitor, Cleaner & Security",
+        "title": "SandiDesk — Meja Kerja Sandiman",
         "width": 1340,
         "height": 860,
         "minWidth": 1024,
@@ -29,7 +29,6 @@
   },
   "bundle": {
     "active": true,
-    "createUpdaterArtifacts": true,
     "targets": "all",
     "icon": [
       "icons/32x32.png",
@@ -37,16 +36,5 @@
       "icons/128x128@2x.png",
       "icons/icon.ico"
     ]
-  },
-  "plugins": {
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY4MzlFNDlGMTczMEYzQzAKUldUQTh6QVhuK1E1K1BEZFQ0QUM0dEFMQVEwUkxja2w1dFJYQzd6dTJJZEkycWtOY0RhQXZxZHQK",
-      "endpoints": [
-        "https://github.com/mosyahi/mydevice/releases/latest/download/latest.json"
-      ],
-      "windows": {
-        "installMode": "passive"
-      }
-    }
   }
 }

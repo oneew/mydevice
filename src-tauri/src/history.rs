@@ -122,7 +122,7 @@ fn resolve_storage_path() -> PathBuf {
     let base = std::env::var("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(|_| std::env::temp_dir());
-    base.join("MyDevice").join("telemetry_24h.json")
+    base.join("SandiDesk").join("telemetry_24h.json")
 }
 
 #[cfg(test)]

@@ -335,11 +335,11 @@ pub fn clean_suspicious_hosts() -> Result<ActionResponse, String> {
         });
     }
 
-    // Create timestamped backup in %LOCALAPPDATA%\MyDevice\backups
+    // Create timestamped backup in %LOCALAPPDATA%\SandiDesk\backups
     let backup_dir = std::env::var("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(|_| std::env::temp_dir())
-        .join("MyDevice")
+        .join("SandiDesk")
         .join("backups");
     let _ = fs::create_dir_all(&backup_dir);
     let stamp = Local::now().format("%Y%m%d-%H%M%S").to_string();
@@ -358,7 +358,7 @@ pub fn clean_suspicious_hosts() -> Result<ActionResponse, String> {
     for (idx, line) in content.lines().enumerate() {
         let ln = idx + 1;
         if suspicious_lines.contains(&ln) {
-            new_lines.push(format!("# [MyDevice Hosts Shield {}] {}", stamp, line));
+            new_lines.push(format!("# [SandiDesk Hosts Shield {}] {}", stamp, line));
         } else {
             new_lines.push(line.to_string());
         }

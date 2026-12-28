@@ -811,6 +811,160 @@ fn is_startup_disabled_in_taskmgr(hive: winreg::HKEY, approved_subkey: &str, nam
     false
 }
 
+/// Ambil path executable dari command startup (mis. `"C:\Program Files\App\app.exe" --min`).
+pub(crate) fn startup_command_target(command: &str) -> Option<String> {
+    let c = command.trim();
+    if c.is_empty() {
+        return None;
+    }
+    let candidate = if let Some(rest) = c.strip_prefix('"') {
+        rest.split('"').next().unwrap_or("").to_string()
+    } else {
+        let lower = c.to_ascii_lowercase();
+        if let Some(idx) = lower.find(".exe") {
+            c[..idx + 4].to_string()
+        } else if let Some(idx) = lower.find(".lnk") {
+            c[..idx + 4].to_string()
+        } else {
+            c.split_whitespace().next().unwrap_or("").to_string()
+        }
+    };
+    let candidate = candidate.trim();
+    let candidate = candidate.strip_prefix(r"\\?\").unwrap_or(candidate).to_string();
+    let bytes = candidate.as_bytes();
+    let looks_like_path = (bytes.len() > 3
+        && bytes[1] == b':'
+        && (bytes[2] == b'\\' || bytes[2] == b'/'))
+        || candidate.starts_with('%');
+    if looks_like_path {
+        Some(candidate)
+    } else {
+        None
+    }
+}
+
+fn publisher_cn_from_subject(subject: &str) -> String {
+    for part in subject.split(',') {
+        let p = part.trim();
+        if let Some(rest) = p.strip_prefix("CN=") {
+            let name = rest.trim().trim_matches('"');
+            if !name.is_empty() {
+                return crate::paths::one_line(name, 80);
+            }
+        }
+    }
+    String::new()
+}
+
+type StartupSig = (String, String); // (signature_status, publisher)
+
+fn startup_sig_cache() -> &'static Mutex<HashMap<String, StartupSig>> {
+    static CACHE: std::sync::OnceLock<Mutex<HashMap<String, StartupSig>>> = std::sync::OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+#[cfg(windows)]
+fn query_startup_signatures(candidates: &[String]) -> HashMap<String, StartupSig> {
+    let mut map: HashMap<String, StartupSig> = HashMap::new();
+    if candidates.is_empty() {
+        return map;
+    }
+    let Ok(payload) = serde_json::to_string(candidates) else {
+        return map;
+    };
+    let script = r#"
+$ErrorActionPreference = 'SilentlyContinue'
+$paths = $__md_payload | ConvertFrom-Json
+try { $ws = New-Object -ComObject WScript.Shell } catch { $ws = $null }
+foreach ($raw in $paths) {
+    $p = [Environment]::ExpandEnvironmentVariables([string]$raw)
+    if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { continue }
+    if ($ws -and $p.ToLowerInvariant().EndsWith('.lnk')) {
+        try {
+            $t = $ws.CreateShortcut($p).TargetPath
+            if ($t -and (Test-Path -LiteralPath $t -PathType Leaf)) { $p = $t }
+        } catch {}
+    }
+    $s = Get-AuthenticodeSignature -LiteralPath $p -ErrorAction SilentlyContinue
+    if ($s) {
+        $subj = ''
+        if ($s.SignerCertificate) { $subj = [string]$s.SignerCertificate.Subject }
+        Write-Output (([string]$raw) + "`t" + $s.Status.ToString() + "`t" + $subj)
+    }
+}
+"#;
+    let Ok(out) = run_hidden_powershell_with_stdin(script, &payload) else {
+        return map;
+    };
+    for line in out.lines() {
+        let mut parts = line.splitn(3, '\t');
+        let Some(raw) = parts.next() else { continue };
+        let status = parts.next().unwrap_or("Unknown").trim();
+        let subject = parts.next().unwrap_or("").trim();
+        let status = if status.is_empty() { "Unknown" } else { status };
+        map.insert(
+            raw.trim().to_ascii_lowercase(),
+            (status.to_string(), publisher_cn_from_subject(subject)),
+        );
+    }
+    map
+}
+
+#[cfg(not(windows))]
+fn query_startup_signatures(_candidates: &[String]) -> HashMap<String, StartupSig> {
+    HashMap::new()
+}
+
+fn apply_startup_signatures(items: &mut [StartupItem]) {
+    let mut candidates: Vec<String> = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
+    for it in items.iter() {
+        if let Some(p) = startup_command_target(&it.command) {
+            if seen.insert(p.to_ascii_lowercase()) {
+                candidates.push(p);
+            }
+        }
+    }
+    let mut missing: Vec<String> = Vec::new();
+    if let Ok(cache) = startup_sig_cache().lock() {
+        for p in &candidates {
+            if !cache.contains_key(&p.to_ascii_lowercase()) {
+                missing.push(p.clone());
+            }
+        }
+    }
+    if !missing.is_empty() {
+        missing.truncate(80);
+        let fetched = query_startup_signatures(&missing);
+        if let Ok(mut cache) = startup_sig_cache().lock() {
+            for p in &missing {
+                let key = p.to_ascii_lowercase();
+                let entry = fetched
+                    .get(&key)
+                    .cloned()
+                    .unwrap_or_else(|| ("Unavailable".to_string(), String::new()));
+                cache.insert(key, entry);
+            }
+            if cache.len() > 500 {
+                cache.clear();
+            }
+        }
+    }
+    let guard = startup_sig_cache().lock().ok();
+    for it in items.iter_mut() {
+        if let Some(p) = startup_command_target(&it.command) {
+            let key = p.to_ascii_lowercase();
+            if let Some((st, pub_name)) = guard.as_ref().and_then(|c| c.get(&key)) {
+                it.signature_status = st.clone();
+                it.publisher = pub_name.clone();
+                continue;
+            }
+        }
+        it.signature_status = "Unavailable".to_string();
+        it.publisher.clear();
+    }
+}
+
 pub fn list_startup_items() -> Vec<StartupItem> {
     let mut items: Vec<StartupItem> = Vec::new();
     let is_admin = check_is_admin();
@@ -847,9 +1001,7 @@ pub fn list_startup_items() -> Vec<StartupItem> {
         for (hive, subkey, approved_key, loc_label, scope, can_delete) in reg_sources {
             if let Ok(key) = RegKey::predef(hive).open_subkey(subkey) {
                 for (name, val) in key.enum_values().flatten() {
-                    if is_startup_disabled_in_taskmgr(hive, approved_key, &name) {
-                        continue;
-                    }
+                    let enabled = !is_startup_disabled_in_taskmgr(hive, approved_key, &name);
                     let cmd = val.to_string();
                     let (impact, impact_reason) = estimate_startup_impact(&name, &cmd);
                     let id = format!("REG|{}|{}|{}", scope, subkey, name);
@@ -862,6 +1014,9 @@ pub fn list_startup_items() -> Vec<StartupItem> {
                         can_delete,
                         impact,
                         impact_reason,
+                        enabled,
+                        signature_status: String::new(),
+                        publisher: String::new(),
                     });
                 }
             }
@@ -891,21 +1046,25 @@ pub fn list_startup_items() -> Vec<StartupItem> {
                     if fname.eq_ignore_ascii_case("desktop.ini") {
                         continue;
                     }
-                    #[cfg(windows)]
-                    {
-                        let hive = if scope == "User Folder" {
-                            HKEY_CURRENT_USER
-                        } else {
-                            HKEY_LOCAL_MACHINE
-                        };
-                        if is_startup_disabled_in_taskmgr(
-                            hive,
-                            "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\StartupFolder",
-                            &fname,
-                        ) {
-                            continue;
+                    let enabled = {
+                        #[cfg(windows)]
+                        {
+                            let hive = if scope == "User Folder" {
+                                HKEY_CURRENT_USER
+                            } else {
+                                HKEY_LOCAL_MACHINE
+                            };
+                            !is_startup_disabled_in_taskmgr(
+                                hive,
+                                "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\StartupFolder",
+                                &fname,
+                            )
                         }
-                    }
+                        #[cfg(not(windows))]
+                        {
+                            true
+                        }
+                    };
                     let full = path.to_string_lossy().to_string();
                     let (impact, impact_reason) = estimate_startup_impact(&fname, &full);
                     items.push(StartupItem {
@@ -917,11 +1076,16 @@ pub fn list_startup_items() -> Vec<StartupItem> {
                         can_delete,
                         impact,
                         impact_reason,
+                        enabled,
+                        signature_status: String::new(),
+                        publisher: String::new(),
                     });
                 }
             }
         }
     }
+
+    apply_startup_signatures(&mut items);
 
     items.sort_by(|a, b| {
         let rank = |s: &str| match s {
@@ -929,8 +1093,9 @@ pub fn list_startup_items() -> Vec<StartupItem> {
             "Medium" => 1,
             _ => 2,
         };
-        rank(&a.impact)
-            .cmp(&rank(&b.impact))
+        b.enabled
+            .cmp(&a.enabled)
+            .then_with(|| rank(&a.impact).cmp(&rank(&b.impact)))
             .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
     });
     items
@@ -1187,6 +1352,7 @@ pub fn list_network_connections(state: &Mutex<MonitorState>) -> Result<Vec<Netwo
                 state: state_str,
                 pid,
                 process_name: proc_name,
+                ioc_matches: Vec::new(),
             });
         } else if cols[0] == "UDP" && cols.len() >= 4 {
             let (l_host, l_port) = split_host_port(cols[1]);
@@ -1205,6 +1371,7 @@ pub fn list_network_connections(state: &Mutex<MonitorState>) -> Result<Vec<Netwo
                 state: "LISTEN/OPEN".into(),
                 pid,
                 process_name: proc_name,
+                ioc_matches: Vec::new(),
             });
         }
     }
@@ -1468,6 +1635,7 @@ foreach ($raw in $__md_lines) {
                 format!("Tanda tangan digital tidak valid ({})", sig)
             });
         }
+        reasons.extend(crate::ioc::match_path_reasons(&exe));
 
         if !reasons.is_empty() {
             let risk_level = if (lower.contains("\\temp\\") || lower.contains("\\public\\"))
@@ -1995,6 +2163,7 @@ if ($p.Length -gt 0) {
         };
 
         let virustotal_url = format!("https://www.virustotal.com/gui/file/{}", sha256);
+        let ioc_matches = crate::ioc::match_file_reasons(&sha256, &file_name);
 
         Ok(FileSecurityReport {
             path: path_clone,
@@ -2007,6 +2176,7 @@ if ($p.Length -gt 0) {
             signature_status,
             signer,
             virustotal_url,
+            ioc_matches,
             vt_result: None,
         })
     })
@@ -2126,7 +2296,7 @@ if ($p.Length -gt 0) {
 
 pub fn list_firewall_blocks() -> Result<Vec<FirewallRuleItem>, String> {
     let script = r#"
-$rules = Get-NetFirewallRule -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'MyDevice Block - *' } | ForEach-Object {
+$rules = Get-NetFirewallRule -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'SandiDesk Block - *' } | ForEach-Object {
     $af = $_ | Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue
     [PSCustomObject]@{
         displayName = [string]$_.DisplayName
@@ -2227,8 +2397,8 @@ $h = if ($__md_lines.Count -ge 2) { $__md_lines[1].Trim() } else { '' }
 if ($p.Length -eq 0) { throw "Path kosong" }
 $name = [System.IO.Path]::GetFileName($p)
 $suffix = if ($h.Length -gt 0) { " [$h]" } else { '' }
-$ruleOut = "MyDevice Block - $name$suffix (Outbound)"
-$ruleIn  = "MyDevice Block - $name$suffix (Inbound)"
+$ruleOut = "SandiDesk Block - $name$suffix (Outbound)"
+$ruleIn  = "SandiDesk Block - $name$suffix (Inbound)"
 Get-NetFirewallRule -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq $ruleOut -or $_.DisplayName -eq $ruleIn } | Remove-NetFirewallRule -ErrorAction SilentlyContinue | Out-Null
 New-NetFirewallRule -DisplayName $ruleOut -Direction Outbound -Program $p -Action Block -Profile Any -ErrorAction Stop | Out-Null
 New-NetFirewallRule -DisplayName $ruleIn  -Direction Inbound  -Program $p -Action Block -Profile Any -ErrorAction Stop | Out-Null
@@ -2254,10 +2424,10 @@ pub fn unblock_app_firewall(display_name: &str) -> Result<String, String> {
         .into());
     }
     let trimmed = display_name.trim();
-    if !trimmed.starts_with("MyDevice Block - ") {
+    if !trimmed.starts_with("SandiDesk Block - ") {
         return Err(tr(
-            "Hanya rule yang dibuat oleh MyDevice yang dapat dihapus dari sini.",
-            "Only firewall rules created by MyDevice can be removed here.",
+            "Hanya rule yang dibuat oleh SandiDesk yang dapat dihapus dari sini.",
+            "Only firewall rules created by SandiDesk can be removed here.",
         )
         .into());
     }
@@ -2442,6 +2612,29 @@ Antarmuka: 192.168.1.10 --- 0xc
         assert_eq!(devs.len(), 1);
         assert_eq!(devs[0].ip, "192.168.1.1");
         assert_eq!(devs[0].interface_ip, "192.168.1.10");
+    }
+
+    #[test]
+    fn parses_startup_command_targets() {
+        assert_eq!(
+            startup_command_target("\"C:\\Program Files\\App\\app.exe\" --minimized"),
+            Some("C:\\Program Files\\App\\app.exe".to_string())
+        );
+        assert_eq!(
+            startup_command_target("C:\\Tools\\agent.exe /silent"),
+            Some("C:\\Tools\\agent.exe".to_string())
+        );
+        assert_eq!(
+            startup_command_target("%APPDATA%\\App\\app.exe"),
+            Some("%APPDATA%\\App\\app.exe".to_string())
+        );
+        assert_eq!(startup_command_target("rundll32.exe foo.dll,Bar"), None);
+        assert_eq!(startup_command_target(""), None);
+        assert_eq!(
+            publisher_cn_from_subject("CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond"),
+            "Microsoft Corporation"
+        );
+        assert_eq!(publisher_cn_from_subject(""), "");
     }
 
     #[test]

@@ -4,7 +4,7 @@
 
 use crate::i18n::{is_en, tr};
 
-const VT_CRED_TARGET: &str = "MyDevice:virustotal_api_key";
+const VT_CRED_TARGET: &str = "SandiDesk:virustotal_api_key";
 const MAX_SECRET_BYTES: usize = 512;
 
 fn validate_secret(raw: &str) -> Result<String, String> {
@@ -81,7 +81,7 @@ mod imp {
 
     pub fn write_generic_secret(target: &str, secret: &str) -> Result<(), u32> {
         let mut target_w = to_wide_null(target);
-        let mut user_w = to_wide_null("MyDevice");
+        let mut user_w = to_wide_null("SandiDesk");
         let mut blob = secret.as_bytes().to_vec();
 
         let cred = CredentialW {
@@ -237,7 +237,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn roundtrips_credential_in_windows_credential_manager() {
-        let target = format!("MyDevice:test_cred_{}", std::process::id());
+        let target = format!("SandiDesk:test_cred_{}", std::process::id());
         let secret = "vt-test-secret-0123456789abcdef";
 
         let _ = imp::delete_generic_secret(&target);

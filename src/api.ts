@@ -5,8 +5,16 @@ import type {
   ActionResponse,
   ActiveShieldConfig,
   ActiveShieldScanResult,
+  AlertHistoryEntry,
+  AlertRule,
+  AlertRulesConfig,
   AppBandwidthEntry,
   AppLanguage,
+  AuditLogReport,
+  BackupExportResult,
+  BackupRestoreResult,
+  BaselineDiffReport,
+  BaselineSummary,
   BatteryHealthReport,
   CleanResult,
   CleanerCategory,
@@ -16,14 +24,26 @@ import type {
   DiskHealthInfo,
   DnsStatusReport,
   DuplicateScanResult,
+  EvidenceOptions,
+  EvidencePackResult,
+  EvidencePackSummary,
+  IncidentReportResult,
   FileLockReport,
   FileSecurityReport,
   FirewallRuleItem,
+  FolderDiffReport,
+  FolderSnapshot,
+  FolderSnapshotSummary,
   GithubCommunityStats,
+  HardeningFixResult,
+  HardeningReport,
   HardwareSpec,
   HistoryPoint,
   HostsReport,
   InstalledApp,
+  IocImportResult,
+  IocScanReport,
+  IocWatchlist,
   LanDevice,
   NetworkConnection,
   NetworkDiagnostics,
@@ -34,6 +54,7 @@ import type {
   ProcessEntry,
   RamHealthReport,
   RamTrimResult,
+  ReportTemplate,
   ScheduledTaskItem,
   SecurityAuditReport,
   StabilityHealthReport,
@@ -45,6 +66,7 @@ import type {
   ThermalGpuHealthReport,
   TrayIconMode,
   UpdateCheckResult,
+  UsbHistoryReport,
   WakeLockReport,
   WidgetRuntimeConfig,
   WingetUpgradeList,
@@ -150,6 +172,95 @@ export const api = {
   sendNotification: (title: string, body: string) =>
     invoke<void>("send_desktop_notification", { title, body }),
 
+  // Fase 2 — Workbench: Evidence Pack (F1), Baseline & Drift (F2), Audit Trail (F3)
+  generateEvidencePack: (options: EvidenceOptions) =>
+    invoke<EvidencePackResult>("generate_evidence_pack", { options }),
+  listEvidencePacks: () => invoke<EvidencePackSummary[]>("list_evidence_packs"),
+  listBaselines: () => invoke<BaselineSummary[]>("list_baselines"),
+  createBaseline: (label?: string) =>
+    invoke<BaselineSummary>("create_baseline", { label: label?.trim() ? label : null }),
+  deleteBaseline: (id: string) => invoke<string>("delete_baseline", { id }),
+  diffBaseline: (id: string, targetId?: string | null) =>
+    invoke<BaselineDiffReport>("diff_baseline", {
+      id,
+      targetId: targetId?.trim() ? targetId : null,
+    }),
+  exportBaselineDiff: (id: string, targetId: string | null, format: "html" | "json") =>
+    invoke<string>("export_baseline_diff", { id, targetId, format }),
+  getAuditTrail: (params?: {
+    month?: string;
+    search?: string;
+    action?: string;
+    limit?: number;
+  }) =>
+    invoke<AuditLogReport>("get_audit_trail", {
+      month: params?.month?.trim() ? params.month : null,
+      search: params?.search?.trim() ? params.search : null,
+      action: params?.action?.trim() ? params.action : null,
+      limit: params?.limit ?? null,
+    }),
+  exportAuditTrail: (
+    params: { month?: string; search?: string; action?: string },
+    format: "csv" | "json"
+  ) =>
+    invoke<string>("export_audit_trail", {
+      month: params.month?.trim() ? params.month : null,
+      search: params.search?.trim() ? params.search : null,
+      action: params.action?.trim() ? params.action : null,
+      format,
+    }),
+
+  // Fase 3 - F4 Hardening Checklist
+  runHardeningChecklist: () => invoke<HardeningReport>("run_hardening_checklist"),
+  fixHardeningItem: (id: string) => invoke<HardeningFixResult>("fix_hardening_item", { id }),
+  revertHardeningItem: (id: string) =>
+    invoke<HardeningFixResult>("revert_hardening_item", { id }),
+  saveHardeningReference: (text: string) =>
+    invoke<string>("save_hardening_reference", { text }),
+
+  // Fase 3 - F5 Custom Alert Rules
+  getAlertRules: () => invoke<AlertRulesConfig>("get_alert_rules"),
+  getAlertPresets: () => invoke<AlertRule[]>("get_alert_presets"),
+  saveAlertRules: (config: AlertRulesConfig) =>
+    invoke<AlertRulesConfig>("save_alert_rules", { config }),
+
+  // Fase 3 - F6 IOC Watchlist Lokal
+  getIocWatchlist: () => invoke<IocWatchlist>("get_ioc_watchlist"),
+  importIocFile: (path: string) => invoke<IocImportResult>("import_ioc_file", { path }),
+  removeIocEntry: (id: string) => invoke<IocWatchlist>("remove_ioc_entry", { id }),
+  clearIocWatchlist: () => invoke<string>("clear_ioc_watchlist"),
+  scanIocWatchlist: () => invoke<IocScanReport>("scan_ioc_watchlist"),
+
+  // Fase 3 - F7 Template Laporan & CSV
+  getReportTemplate: () => invoke<ReportTemplate>("get_report_template"),
+  saveReportTemplate: (template: ReportTemplate) =>
+    invoke<ReportTemplate>("save_report_template", { template }),
+  exportProcessesCsv: () => invoke<string>("export_processes_csv"),
+  exportConnectionsCsv: () => invoke<string>("export_connections_csv"),
+  exportStartupCsv: () => invoke<string>("export_startup_csv"),
+
+  // R8 - Scan Folder (Snapshot + Diff)
+  scanFolderSnapshot: (path: string) => invoke<FolderSnapshot>("scan_folder_snapshot", { path }),
+  listFolderSnapshots: () => invoke<FolderSnapshotSummary[]>("list_folder_snapshots"),
+  diffFolderSnapshot: (id: string) => invoke<FolderDiffReport>("diff_folder_snapshot", { id }),
+  deleteFolderSnapshot: (id: string) => invoke<void>("delete_folder_snapshot", { id }),
+
+  // R9 - Riwayat Alert (Notification Center)
+  getAlertHistory: (limit?: number) =>
+    invoke<AlertHistoryEntry[]>("get_alert_history", { limit: limit ?? null }),
+  clearAlertHistory: () => invoke<void>("clear_alert_history"),
+
+  // R10 - Backup & Restore data SandiDesk
+  exportAppBackup: () => invoke<BackupExportResult>("export_app_backup"),
+  restoreAppBackup: (path: string) => invoke<BackupRestoreResult>("restore_app_backup", { path }),
+
+  // R11 - Riwayat Perangkat USB (manual, read-only)
+  scanUsbHistory: () => invoke<UsbHistoryReport>("scan_usb_history"),
+
+  // F8 - Incident Report gabungan (Evidence Pack + Audit Trail + Hardening + Baseline Diff)
+  generateIncidentReport: (options: EvidenceOptions) =>
+    invoke<IncidentReportResult>("generate_incident_report", { options }),
+
   pickFolder: async (defaultPath?: string, title?: string): Promise<string | null> => {
     const resolvedTitle =
       title ?? (document.documentElement.lang === "en" ? "Select Folder" : "Pilih Folder");
@@ -162,7 +273,7 @@ export const api = {
     return typeof selected === "string" ? selected : null;
   },
 
-  pickFile: async (title?: string): Promise<string | null> => {
+  pickFile: async (title?: string, extensions?: string[]): Promise<string | null> => {
     const resolvedTitle =
       title ??
       (document.documentElement.lang === "en" ? "Select File to Scan" : "Pilih File untuk Dipindai");
@@ -170,6 +281,14 @@ export const api = {
       directory: false,
       multiple: false,
       title: resolvedTitle,
+      filters: extensions?.length
+        ? [
+            {
+              name: extensions.map((e) => e.toUpperCase()).join(" / "),
+              extensions,
+            },
+          ]
+        : undefined,
     });
     return typeof selected === "string" ? selected : null;
   },

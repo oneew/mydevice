@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { api } from "../api";
 import type {
-  AccentTheme,
   AppSettings,
   StartupPageTab,
   SystemSnapshot,
@@ -42,13 +41,6 @@ interface SettingsPageProps {
   onToggleWidget: () => void;
   onToast: (type: "success" | "error" | "info", text: string) => void;
 }
-
-const ACCENT_OPTIONS: { id: AccentTheme; label: string; hex: string }[] = [
-  { id: "cyan", label: "Ocean Blue", hex: "#3b82f6" },
-  { id: "emerald", label: "Emerald", hex: "#10b981" },
-  { id: "amber", label: "Amber", hex: "#f59e0b" },
-  { id: "violet", label: "Violet", hex: "#6366f1" },
-];
 
 const WIDGET_STYLE_OPTIONS: {
   id: WidgetStyle;
@@ -280,7 +272,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       return (
         <div
           style={panelStyle}
-          className="rounded-full border px-4 py-2 flex items-center gap-3.5 text-xs font-mono shadow-lg max-w-full overflow-hidden"
+          className="rounded-full border px-4 py-2 flex items-center gap-3.5 text-xs font-mono shadow-sm max-w-full overflow-hidden"
         >
           <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
           {m.cpu && (
@@ -311,7 +303,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
     if (settings.widgetStyle === "gamer") {
       return (
-        <div style={panelStyle} className="w-full max-w-[348px] rounded-xl border p-3.5 shadow-xl space-y-2.5">
+        <div style={panelStyle} className="w-full max-w-[348px] rounded-md border p-3.5 shadow-md space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold tracking-wide text-cyan-300 flex items-center gap-1.5">
               <Flame className="w-3.5 h-3.5" /> GAMER HUD
@@ -320,19 +312,19 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </div>
           <div className="grid grid-cols-3 gap-2 text-center">
             {m.cpu && (
-              <div className="rounded-lg bg-slate-950/60 border border-slate-800 py-1.5 px-2">
+              <div className="rounded-md bg-slate-950/60 border border-slate-800 py-1.5 px-2">
                 <div className="text-[9px] text-slate-400">CPU</div>
                 <div className="text-sm font-bold text-cyan-300 tabular-nums">{pvCpu}</div>
               </div>
             )}
             {m.gpu && (
-              <div className="rounded-lg bg-slate-950/60 border border-slate-800 py-1.5 px-2">
+              <div className="rounded-md bg-slate-950/60 border border-slate-800 py-1.5 px-2">
                 <div className="text-[9px] text-slate-400">GPU</div>
                 <div className="text-sm font-bold text-violet-300 tabular-nums">{pvGpu}</div>
               </div>
             )}
             {m.ram && (
-              <div className="rounded-lg bg-slate-950/60 border border-slate-800 py-1.5 px-2">
+              <div className="rounded-md bg-slate-950/60 border border-slate-800 py-1.5 px-2">
                 <div className="text-[9px] text-slate-400">RAM</div>
                 <div className="text-sm font-bold text-emerald-400 tabular-nums">{pvRam}</div>
               </div>
@@ -370,7 +362,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
     if (settings.widgetStyle === "power") {
       return (
-        <div style={panelStyle} className="w-full max-w-[320px] rounded-xl border p-3.5 shadow-xl space-y-2.5">
+        <div style={panelStyle} className="w-full max-w-[320px] rounded-md border p-3.5 shadow-md space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5" /> POWER &amp; THERMAL
@@ -378,11 +370,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <span className="text-[10px] font-mono text-slate-300">{pvBat}</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-2">
+            <div className="rounded-md bg-slate-950/60 border border-slate-800 p-2">
               <div className="text-[9px] text-slate-400">{en ? "Power Draw" : "Daya Watt"}</div>
               <div className="text-sm font-bold text-amber-300 tabular-nums">12.4 W</div>
             </div>
-            <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-2">
+            <div className="rounded-md bg-slate-950/60 border border-slate-800 p-2">
               <div className="text-[9px] text-slate-400">{en ? "Primary Temp" : "Suhu Utama"}</div>
               <div className="text-sm font-bold text-cyan-300 tabular-nums">{pvTemp}</div>
             </div>
@@ -396,35 +388,35 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     }
 
     return (
-      <div style={panelStyle} className="w-full max-w-[326px] rounded-xl border p-3.5 shadow-xl space-y-2.5">
+      <div style={panelStyle} className="w-full max-w-[326px] rounded-md border p-3.5 shadow-md space-y-2.5">
         <div className="flex items-center justify-between text-[11px] font-semibold text-slate-200">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            {snapshot?.hostname || "MyDevice"}
+            {snapshot?.hostname || "SandiDesk"}
           </span>
           {m.bat && <span className="font-mono text-[10px] text-emerald-400">{pvBat}</span>}
         </div>
         <div className="grid grid-cols-2 gap-2">
           {m.cpu && (
-            <div className="rounded-lg bg-slate-950/60 border border-slate-800 px-2.5 py-1.5">
+            <div className="rounded-md bg-slate-950/60 border border-slate-800 px-2.5 py-1.5">
               <div className="text-[9px] text-slate-400">CPU</div>
               <div className="text-sm font-bold text-slate-100 tabular-nums">{pvCpu}</div>
             </div>
           )}
           {m.ram && (
-            <div className="rounded-lg bg-slate-950/60 border border-slate-800 px-2.5 py-1.5">
+            <div className="rounded-md bg-slate-950/60 border border-slate-800 px-2.5 py-1.5">
               <div className="text-[9px] text-slate-400">RAM</div>
               <div className="text-sm font-bold text-slate-100 tabular-nums">{pvRam}</div>
             </div>
           )}
           {m.gpu && (
-            <div className="rounded-lg bg-slate-950/60 border border-slate-800 px-2.5 py-1.5">
+            <div className="rounded-md bg-slate-950/60 border border-slate-800 px-2.5 py-1.5">
               <div className="text-[9px] text-slate-400">GPU</div>
               <div className="text-sm font-bold text-slate-100 tabular-nums">{pvGpu}</div>
             </div>
           )}
           {m.temp && (
-            <div className="rounded-lg bg-slate-950/60 border border-slate-800 px-2.5 py-1.5">
+            <div className="rounded-md bg-slate-950/60 border border-slate-800 px-2.5 py-1.5">
               <div className="text-[9px] text-slate-400">Temp</div>
               <div className="text-sm font-bold text-amber-300 tabular-nums">{pvTemp}</div>
             </div>
@@ -445,7 +437,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-50">
+          <h1 className="text-[17px] font-semibold text-slate-50">
             {en ? "Application Settings" : "Pengaturan Aplikasi"}
           </h1>
           <p className="text-xs text-slate-400 mt-0.5">
@@ -466,7 +458,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-semibold transition cursor-pointer ${
                 active
                   ? "bg-slate-800 text-slate-50 border border-slate-700"
                   : "text-slate-400 hover:text-slate-100 hover:bg-slate-900 border border-transparent"
@@ -482,12 +474,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* TAB 1: GENERAL & APPEARANCE */}
       {activeTab === "general" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
             <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
               <Sun className="w-4 h-4 text-amber-400" />
-              {en ? "Theme & Accent Color" : "Tema & Warna Aksen"}
+              {en ? "Theme" : "Tema"}
             </h2>
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+            <div className="flex items-center justify-between gap-3 rounded-md bg-slate-950/70 border border-slate-800 p-3.5">
               <div>
                 <p className="text-xs font-semibold text-slate-100">
                   {en ? "Light Mode" : "Mode Terang (Light Mode)"}
@@ -502,31 +494,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              {ACCENT_OPTIONS.map((opt) => {
-                const selected = settings.theme === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => onChange((prev) => ({ ...prev, theme: opt.id }))}
-                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
-                      selected
-                        ? "bg-slate-800 border-slate-500 text-slate-50"
-                        : "bg-slate-950/70 border-slate-800 text-slate-300 hover:bg-slate-800/50"
-                    }`}
-                  >
-                    <span
-                      className="w-4 h-4 rounded-full shrink-0 border border-white/20"
-                      style={{ backgroundColor: opt.hex }}
-                    />
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+            <div className="flex items-center justify-between gap-3 rounded-md bg-slate-950/70 border border-slate-800 p-3.5">
               <div>
                 <p className="text-xs font-semibold text-slate-100">
                   {en ? "Interface Language" : "Bahasa Antarmuka"}
@@ -535,7 +503,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   {en ? "Applies to UI, tray menu, and backend messages." : "Berlaku untuk UI, menu tray, dan pesan sistem."}
                 </p>
               </div>
-              <div className="flex rounded-lg bg-slate-900 border border-slate-700 p-0.5 text-xs font-semibold">
+              <div className="flex rounded-md bg-slate-900 border border-slate-700 p-0.5 text-xs font-semibold">
                 {(["id", "en"] as const).map((lng) => (
                   <button
                     key={lng}
@@ -554,13 +522,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
           </div>
 
-          <div className="rounded-2xl bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
             <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
               <LayoutGrid className="w-4 h-4 text-cyan-400" />
               {en ? "Display & Startup Preferences" : "Preferensi Tampilan & Awal"}
             </h2>
 
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5 space-y-1.5">
+            <div className="rounded-md bg-slate-950/70 border border-slate-800 p-3.5 space-y-1.5">
               <label className="text-xs font-semibold text-slate-100 block">
                 {en ? "Default Startup Page" : "Halaman Awal Saat Dibuka"}
               </label>
@@ -572,18 +540,19 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     defaultStartupPage: e.target.value as StartupPageTab,
                   }))
                 }
-                className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none"
+                className="w-full rounded-md bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none"
               >
                 <option value="dashboard">Overview (Dashboard)</option>
                 <option value="processes">Processes</option>
                 <option value="health">Hardware Health</option>
                 <option value="storage">Storage &amp; Clean</option>
                 <option value="security">Security</option>
+                <option value="workbench">{en ? "Evidence & Baseline" : "Bukti & Baseline"}</option>
                 <option value="tools">System Tools</option>
               </select>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+            <div className="flex items-center justify-between gap-3 rounded-md bg-slate-950/70 border border-slate-800 p-3.5">
               <div>
                 <p className="text-xs font-semibold text-slate-100">
                   {en ? "Temperature Unit" : "Satuan Suhu"}
@@ -592,7 +561,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   {en ? "Used on Dashboard, Health, and Widget." : "Dipakai di Dashboard, Health, dan Widget."}
                 </p>
               </div>
-              <div className="flex rounded-lg bg-slate-900 border border-slate-700 p-0.5 text-xs font-semibold">
+              <div className="flex rounded-md bg-slate-900 border border-slate-700 p-0.5 text-xs font-semibold">
                 {(["C", "F"] as TempUnit[]).map((u) => (
                   <button
                     key={u}
@@ -610,7 +579,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+            <div className="flex items-center justify-between gap-3 rounded-md bg-slate-950/70 border border-slate-800 p-3.5">
               <div>
                 <p className="text-xs font-semibold text-slate-100">
                   {en ? "Compact Dashboard Mode" : "Mode Dashboard Ringkas"}
@@ -625,7 +594,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+            <div className="flex items-center justify-between gap-3 rounded-md bg-slate-950/70 border border-slate-800 p-3.5">
               <div className="flex items-start gap-2.5">
                 <EyeOff className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
                 <div>
@@ -653,13 +622,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* TAB 2: STARTUP & TRAY */}
       {activeTab === "startup" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
             <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
               <Power className="w-4 h-4 text-emerald-400" />
               {en ? "Startup & Window Behavior" : "Startup & Perilaku Jendela"}
             </h2>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+            <div className="flex items-center justify-between gap-3 rounded-md bg-slate-950/70 border border-slate-800 p-3.5">
               <div>
                 <p className="text-xs font-semibold text-slate-100">
                   {en ? "Start with Windows" : "Jalankan Otomatis Saat Windows Menyala"}
@@ -673,7 +642,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               <ToggleSwitch checked={autostart} disabled={savingAuto} onToggle={handleToggleAutostart} />
             </div>
 
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5 space-y-2">
+            <div className="rounded-md bg-slate-950/70 border border-slate-800 p-3.5 space-y-2">
               <p className="text-xs font-semibold text-slate-100">
                 {en ? "Close Button (X) Action" : "Aksi Tombol Tutup (X)"}
               </p>
@@ -681,7 +650,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onChange((prev) => ({ ...prev, closeToTray: true }))}
-                  className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition ${
+                  className={`px-3 py-2 rounded-md border text-xs font-semibold cursor-pointer transition ${
                     settings.closeToTray
                       ? "bg-cyan-500/15 border-cyan-500/45 text-cyan-300"
                       : "bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200"
@@ -692,7 +661,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onChange((prev) => ({ ...prev, closeToTray: false }))}
-                  className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition ${
+                  className={`px-3 py-2 rounded-md border text-xs font-semibold cursor-pointer transition ${
                     !settings.closeToTray
                       ? "bg-rose-500/15 border-rose-500/45 text-rose-300"
                       : "bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200"
@@ -703,7 +672,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+            <div className="flex items-center justify-between gap-3 rounded-md bg-slate-950/70 border border-slate-800 p-3.5">
               <div>
                 <p className="text-xs font-semibold text-slate-100">
                   {en ? "Auto Eco Mode on Low Battery (<20%)" : "Otomatis Power Saver Saat Baterai <20%"}
@@ -723,14 +692,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
           </div>
 
-          <div className="rounded-2xl bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
             <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
               <Gauge className="w-4 h-4 text-cyan-400" />
               {en ? "System Tray Icon Mode" : "Mode Ikon System Tray"}
             </h2>
             <p className="text-xs text-slate-400">
               {en
-                ? "Choose what MyDevice displays live on your Windows taskbar tray."
+                ? "Choose what SandiDesk displays live on your Windows taskbar tray."
                 : "Pilih indikator live yang ditampilkan di pojok taskbar Windows."}
             </p>
             <div className="grid grid-cols-3 gap-2">
@@ -751,7 +720,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                       trayTempIcon: opt.id !== "logo",
                     }))
                   }
-                  className={`py-2.5 px-3 rounded-xl border text-xs font-semibold cursor-pointer transition ${
+                  className={`py-2.5 px-3 rounded-md border text-xs font-semibold cursor-pointer transition ${
                     settings.trayIconMode === opt.id
                       ? "bg-cyan-500/15 border-cyan-500/45 text-cyan-300"
                       : "bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200"
@@ -762,7 +731,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               ))}
             </div>
 
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 space-y-2.5">
+            <div className="rounded-md bg-slate-950/70 border border-slate-800 p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-100">
                 <Keyboard className="w-4 h-4 text-slate-400" />
                 {en ? "Keyboard Shortcuts" : "Pintasan Keyboard"}
@@ -775,7 +744,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-400">
-                  {en ? "Show / Hide MyDevice" : "Tampilkan / Sembunyikan MyDevice"}
+                  {en ? "Show / Hide SandiDesk" : "Tampilkan / Sembunyikan SandiDesk"}
                 </span>
                 <kbd className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] text-slate-200">
                   Ctrl+Shift+M
@@ -790,7 +759,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {activeTab === "widget" && (
         <div className="space-y-4">
           {/* Live Interactive Preview */}
-          <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 border border-slate-800/90 p-5 space-y-3">
+          <div className="rounded-md bg-slate-900 border border-slate-800/90 p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-bold text-slate-100">
@@ -805,7 +774,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               <button
                 type="button"
                 onClick={handleToggleWidgetClick}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-white cursor-pointer"
                 style={{ backgroundColor: "var(--accent-hex)" }}
               >
                 <PictureInPicture2 className="w-3.5 h-3.5" />
@@ -819,7 +788,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               </button>
             </div>
             <div
-              className={`rounded-xl border border-slate-800/80 min-h-[150px] p-5 flex items-center justify-center ${
+              className={`rounded-md border border-slate-800/80 min-h-[150px] p-5 flex items-center justify-center ${
                 settings.lightMode
                   ? "bg-[radial-gradient(circle_at_top,#e2e8f0_0%,#cbd5e1_100%)]"
                   : "bg-[radial-gradient(circle_at_top,#1e293b_0%,#020617_75%)]"
@@ -831,7 +800,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Style Preset Cards */}
-            <div className="rounded-2xl bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
               <h3 className="text-sm font-bold text-slate-100">
                 {en ? "HUD Style Preset" : "Pilih Gaya Widget HUD"}
               </h3>
@@ -843,7 +812,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                       key={opt.id}
                       type="button"
                       onClick={() => onChange((prev) => ({ ...prev, widgetStyle: opt.id }))}
-                      className={`text-left rounded-xl border p-3 transition cursor-pointer ${
+                      className={`text-left rounded-md border p-3 transition cursor-pointer ${
                         selected
                           ? "bg-cyan-500/12 border-cyan-500/50 text-slate-50"
                           : "bg-slate-950/70 border-slate-800 text-slate-300 hover:bg-slate-800/50"
@@ -865,7 +834,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
 
             {/* Opacity, Metrics & Behavior */}
-            <div className="rounded-2xl bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs">
                   <span className="font-semibold text-slate-100">
@@ -900,7 +869,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                         key={key}
                         type="button"
                         onClick={() => handleToggleMetric(key)}
-                        className={`px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer transition ${
+                        className={`px-2.5 py-1 rounded-md border text-xs font-semibold cursor-pointer transition ${
                           active
                             ? "bg-cyan-500/15 border-cyan-500/45 text-cyan-300"
                             : "bg-slate-950/70 border-slate-800 text-slate-500 hover:text-slate-300"
@@ -964,12 +933,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* TAB 4: MONITORING & ALERTS */}
       {activeTab === "alerts" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
             <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
               <Cpu className="w-4 h-4 text-cyan-400" />
               {en ? "Telemetry & Watchdog" : "Telemetri & Watchdog"}
             </h2>
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5 space-y-1.5">
+            <div className="rounded-md bg-slate-950/70 border border-slate-800 p-3.5 space-y-1.5">
               <label className="text-xs font-semibold text-slate-100 block">
                 {en ? "Polling Interval" : "Interval Pembaruan Data"}
               </label>
@@ -978,7 +947,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 onChange={(e) =>
                   onChange((prev) => ({ ...prev, pollIntervalMs: Number(e.target.value) || 1500 }))
                 }
-                className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none"
+                className="w-full rounded-md bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none"
               >
                 <option value={1000}>1.0s ({en ? "Fast" : "Cepat"})</option>
                 <option value={1500}>1.5s ({en ? "Recommended" : "Rekomendasi"})</option>
@@ -987,7 +956,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+            <div className="flex items-center justify-between gap-3 rounded-md bg-slate-950/70 border border-slate-800 p-3.5">
               <div>
                 <p className="text-xs font-semibold text-slate-100">
                   {en ? "Smart Desktop Alerts" : "Notifikasi Smart Alerts"}
@@ -1004,7 +973,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+            <div className="flex items-center justify-between gap-3 rounded-md bg-slate-950/70 border border-slate-800 p-3.5">
               <div className="flex items-start gap-2.5">
                 <Shield className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
                 <div>
@@ -1029,7 +998,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               onClick={() =>
                 api
                   .sendNotification(
-                    "MyDevice",
+                    "SandiDesk",
                     en
                       ? "Smart Alerts desktop notifications are working normally."
                       : "Notifikasi Smart Alerts berjalan normal."
@@ -1048,13 +1017,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </button>
           </div>
 
-          <div className="rounded-2xl bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
             <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
               <Bell className="w-4 h-4 text-amber-400" />
               {en ? "Alert Thresholds" : "Batas Peringatan (Threshold)"}
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-              <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <label className="rounded-md bg-slate-950/70 border border-slate-800 p-3">
                 <span className="text-[10px] text-slate-400 block">CPU &gt; (%)</span>
                 <input
                   type="number"
@@ -1066,7 +1035,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   className="w-full mt-1 bg-transparent font-mono font-bold text-slate-100 focus:outline-none"
                 />
               </label>
-              <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <label className="rounded-md bg-slate-950/70 border border-slate-800 p-3">
                 <span className="text-[10px] text-slate-400 block">RAM &gt; (%)</span>
                 <input
                   type="number"
@@ -1078,7 +1047,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   className="w-full mt-1 bg-transparent font-mono font-bold text-slate-100 focus:outline-none"
                 />
               </label>
-              <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <label className="rounded-md bg-slate-950/70 border border-slate-800 p-3">
                 <span className="text-[10px] text-slate-400 block">Disk C: &lt; (GB)</span>
                 <input
                   type="number"
@@ -1092,7 +1061,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   className="w-full mt-1 bg-transparent font-mono font-bold text-slate-100 focus:outline-none"
                 />
               </label>
-              <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <label className="rounded-md bg-slate-950/70 border border-slate-800 p-3">
                 <span className="text-[10px] text-slate-400 block">
                   {en ? "Temp > (°C)" : "Suhu > (°C)"}
                 </span>
@@ -1113,7 +1082,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   </span>
                 )}
               </label>
-              <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <label className="rounded-md bg-slate-950/70 border border-slate-800 p-3">
                 <span className="text-[10px] text-slate-400 block">
                   {en ? "Battery < (%)" : "Baterai < (%)"}
                 </span>
@@ -1137,7 +1106,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* TAB 5: AUTO-CLEAN & DATA */}
       {activeTab === "data" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
                 <Sparkles className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
@@ -1161,7 +1130,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 text-xs">
-              <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <label className="rounded-md bg-slate-950/70 border border-slate-800 p-3">
                 <span className="text-[10px] text-slate-400 block">
                   {en ? "Interval (days)" : "Interval (hari)"}
                 </span>
@@ -1180,7 +1149,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   <option value={14}>{en ? "Bi-weekly (14 days)" : "Tiap 14 hari"}</option>
                 </select>
               </label>
-              <label className="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+              <label className="rounded-md bg-slate-950/70 border border-slate-800 p-3">
                 <span className="text-[10px] text-slate-400 block">
                   {en ? "If C: free < (GB)" : "Jika C: kosong < (GB)"}
                 </span>
@@ -1225,27 +1194,27 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
           </div>
 
-          <div className="rounded-2xl bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
             <h2 className="text-sm font-bold text-slate-100 flex items-center gap-2">
               <RotateCcw className="w-4 h-4 text-cyan-400" />
               {en ? "App Preferences" : "Preferensi Aplikasi"}
             </h2>
             <p className="text-xs text-slate-400 leading-relaxed">
               {en
-                ? "This only resets MyDevice display and alert preferences (theme, language, widget style, thresholds). Your Windows files, apps, and saved API keys are never touched."
-                : "Opsi ini hanya mengembalikan pengaturan tampilan & alert milik MyDevice (tema, bahasa, gaya widget, batas notifikasi). File Windows, aplikasi lain, dan API key kamu tetap aman tidak tersentuh."}
+                ? "This only resets SandiDesk display and alert preferences (theme, language, widget style, thresholds). Your Windows files, apps, and saved API keys are never touched."
+                : "Opsi ini hanya mengembalikan pengaturan tampilan & alert milik SandiDesk (tema, bahasa, gaya widget, batas notifikasi). File Windows, aplikasi lain, dan API key kamu tetap aman tidak tersentuh."}
             </p>
 
             {confirmReset ? (
-              <div className="rounded-xl bg-rose-500/10 border border-rose-500/35 p-3 flex items-center justify-between gap-2 text-xs">
+              <div className="rounded-md bg-rose-500/10 border border-rose-500/35 p-3 flex items-center justify-between gap-2 text-xs">
                 <span className="text-rose-300 font-medium">
-                  {en ? "Reset MyDevice preferences to defaults?" : "Kembalikan preferensi MyDevice ke bawaan?"}
+                  {en ? "Reset SandiDesk preferences to defaults?" : "Kembalikan preferensi SandiDesk ke bawaan?"}
                 </span>
                 <div className="flex gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => setConfirmReset(false)}
-                    className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 cursor-pointer"
                   >
                     {en ? "Cancel" : "Batal"}
                   </button>
@@ -1255,7 +1224,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                       onResetDefaults();
                       setConfirmReset(false);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-semibold cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-rose-600 text-white font-semibold cursor-pointer"
                   >
                     Reset
                   </button>
@@ -1265,7 +1234,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-md bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4 text-slate-400" />
                 {en ? "Reset App Preferences" : "Kembalikan Pengaturan Bawaan"}

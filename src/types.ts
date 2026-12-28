@@ -178,6 +178,9 @@ export interface StartupItem {
   canDelete: boolean;
   impact: "High" | "Medium" | "Low";
   impactReason: string;
+  enabled: boolean;
+  signatureStatus: string;
+  publisher: string;
 }
 
 export interface NetworkConnection {
@@ -189,6 +192,7 @@ export interface NetworkConnection {
   state: string;
   pid: number;
   processName: string;
+  iocMatches: string[];
 }
 
 export interface SuspiciousProcess {
@@ -260,6 +264,7 @@ export interface FileSecurityReport {
   signatureStatus: string;
   signer: string;
   virustotalUrl: string;
+  iocMatches: string[];
   vtResult: VirusTotalSummary | null;
 }
 
@@ -605,6 +610,7 @@ export type NavTab =
   | "health"
   | "storage"
   | "security"
+  | "workbench"
   | "tools"
   | "help"
   | "settings";
@@ -615,6 +621,7 @@ export type StartupPageTab =
   | "health"
   | "storage"
   | "security"
+  | "workbench"
   | "tools";
 
 export type AccentTheme = "cyan" | "emerald" | "amber" | "violet";
@@ -821,4 +828,390 @@ export interface WakeLockReport {
   elapsedMs: number;
   message: string;
   entries: WakeLockEntry[];
+}
+
+// ---------------------------------------------------------------------------
+// Fase 2 — Workbench: Evidence Pack (F1), Baseline & Drift (F2), Audit Trail (F3)
+// ---------------------------------------------------------------------------
+
+export interface AuditEntry {
+  ts: string;
+  action: string;
+  target: string;
+  paramsSummary: string;
+  result: string;
+  elevated: boolean;
+  appVersion: string;
+}
+
+export interface AuditLogReport {
+  selectedMonth: string;
+  availableMonths: string[];
+  entries: AuditEntry[];
+  totalMatched: number;
+  returned: number;
+  truncated: boolean;
+  malformedLines: number;
+  actions: string[];
+  filePath: string;
+}
+
+export interface BaselineCounts {
+  startup: number;
+  scheduledTasks: number;
+  hostsEntries: number;
+  listeningPorts: number;
+  firewallRules: number;
+  installedApps: number;
+  privacyTweaks: number;
+  securityChecks: number;
+}
+
+export interface BaselineSummary {
+  id: string;
+  label: string;
+  createdAt: string;
+  hostname: string;
+  appVersion: string;
+  sizeBytes: number;
+  counts: BaselineCounts;
+  failedCategories: string[];
+  warnings: string[];
+}
+
+export interface DiffItem {
+  key: string;
+  summary: string;
+}
+
+export interface ChangedItem {
+  key: string;
+  summary: string;
+  before: string;
+  after: string;
+}
+
+export interface CategoryDiff {
+  key: string;
+  added: DiffItem[];
+  removed: DiffItem[];
+  changed: ChangedItem[];
+  skipped: boolean;
+  note: string;
+}
+
+export interface BaselineDiffReport {
+  baselineId: string;
+  baselineLabel: string;
+  baselineCreatedAt: string;
+  baselineHostname: string;
+  targetId: string;
+  targetLabel: string;
+  targetCreatedAt: string;
+  targetHostname: string;
+  comparedToCurrent: boolean;
+  generatedAt: string;
+  hasDrift: boolean;
+  totalAdded: number;
+  totalRemoved: number;
+  totalChanged: number;
+  skippedCategories: number;
+  warnings: string[];
+  categories: CategoryDiff[];
+}
+
+export interface RedactionOptions {
+  hostname: boolean;
+  username: boolean;
+  serial: boolean;
+  ipMac: boolean;
+}
+
+export interface EvidenceOptions {
+  caseRef: string;
+  examiner: string;
+  organization: string;
+  notes: string;
+  redact: RedactionOptions;
+}
+
+export interface EvidencePackResult {
+  packId: string;
+  directory: string;
+  reportPath: string;
+  dataPath: string;
+  manifestPath: string;
+  checksumPath: string;
+  manifestSha256: string;
+  totalBytes: number;
+  redactedFields: string[];
+  warnings: string[];
+}
+
+export interface EvidencePackSummary {
+  packId: string;
+  generatedAt: string;
+  caseRef: string;
+  examiner: string;
+  organization: string;
+  directory: string;
+  manifestSha256: string;
+  sizeBytes: number;
+  redactedFields: string[];
+}
+
+// ---------------------------------------------------------------------------
+// Fase 3 - F4 Hardening Checklist, F5 Custom Alert Rules, F6 IOC Watchlist, F7 Template & CSV
+// ---------------------------------------------------------------------------
+
+export type WorkbenchTab =
+  | "evidence"
+  | "baseline"
+  | "audit"
+  | "hardening"
+  | "alerts"
+  | "ioc"
+  | "folder"
+  | "usb"
+  | "reports";
+
+export interface HardeningCounts {
+  ok: number;
+  recommend: number;
+  fail: number;
+  unknown: number;
+}
+
+export interface HardeningItem {
+  id: string;
+  category: string;
+  title: string;
+  description: string;
+  status: "ok" | "recommend" | "fail" | "unknown";
+  current: string;
+  recommendation: string;
+  fixable: boolean;
+  revertible: boolean;
+  reference: string;
+}
+
+export interface HardeningReport {
+  schema: number;
+  generatedAt: string;
+  score: number;
+  isAdmin: boolean;
+  counts: HardeningCounts;
+  policyReference: string;
+  items: HardeningItem[];
+  warnings: string[];
+}
+
+export interface HardeningFixResult {
+  itemId: string;
+  changed: boolean;
+  message: string;
+  revertible: boolean;
+}
+
+export interface AlertActions {
+  toast: boolean;
+  audit: boolean;
+  notify: boolean;
+  sound: boolean;
+}
+
+export type AlertRuleKind =
+  | "cpu"
+  | "ram"
+  | "temp"
+  | "diskFreeGb"
+  | "battery"
+  | "processFromTemp"
+  | "newListeningPort"
+  | "hostsChanged"
+  | "startupChanged"
+  | "baselineDrift";
+
+export interface AlertRule {
+  id: string;
+  name: string;
+  enabled: boolean;
+  kind: AlertRuleKind;
+  threshold: number | null;
+  durationSecs: number;
+  cooldownSecs: number;
+  actions: AlertActions;
+}
+
+export interface AlertRulesConfig {
+  schema: number;
+  enabled: boolean;
+  rules: AlertRule[];
+}
+
+export interface AlertEvent {
+  ruleId: string;
+  ruleName: string;
+  kind: string;
+  severity: string;
+  message: string;
+  ts: string;
+  toast: boolean;
+  sound: boolean;
+}
+
+export interface IocEntry {
+  id: string;
+  sha256: string;
+  filename: string;
+  port: number | null;
+  remoteIp: string;
+  note: string;
+  source: string;
+  addedAt: string;
+}
+
+export interface IocWatchlist {
+  schema: number;
+  updatedAt: string;
+  entries: IocEntry[];
+}
+
+export interface IocImportResult {
+  added: number;
+  updated: number;
+  skipped: number;
+  total: number;
+  warnings: string[];
+}
+
+export interface IocMatch {
+  kind: string;
+  value: string;
+  note: string;
+  target: string;
+}
+
+export interface IocScanReport {
+  scannedAt: string;
+  processesScanned: number;
+  connectionsScanned: number;
+  entries: number;
+  matches: IocMatch[];
+  warnings: string[];
+}
+
+export interface ReportTemplate {
+  organization: string;
+  unit: string;
+  examiner: string;
+  reference: string;
+  footerNote: string;
+}
+
+export interface AlertHistoryEntry {
+  ts: string;
+  ruleId: string;
+  ruleName: string;
+  kind: string;
+  severity: string;
+  message: string;
+}
+
+export interface FolderFileEntry {
+  relPath: string;
+  size: number;
+  modified: number;
+  sha256: string;
+}
+
+export interface FolderSnapshotSummary {
+  id: string;
+  path: string;
+  label: string;
+  scannedAt: string;
+  fileCount: number;
+  totalBytes: number;
+  hashed: number;
+  skippedLarge: number;
+  skippedUnreadable: number;
+  truncated: boolean;
+}
+
+export interface FolderSnapshot extends FolderSnapshotSummary {
+  durationMs: number;
+  files: FolderFileEntry[];
+}
+
+export interface FolderChange {
+  relPath: string;
+  beforeSha256: string;
+  afterSha256: string;
+  sizeBefore: number;
+  sizeAfter: number;
+}
+
+export interface FolderDiffReport {
+  snapshotId: string;
+  path: string;
+  label: string;
+  comparedAt: string;
+  filesScanned: number;
+  added: FolderChange[];
+  modified: FolderChange[];
+  removed: FolderChange[];
+  unchanged: number;
+  warnings: string[];
+}
+
+export interface BackupExportResult {
+  path: string;
+  fileCount: number;
+  totalBytes: number;
+  createdAt: string;
+}
+
+export interface BackupRestoreResult {
+  restored: number;
+  skipped: number;
+  warnings: string[];
+  safetyBackupPath: string | null;
+}
+
+export interface UsbDevice {
+  id: string;
+  name: string;
+  vendor: string;
+  product: string;
+  serial: string;
+  class: string;
+}
+
+export interface UsbHistoryReport {
+  schema: number;
+  scannedAt: string;
+  devices: UsbDevice[];
+  exportedPath: string;
+  warnings: string[];
+}
+
+export interface IncidentReportResult {
+  reportId: string;
+  directory: string;
+  htmlPath: string;
+  jsonPath: string;
+  manifestPath: string;
+  checksumPath: string;
+  manifestSha256: string;
+  totalBytes: number;
+  evidencePackId: string;
+  evidenceDirectory: string;
+  hardeningScore: number | null;
+  securityScore: number | null;
+  baselineId: string | null;
+  baselineHasDrift: boolean;
+  baselineTotalChanges: number;
+  auditCount: number;
+  redactedFields: string[];
+  warnings: string[];
 }

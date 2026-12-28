@@ -2,13 +2,12 @@ import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 
 import { getVersion } from "@tauri-apps/api/app";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { relaunch } from "@tauri-apps/plugin-process";
-import { check, type Update } from "@tauri-apps/plugin-updater";
 import { Sparkles, X } from "lucide-react";
 import { api } from "./api";
 import type {
   ActiveShieldConfig,
   ActiveShieldMeta,
+  AlertEvent,
   AlertHistoryItem,
   AppSettings,
   AutoBoosterConfig,
@@ -21,7 +20,6 @@ import { Titlebar } from "./components/Titlebar";
 import { Sidebar } from "./components/Sidebar";
 import { ToastContainer } from "./components/Toast";
 import { WhatsNewModal } from "./components/WhatsNewModal";
-import { SaweriaPromptModal } from "./components/SaweriaPromptModal";
 import { DashboardPage } from "./pages/DashboardPage";
 import { formatBytes, formatTemp } from "./utils/format";
 
@@ -34,6 +32,9 @@ const StoragePage = lazy(() =>
 );
 const SecurityPage = lazy(() =>
   import("./pages/SecurityPage").then((m) => ({ default: m.SecurityPage }))
+);
+const EvidencePage = lazy(() =>
+  import("./pages/EvidencePage").then((m) => ({ default: m.EvidencePage }))
 );
 const ToolsPage = lazy(() =>
   import("./pages/ToolsPage").then((m) => ({ default: m.ToolsPage }))
@@ -181,6 +182,9 @@ export default function App() {
   const [healthTab, setHealthTab] = useState<"battery" | "ssd" | "ram" | "thermal" | "stability" | "specs">("battery");
   const [storageSubTab, setStorageSubTab] = useState<"cleaner" | "analyzer" | "duplicates" | "devjunk" | "locks" | "apps">("cleaner");
   const [securitySubTab, setSecuritySubTab] = useState<"audit" | "watchdog" | "firewall" | "dns" | "lan" | "threats" | "privacy" | "startup" | "network" | "events" | "scanner">("audit");
+  const [workbenchSubTab, setWorkbenchSubTab] = useState<
+    "evidence" | "baseline" | "audit" | "hardening" | "alerts" | "ioc" | "folder" | "usb" | "reports"
+  >("evidence");
   const [toolsSubTab, setToolsSubTab] = useState<"booster" | "privacy">("booster");
 
   const handleNavigate = useCallback((tab: NavTab, subTab?: string) => {
@@ -191,6 +195,10 @@ export default function App() {
       setStorageSubTab(subTab as "cleaner" | "analyzer" | "duplicates" | "devjunk" | "locks" | "apps");
     } else if (tab === "security" && subTab) {
       setSecuritySubTab(subTab as "audit" | "watchdog" | "firewall" | "dns" | "lan" | "threats" | "privacy" | "startup" | "network" | "events" | "scanner");
+    } else if (tab === "workbench" && subTab) {
+      setWorkbenchSubTab(
+        subTab as "evidence" | "baseline" | "audit" | "hardening" | "alerts" | "ioc" | "folder" | "usb" | "reports"
+      );
     } else if (tab === "tools" && subTab) {
       setToolsSubTab(subTab as "booster" | "privacy");
     }
@@ -264,22 +272,11 @@ export default function App() {
   });
   const [shieldScanning, setShieldScanning] = useState(false);
 
-  // Official Tauri v2 Auto-Updater state
-  const pendingUpdateRef = useRef<Update | null>(null);
-  const [updateAvailableVersion, setUpdateAvailableVersion] = useState<string | null>(null);
-  const [updateStage, setUpdateStage] = useState<
-    "idle" | "available" | "downloading" | "installing"
-  >("idle");
-  const [updateProgressPct, setUpdateProgressPct] = useState(0);
-
   // Post-Update "What's New" Banner & Modal state
   const [appVersion, setAppVersion] = useState("3.2.0");
   const [postUpdateNotes, setPostUpdateNotes] = useState("");
   const [showPostUpdateBanner, setShowPostUpdateBanner] = useState(false);
   const [showWhatsNewModal, setShowWhatsNewModal] = useState(false);
-
-  // Occasional Saweria Support Prompt state
-  const [showSaweriaPrompt, setShowSaweriaPrompt] = useState(false);
 
   const toastIdRef = useRef(1);
   const watchdogIdRef = useRef(1);
@@ -481,6 +478,52 @@ export default function App() {
     }, 4500);
   }, []);
 
+  useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | null = null;
+    const beep = () => {
+      try {
+        const Ctx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.04;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+        osc.onended = () => {
+          void ctx.close();
+        };
+      } catch {
+        // ignore: sound is best-effort
+      }
+    };
+    listen<AlertEvent>("mydevice://custom-alert", (event) => {
+      if (disposed) return;
+      const p = event.payload;
+      if (!p) return;
+      if (p.toast !== false) {
+        pushToast("info", `${p.ruleName}: ${p.message}`);
+      }
+      if (p.sound) beep();
+    })
+      .then((fn) => {
+        if (disposed) fn();
+        else unlisten = fn;
+      })
+      .catch(() => {});
+    return () => {
+      disposed = true;
+      if (unlisten) unlisten();
+    };
+  }, [pushToast]);
+
   const dismissToast = useCallback((id: number) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
@@ -495,57 +538,9 @@ export default function App() {
     }
   }, [appVersion]);
 
-  const handleTriggerUpdate = useCallback(async () => {
-    const upd = pendingUpdateRef.current;
-    if (!upd || updateStage === "downloading" || updateStage === "installing") return;
-    const isEn = settingsRef.current.language === "en";
-    setUpdateStage("downloading");
-    setUpdateProgressPct(0);
-    let totalBytes = 0;
-    let downloadedBytes = 0;
-    try {
-      try {
-        localStorage.setItem(
-          "mydevice_post_update_v1",
-          JSON.stringify({
-            version: upd.version,
-            notes: upd.body || "",
-            updatedAt: Date.now(),
-          })
-        );
-      } catch {
-        // ignore
-      }
-      await upd.downloadAndInstall((event) => {
-        if (event.event === "Started") {
-          totalBytes = event.data.contentLength ?? 0;
-          downloadedBytes = 0;
-          setUpdateProgressPct(0);
-        } else if (event.event === "Progress") {
-          downloadedBytes += event.data.chunkLength;
-          if (totalBytes > 0) {
-            setUpdateProgressPct(Math.min(100, Math.round((downloadedBytes / totalBytes) * 100)));
-          }
-        } else if (event.event === "Finished") {
-          setUpdateProgressPct(100);
-          setUpdateStage("installing");
-        }
-      });
-      setUpdateStage("installing");
-      await relaunch();
-    } catch (e) {
-      setUpdateStage("available");
-      pushToast(
-        "error",
-        isEn ? `Auto-update failed: ${String(e)}` : `Gagal mengunduh/memasang update: ${String(e)}`
-      );
-    }
-  }, [updateStage, pushToast]);
-
-  // Post-Update "What's New" detection + occasional Saweria support prompt
+  // Post-Update "What's New" detection
   useEffect(() => {
     let active = true;
-    let saweriaTimer: number | null = null;
 
     getVersion()
       .then((ver) => {
@@ -573,89 +568,14 @@ export default function App() {
       })
       .catch(() => {});
 
-    // Track opens & show respectful Saweria popup at most once every 30 days after 5+ opens
-    try {
-      const key = "mydevice_saweria_prompt_v1";
-      const raw = localStorage.getItem(key);
-      const data = raw
-        ? (JSON.parse(raw) as { openCount?: number; lastShownAt?: number; dismissedForever?: boolean })
-        : {};
-      const nextCount = (data.openCount ?? 0) + 1;
-      localStorage.setItem(
-        key,
-        JSON.stringify({
-          openCount: nextCount,
-          lastShownAt: data.lastShownAt ?? 0,
-          dismissedForever: Boolean(data.dismissedForever),
-        })
-      );
-      const thirtyDays = 30 * 24 * 60 * 60 * 1000;
-      const eligible =
-        !data.dismissedForever &&
-        nextCount >= 5 &&
-        (!data.lastShownAt || Date.now() - data.lastShownAt >= thirtyDays);
-      if (eligible) {
-        saweriaTimer = window.setTimeout(() => {
-          if (!active) return;
-          if (activeBoostAppRef.current) return;
-          setShowSaweriaPrompt(true);
-          try {
-            localStorage.setItem(
-              key,
-              JSON.stringify({
-                openCount: nextCount,
-                lastShownAt: Date.now(),
-                dismissedForever: false,
-              })
-            );
-          } catch {
-            // ignore
-          }
-        }, 25000);
-      }
-    } catch {
-      // ignore
-    }
-
     return () => {
       active = false;
-      if (saweriaTimer != null) window.clearTimeout(saweriaTimer);
     };
   }, []);
 
-  // Signed Tauri v2 Auto-Updater background check (6s after startup, then every 6 hours)
-  useEffect(() => {
-    let active = true;
-    const checkForUpdates = async () => {
-      try {
-        const upd = await check();
-        if (!active) return;
-        if (upd) {
-          pendingUpdateRef.current = upd;
-          setUpdateAvailableVersion(upd.version);
-          setUpdateStage((prev) => (prev === "idle" ? "available" : prev));
-          const isEn = settingsRef.current.language === "en";
-          pushAlertHistory(
-            "info",
-            "system",
-            isEn ? `Update Available: v${upd.version}` : `Pembaruan Tersedia: v${upd.version}`,
-            isEn
-              ? "Click 'Restart to Update' in the Titlebar to install and restart automatically."
-              : "Klik 'Restart untuk Update' di Titlebar untuk memasang dan restart otomatis."
-          );
-        }
-      } catch {
-        // Offline, dev build, or endpoint unavailable — fail silently
-      }
-    };
-    const startTimer = window.setTimeout(checkForUpdates, 6000);
-    const intervalTimer = window.setInterval(checkForUpdates, 6 * 60 * 60 * 1000);
-    return () => {
-      active = false;
-      window.clearTimeout(startTimer);
-      window.clearInterval(intervalTimer);
-    };
-  }, [pushAlertHistory]);
+  // Fork SandiDesk: auto-updater upstream dinonaktifkan (rilis fork dikelola manual).
+  // Effect lama yang memanggil `check()` ke endpoint upstream dihapus agar tidak pernah
+  // menimpa fork dengan rilis upstream.
 
   const fireSmartAlert = useCallback(
     (key: string, title: string, body: string) => {
@@ -987,8 +907,9 @@ export default function App() {
           const startupKeys = new Set(startups.map((s) => `${s.name}|${s.command}`));
           if (knownStartupsRef.current !== null) {
             for (const s of startups) {
-              // Ignore MyDevice's own Auto-Start entry so toggling Auto-Start never false-alerts
-              if (s.name.trim().toLowerCase() === "mydevice") continue;
+              // Ignore SandiDesk's own Auto-Start entry so toggling Auto-Start never false-alerts
+              const ownName = s.name.trim().toLowerCase();
+              if (ownName === "sandidesk" || ownName === "mydevice") continue;
               const k = `${s.name}|${s.command}`;
               if (!knownStartupsRef.current.has(k)) {
                 const title = isEn
@@ -1119,7 +1040,7 @@ export default function App() {
               ? `Auto-Booster activated for ${displayLabel}!`
               : `Auto-Booster aktif otomatis untuk ${displayLabel}!`;
             pushToast("success", msg);
-            api.sendNotification("MyDevice Auto-Booster", msg).catch(() => {});
+            api.sendNotification("SandiDesk Auto-Booster", msg).catch(() => {});
           }
         } else if (activeBoostAppRef.current) {
           // 2 consecutive misses (~12s grace period) avoids flickering during game launcher handoff
@@ -1284,7 +1205,7 @@ export default function App() {
             : `Auto-Clean${reason ? ` (${reason})` : ""}: ${formatBytes(res.freedBytes)} dibebaskan (${res.deletedFiles} file)`;
         pushToast("success", label);
         if (reason) {
-          api.sendNotification("MyDevice Auto-Clean", label).catch(() => {});
+          api.sendNotification("SandiDesk Auto-Clean", label).catch(() => {});
         }
       } catch (e) {
         if (!reason) pushToast("error", String(e));
@@ -1352,15 +1273,11 @@ export default function App() {
         onMarkAlertsRead={() => setAlertHistory((prev) => prev.map((a) => ({ ...a, read: true })))}
         onClearAlerts={() => setAlertHistory([])}
         onOpenActiveShield={() => handleNavigate("security", "watchdog")}
-        updateAvailableVersion={updateAvailableVersion}
-        updateStage={updateStage}
-        updateProgressPct={updateProgressPct}
-        onTriggerUpdate={handleTriggerUpdate}
         onOpenCommandPalette={() => setShowPalette(true)}
       />
 
       {showPostUpdateBanner && (
-        <div className="shrink-0 px-4 py-1.5 bg-gradient-to-r from-cyan-500/15 via-slate-900 to-emerald-500/15 border-b border-cyan-500/30 flex items-center justify-between gap-3 text-xs">
+        <div className="shrink-0 px-4 py-1.5 bg-slate-900 border-b border-cyan-500/40 flex items-center justify-between gap-3 text-xs">
           <button
             type="button"
             onClick={() => setShowWhatsNewModal(true)}
@@ -1369,8 +1286,8 @@ export default function App() {
             <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
             <span className="truncate">
               {settings.language === "en"
-                ? `MyDevice has been updated to v${appVersion} — Click to see what's new →`
-                : `MyDevice berhasil diperbarui ke v${appVersion} — Klik untuk melihat pembaruan terbaru →`}
+                ? `SandiDesk has been updated to v${appVersion} — Click to see what's new →`
+                : `SandiDesk berhasil diperbarui ke v${appVersion} — Klik untuk melihat pembaruan terbaru →`}
             </span>
           </button>
           <button
@@ -1485,6 +1402,13 @@ export default function App() {
                   onToast={pushToast}
                 />
               )}
+              {activeTab === "workbench" && (
+                <EvidencePage
+                  language={settings.language}
+                  initialTab={workbenchSubTab}
+                  onToast={pushToast}
+                />
+              )}
               {activeTab === "tools" && (
                 <ToolsPage
                   initialTab={toolsSubTab}
@@ -1573,30 +1497,6 @@ export default function App() {
         onClose={() => {
           setShowWhatsNewModal(false);
           dismissPostUpdateBanner();
-        }}
-      />
-
-      <SaweriaPromptModal
-        open={showSaweriaPrompt && !focusMode && !showWhatsNewModal && !showPalette && !showDiagnose}
-        language={settings.language}
-        onLater={() => setShowSaweriaPrompt(false)}
-        onNever={() => {
-          setShowSaweriaPrompt(false);
-          try {
-            const key = "mydevice_saweria_prompt_v1";
-            const raw = localStorage.getItem(key);
-            const data = raw ? JSON.parse(raw) : {};
-            localStorage.setItem(
-              key,
-              JSON.stringify({
-                ...data,
-                dismissedForever: true,
-                lastShownAt: Date.now(),
-              })
-            );
-          } catch {
-            // ignore
-          }
         }}
       />
 
