@@ -327,6 +327,10 @@ export interface DiskHealthInfo {
   unsafeShutdowns?: number | null;
   mediaErrors?: number | null;
   trimEnabled?: boolean | null;
+  // USB ADS (Alternate Data Streams) scan results — quick, time-budgeted,
+  // surface-level only. Marked PARTIAL if scan could not complete within budget.
+  ads_threats?: string[];
+  ads_scan_status?: string | null;
 }
 
 export interface PowerPlanInfo {

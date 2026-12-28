@@ -1414,6 +1414,15 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   </div>
                 )}
 
+                {d.ads_scan_status.map((status) => (
+                  <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3 flex items-start gap-2 text-xs">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span className="font-semibold text-slate-300">
+                      {en ? "ADS Scan" : "Pemindaian ADS"}: {status}
+                    </span>
+                  </div>
+                ))}
+
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
                   <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3">
                     <p className="text-[11px] text-slate-400">{en ? "Temperature" : "Suhu"}</p>

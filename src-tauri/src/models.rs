@@ -503,6 +503,10 @@ pub struct DiskHealthInfo {
     pub media_errors: Option<u64>,
     #[serde(default)]
     pub trim_enabled: Option<bool>,
+    #[serde(default)]
+    pub ads_threats: Option<Vec<String>>,
+    #[serde(default)]
+    pub ads_scan_status: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
