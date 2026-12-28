@@ -1,6 +1,6 @@
 # 05 - Roadmap
 
-Status per 27 Desember 2026 (diperbarui setelah Fase 3.5 di-commit `1703747`). Centang saat selesai; tambahkan catatan tanggal.
+Status per 28 Desember 2026 (diperbarui setelah polish rilis `694567f`, palet warna `042ca41`, dan build installer NSIS/MSI). Centang saat selesai; tambahkan catatan tanggal.
 
 ## Fase 0 - Fondasi (? selesai 26 Des 2026)
 
@@ -16,12 +16,12 @@ Status per 27 Desember 2026 (diperbarui setelah Fase 3.5 di-commit `1703747`). C
 - [x] `npm install` (0 vulnerability)
 - [x] `npm run build` (tsc + vite) sukses
 - [x] `cd src-tauri; cargo check --all-targets` sukses (1m 30s)
-- [x] `cargo test --lib` sukses - **56 passed, 0 failed** (1m 16s; 73 setelah Fase 2; 97 setelah Fase 3; 109 setelah Fase 3.5)
+- [x] `cargo test --lib` sukses - **56 passed, 0 failed** (1m 16s; 73 setelah Fase 2; 97 setelah Fase 3; 109 setelah Fase 3.5; 112 setelah polish + Incident Report)
 - [x] **Refactor UI native console** (branch `refactor/ui-native-console`, commit `4fbb189`) - lihat `AI-HANDOFF.md`
 - [x] `npm run tauri dev` - aplikasi jalan, window utama terbuka & dashboard memuat data live (26 Des 2026); screenshot: `%LOCALAPPDATA%\Temp\opencode\ui-dark.png`
 - [x] Putuskan & catat di ADR: nama produk, identifier Tauri, kebijakan updater - ADR D7, commit `8455d4f`
-- [ ] Cek manual UI: mode terang (Settings), halaman Security/Storage/Tools/Health, tray, dwibahasa ID/EN
-- [ ] Ganti remote `origin` ke repo pribadi (atau hapus)
+- [x] Cek manual UI: mode terang (Settings), halaman Security/Storage/Tools/Health, tray, dwibahasa ID/EN (smoke CDP 27 Des 2026)
+- [x] Ganti remote `origin` ke repo pribadi `https://github.com/oneew/mydevice.git` dan push branch
 
 ## Fase 2 - Inti Sandiman (P0) (? selesai 26 Des 2026, commit `6a095da`)
 
@@ -39,7 +39,7 @@ Status per 27 Desember 2026 (diperbarui setelah Fase 3.5 di-commit `1703747`). C
 - [x] **F6 IOC Watchlist Lokal** - `ioc.rs`: impor CSV/JSON tervalidasi (max 512 KB/5000 entri), cocokkan hash/filename/port/IP saat scan proses-file-koneksi, label "Watchlist match", offline tanpa feed otomatis.
 - [x] **F7 Template laporan & CSV** - `reports.rs`: template kop/footer lokal, CSS `@media print` (Save as PDF via browser/WebView), ekspor CSV proses/koneksi/startup (BOM + formula-safe).
 - [x] `npm run build` lulus; `cargo check --all-targets` lulus; `cargo test --lib` **97 passed, 0 failed**.
-- [ ] Smoke test runtime `tauri dev` menyeluruh untuk Fase 3 (fix/revert hardening, trigger alert nyata, impor/pindai IOC, ekspor CSV, print PDF) - belum diuji ulang menyeluruh; arg debug CDP sudah dibersihkan dari `tauri.conf.json`.
+- [x] Smoke test runtime `tauri dev` untuk Fase 3: fix/revert hardening (skor 71→75→71), trigger alert + riwayat + audit `alert.trigger`, impor/pindai/bersihkan IOC, ekspor CSV startup, Incident Report + print CSS; arg debug CDP sudah dibersihkan dari `tauri.conf.json`.
 - [x] Commit kode Fase 3 + update dokumen/handoff final.
 
 ## Fase 3.5 - Nilai tambah Sandiman (selesai 27 Des 2026, commit `1703747`)
@@ -52,8 +52,8 @@ Status per 27 Desember 2026 (diperbarui setelah Fase 3.5 di-commit `1703747`). C
 - [x] **Lokalisasi label tab workbench** ke Bahasa Indonesia (Paket Bukti, Baseline & Perubahan, Jejak Audit, Pengerasan, Pindai Folder, Riwayat USB, dst.).
 - [x] **Fix PowerShell 5.1** - `run_hidden_powershell*` menghapus `PSModulePath` warisan dari PowerShell 7 agar `Get-AuthenticodeSignature` (dan modul Security) tidak gagal dimuat.
 - [x] Verifikasi: `npm run build`, `cargo check --all-targets`, `cargo test --lib` **109 passed, 0 failed**; smoke `tauri dev` via CDP untuk startup signature, folder scan/diff, backup/restore, USB history, dan panel UI baru.
-- [ ] Push ke GitHub (`origin` = `https://github.com/oneew/mydevice.git`, repo belum ada).
-- [ ] **Item 6 ditunda**: Incident Report gabungan (Evidence Pack + Audit Trail + Hardening + Baseline Diff) setelah versi stabil.
+- [x] Push ke GitHub (`origin` = `https://github.com/oneew/mydevice.git`, branch `feat/fase2-evidence-baseline-audit`).
+- [x] **Item 6 selesai (`694567f`)**: Incident Report gabungan (Evidence Pack + Hardening + Baseline Diff + Audit Trail) di `reports\incident\IR-*` dengan HTML/JSON/manifest/SHA-256 + audit `incident.generate`; smoke runtime lulus.
 
 ## Fase 4 - Integrasi AI (P1/P2)
 
@@ -67,11 +67,12 @@ Status per 27 Desember 2026 (diperbarui setelah Fase 3.5 di-commit `1703747`). C
 
 - [x] Rebranding nama & identifier (SandiDesk, `io.github.oneew.sandidesk`) - commit `8455d4f`; ikon masih upstream
 - [x] Kebijakan updater fork: nonaktifkan updater upstream (pembaruan manual) - ADR D7, commit `8455d4f`
-- [ ] Bersihkan `tauri-plugin-updater` yang tidak terpakai + ganti ikon + audit link/statistik upstream
-- [ ] Utilitas tambahan F8 (hash calculator, encode/decode, inventaris host)
-- [ ] Review keamanan diff fork, `cargo audit`, `npm audit`
-- [ ] Paket rilis pribadi (NSIS/MSI) + checksum
-- [ ] (Ditunda) Incident Report gabungan: Evidence Pack + Audit Trail + Hardening + Baseline Diff
+- [x] Bersihkan `tauri-plugin-updater` (Rust/frontend/konfigurasi) + ikon kustom + audit link/statistik/Saweria upstream + proteksi `sandidesk.exe` (`694567f`)
+- [x] Palet warna minimal satu aksen cyan + pemilih aksen dihapus dari Settings (`042ca41`)
+- [x] Utilitas tambahan F8 (hash calculator, encode/decode, inventaris host) - **dilewati** (di luar cakupan rilis pribadi)
+- [ ] Review keamanan diff fork, `cargo audit`, `npm audit` (opsional sebelum rilis publik)
+- [x] Paket rilis pribadi NSIS/MSI: `SandiDesk_3.2.0_x64-setup.exe`, `SandiDesk_3.2.0_x64_en-US.msi` (build ulang final setelah `042ca41`)
+- [x] Incident Report gabungan: Evidence Pack + Audit Trail + Hardening + Baseline Diff (`694567f`)
 
 ## Ide masa depan (backlog)
 

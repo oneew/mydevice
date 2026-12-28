@@ -1,7 +1,7 @@
 # AI-HANDOFF - SandiDesk (fork MyDevice)
 
 > Dokumen singkat untuk melanjutkan pekerjaan di sesi/agent berikutnya.
-> Tanggal: 27 Desember 2026.
+> Tanggal: 28 Desember 2026.
 
 ## 1. Ringkasan proyek
 
@@ -15,11 +15,11 @@
 
 - Path: `C:\Users\Administrator\mydevice-sandiman`
 - Branch aktif: `feat/fase2-evidence-baseline-audit` (dipakai untuk Fase 2, Fase 3, dan Fase 3.5)
-- Commit terbaru kode: `1703747` (`feat(workbench): add folder scan, alert history, backup/restore, startup signatures, and USB history`)
-- Commit sebelumnya: `4ca6685` (dokumen Fase 3), `c065241` (Fase 3), `6a095da` (Fase 2), `1f1f5f8` (dokumen Fase 2)
-- `main` = mirror upstream. **Jangan commit/push langsung ke `main`** (lihat `AGENTS.md`).
-- Remote `origin` = `https://github.com/oneew/mydevice.git`. **Repo GitHub `oneew/mydevice` belum ada**, sehingga `git push` masih gagal (`Repository not found`). Buat repo dulu (private) atau ganti URL remote.
-- Working tree bersih setelah commit kode `1703747`; dokumen ini + roadmap di-commit terpisah (`docs(handoff): ...`).
+- Commit terbaru: `042ca41` (`style(ui): simplify SandiDesk color palette to single cyan accent`)
+- Commit sebelumnya: `da7b2a1` (docs handoff), `694567f` (`feat(release): add combined incident report and SandiDesk release polish`), `545bdae` (docs), `1703747` (Fase 3.5), `c065241` (Fase 3), `6a095da` (Fase 2)
+- `main` = mirror upstream. **Jangan commit/push langsung ke `main`** (lihat `AGENTS.md`); merge lewat Pull Request.
+- Remote `origin` = `https://github.com/oneew/mydevice.git`; branch `feat/fase2-evidence-baseline-audit` sudah di-push ke sana.
+- Working tree bersih setelah commit `042ca41`; build installer final dijalankan ulang agar memuat palet warna baru.
 
 ## 3. Sudah dikerjakan
 
@@ -42,7 +42,9 @@
   - **Lokalisasi tab workbench ID**: Paket Bukti, Baseline & Perubahan, Jejak Audit, Pengerasan, Pindai Folder, Riwayat USB, dst.; deskripsi halaman diperbarui.
   - **Fix PowerShell**: `run_hidden_powershell` / `run_hidden_powershell_with_stdin` menghapus env `PSModulePath` warisan agar Windows PowerShell 5.1 tidak mencoba memuat modul PowerShell 7 (sebelumnya `Get-AuthenticodeSignature` gagal senyap saat aplikasi dijalankan dari pwsh 7 → semua signature `Unavailable` dan scan file security terdampak).
   - Command baru di `lib.rs`: `scan_folder_snapshot`, `list_folder_snapshots`, `diff_folder_snapshot`, `delete_folder_snapshot`, `get_alert_history`, `clear_alert_history`, `export_app_backup`, `restore_app_backup`, `scan_usb_history`; panel baru + entri Command Palette.
-- [ ] **Ditunda**: item 6 - Incident Report gabungan (Evidence Pack + Audit Trail + Hardening + Baseline Diff) menunggu versi stabil.
+- [x] **Item 6 - Incident Report gabungan (`694567f`)**: `incident.rs` + command `generate_incident_report` + kartu UI di `ReportsPanel`. Menggabungkan Evidence Pack baru, Hardening, Baseline diff, dan Audit Trail (200 entri terakhir) ke `%LOCALAPPDATA%\SandiDesk\reports\incident\IR-YYYYMMDD-HHMMSS\{incident.html,incident.json,manifest.json,manifest.sha256}`; audit `incident.generate`; redaksi semua `true` dari UI. Smoke runtime membuktikan manifest SHA-256 cocok, 5 section HTML, CSS print, dan audit tercatat.
+- [x] **Polish rilis (`694567f`)**: plugin updater dihapus dari Rust/frontend/konfigurasi, prompt & tautan Saweria dihapus, URL GitHub mengarah ke `oneew/mydevice`, What's New menyorot SandiDesk, ikon kustom (`src-tauri/icons/`, `public/logo.png`), `sandidesk.exe` dikecualikan dari proteksi diri, HelpPage tanpa statistik/updater/Saweria, build release NSIS/MSI berhasil.
+- [x] **Palet warna minimal (`042ca41`)**: `src/index.css` memakai satu aksen cyan (`#22d3ee`) untuk tema gelap/terang; tema `emerald`/`amber`/`violet` dihapus dan pemilih aksen di SettingsPage disederhanakan menjadi toggle Tema (gelap/terang) + Bahasa.
 
 ## 4. Kontrak penting yang harus dipertahankan
 
@@ -55,38 +57,40 @@
 - **IOC:** offline/manual import only; max size/entry dibatasi; match adalah indikator (bukan bukti kompromi otomatis). Snapshot folder bukan IOC.
 - **Backup/Restore:** allowlist subdir + ekstensi; tolak path traversal; batas ukuran; backup pengaman sebelum restore.
 - **Keamanan kode:** jangan interpolasi input user ke PowerShell; pakai `sysbin.rs`; path input divalidasi; fitur ubah sistem harus tercatat audit trail. Untuk PowerShell 5.1, `PSModulePath` dinormalisasi di `monitor.rs`.
-- **UI:** dwibahasa ID/EN, dark/light tetap jalan, gaya native console (`rounded-md`, border slate).
+- **Incident Report:** folder `IR-YYYYMMDD-HHMMSS\` berisi `incident.html`, `incident.json`, `manifest.json`, `manifest.sha256`; 5 section (Evidence Pack, Hardening, Baseline diff, Audit Trail, ringkasan); audit `incident.generate`.
+- **UI:** dwibahasa ID/EN, dark/light tetap jalan, gaya native console (`rounded-md`, border slate), satu aksen cyan (`#22d3ee`); tema multi-aksen dihapus.
 - **Jangan commit:** `node_modules/`, `dist/`, `src-tauri/target/`, arg debug CDP di `tauri.conf.json`, rahasia/log personal.
 
-## 5. Verifikasi terakhir (lulus, 27 Des 2026)
+## 5. Verifikasi terakhir (lulus, 27-28 Des 2026)
 
-- `npm run build` (tsc + vite) - lulus.
+- `npm run build` (tsc + vite) - lulus setelah perubahan palet warna.
 - `cd src-tauri; cargo check --all-targets` - lulus.
-- `cd src-tauri; cargo test --lib` - **109 passed, 0 failed**.
+- `cd src-tauri; cargo test --lib` - **112 passed, 0 failed**.
+- `npm run tauri build` - lulus (exit 0, ~13 menit); artefak:
+  - `src-tauri/target/release/bundle/nsis/SandiDesk_3.2.0_x64-setup.exe` (~3.65 MiB)
+  - `src-tauri/target/release/bundle/msi/SandiDesk_3.2.0_x64_en-US.msi` (~5.25 MiB)
+  - Installer final di-build ulang setelah commit `042ca41` agar memuat palet warna baru.
 - Smoke runtime `npm run tauri dev` via CDP (arg `--remote-debugging-port=9222` ditambahkan sementara di `tauri.conf.json`, sudah di-revert):
-  - `get_startup_items`: 8 item, 5 aktif + 3 nonaktif, semua `signatureStatus=Valid` dengan publisher (Google LLC, Microsoft Windows, Oracle America, dst.); panggilan pertama ~2,8 dtk (batch PowerShell), berikutnya 8 ms (cache).
-  - Folder scan 2 file → diff tanpa perubahan (unchanged 2); setelah ubah/tambah/hapus → added `new.txt`, modified `a.txt` (hash sebelum/sesudah beda), removed `sub/b.txt`; delete snapshot OK.
-  - Backup: 3 file (lalu 4 setelah template dsb.) → restore restored 2, skipped 1 (audit lama tidak ditimpa), safety backup `pre-restore-*.json` dibuat; tombol UI "Buat Backup" menampilkan "Backup terakhir".
-  - USB: 47 entri dari `Enum\USB` (mesin ini tidak punya key `USBSTOR`), nama `@oem76.inf,...` sudah bersih, JSON report ditulis.
-  - UI tab workbench (ID) tampil: Pindai Folder, Riwayat USB (klik "Pindai Riwayat USB" → 47 baris tabel + path ekspor), Aturan Alert (kartu "Riwayat Alert Terpicu"), Laporan & CSV (kartu "Backup & Restore Data SandiDesk").
-  - Security → Startup & Tasks: header "Nama Aplikasi / Penerbit" + "Status & Tanda Tangan"; baris menampilkan publisher, badge Aktif/Nonaktif + Bertanda Tangan.
-- Smoke runtime Fase 3 (fix/revert hardening, trigger alert nyata, impor/pindai IOC, ekspor CSV, print PDF) **belum** diuji ulang menyeluruh.
+  - **Incident Report**: API + UI menghasilkan `IR-20261227-153614` dan `IR-20261227-153859`; manifest SHA-256 cocok, 5 section HTML, print CSS ada.
+  - **Hardening**: fix/revert `autorun` mengubah skor 71 → 75 → 71 dan tercatat di audit trail.
+  - **Alert rules**: aturan uji terpicu, riwayat tercatat, audit `alert.trigger` muncul, lalu dikembalikan ke default (OFF) dan riwayat dibersihkan.
+  - **IOC Watchlist**: impor/pindai/bersihkan berhasil (match `sandidesk.exe`), watchlist dikosongkan lagi.
+  - **CSV startup**: BOM + header `id,name,location,scope,command,impact,impactReason,canDelete,enabled,signatureStatus,publisher`, 8 baris.
+  - **Help/Reports UI**: tanpa Saweria/updater/statistik; kartu Incident Report & Backup tersedia.
+  - **Fase 3.5**: startup signature (8 item, 5 aktif + 3 nonaktif, semua Valid + publisher; cache 8 ms), folder scan/diff (added/modified/removed), backup/restore (restored 2, skipped 1, safety backup dibuat), USB history 47 entri, panel UI baru tampil.
+- Smoke meninggalkan artefak lokal di `%LOCALAPPDATA%\SandiDesk\` (laporan IR/evidence, entri audit, CSV startup).
 
-## 6. Belum diverifikasi / langkah berikutnya
+## 6. Status & langkah berikutnya
 
-1. **Commit dokumen** (`AI-HANDOFF.md`, roadmap) di branch yang sama.
-2. **Push**: buat repo GitHub `oneew/mydevice` (atau ganti remote), lalu `git push -u origin feat/fase2-evidence-baseline-audit`. `origin` saat ini sudah `https://github.com/oneew/mydevice.git` tapi repo belum ada.
-3. **Build installer**: `npm run tauri build` (NSIS/MSI) belum pernah jalan; artefak nanti di `src-tauri/target/release/bundle/`. Sebelum rilis: bersihkan `tauri-plugin-updater` Rust, ganti ikon, audit link GitHub/Saweria upstream, tambah `sandidesk.exe` ke daftar proteksi.
-4. **Smoke Fase 3 menyeluruh** (bila diperlukan): hardening fix/revert, trigger alert nyata + cek riwayat, impor IOC, ekspor CSV startup (kolom baru), print PDF laporan.
-5. **Fase 4 (AI opsional)** bila diputuskan: layer data untuk `--mcp` stdio read-only, panduan Settings; saat ini AI/MCP/Google Drive dilewati (offline-first).
-6. **Item 6 (ditunda)**: Incident Report gabungan (Evidence Pack + Audit Trail + Hardening + Baseline Diff) setelah versi stabil.
+1. **Semua fitur, polish, item 6, build installer, dan push selesai** di branch `feat/fase2-evidence-baseline-audit`.
+2. Opsional: buat Pull Request ke `main` via `https://github.com/oneew/mydevice/pull/new/feat/fase2-evidence-baseline-audit`, lalu review & merge.
+3. Opsional: uji instalasi bersih dari NSIS/MSI di mesin/VM terpisah.
+4. Fase 4 (AI opsional) tetap dilewati sesuai keputusan offline-first; bila nanti diputuskan: layer data `--mcp` stdio read-only.
 
 ## 7. Risiko / catatan
 
-- Repo GitHub `oneew/mydevice` belum ada → push terblokir sampai dibuat.
-- Build installer NSIS/MSI belum diuji; `createUpdaterArtifacts` masih true di `tauri.conf.json` walau plugin updater upstream dinonaktifkan.
-- `tauri-plugin-updater` masih terdaftar di builder Rust.
 - Beberapa identifier internal sengaja masih `mydevice` (event `mydevice://...`, localStorage `mydevice_settings_v25`, path legacy). Jangan rename buta.
+- Field `theme` di pengaturan lama tetap disimpan untuk kompatibilitas JSON, tetapi tidak lagi mengubah warna (satu aksen cyan).
 - `App.tsx`/`SecurityPage.tsx` besar; pecah saat menyentuh area terkait bila perlu.
 - Signature startup di-cache per proses (500 path); jika file exe diganti saat aplikasi berjalan, status tanda tangan baru muncul setelah aplikasi di-restart.
 - Scan folder dan signature startup berjalan di `spawn_blocking`; folder sangat besar dibatasi 5000 file/64 MB per file.
