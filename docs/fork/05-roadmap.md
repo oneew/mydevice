@@ -68,6 +68,7 @@ Status per 28 Desember 2026 (diperbarui setelah polish rilis `694567f`, palet wa
 - [x] Semua warna non-cyan (amber, rose, emerald, violet, indigo, sky, teal, orange, blue) dipetakan ke ramp abu netral via variabel CSS di `src/index.css` (`:root` + `html.light-theme`); cyan tetap satu aksen; framework tetap Tailwind.
 - [x] Kartu metrik di `HardwareHealthPage.tsx` diseragamkan (radius, border, padding, min-height seragam, teks netral slate) untuk seluruh aplikasi.
 - [x] Verifikasi: `npm run build` lulus; `npm run tauri build` rilis berikutnya lolos.
+- [x] **Scan drive root** - `validate_scan_target` di `src-tauri/src/defender_scan.rs` menerima path drive root (mis. `C:\`); UI Scan menambah kartu 'Scan Drive (root)' dengan dropdown drive (C/D/E/F) + tombol Scan; unit test baru `validates_drive_root_paths`.
 
 ## Fase 4 - Integrasi AI (P1/P2)
 
