@@ -44,6 +44,7 @@
 - [x] **Item 6 - Incident Report gabungan (`694567f`)**: `incident.rs` + command `generate_incident_report` + kartu UI di `ReportsPanel`. Menggabungkan Evidence Pack baru, Hardening, Baseline diff, dan Audit Trail (200 entri terakhir) ke `%LOCALAPPDATA%\SandiDesk\reports\incident\IR-YYYYMMDD-HHMMSS\{incident.html,incident.json,manifest.json,manifest.sha256}`; audit `incident.generate`; redaksi semua `true` dari UI. Smoke runtime membuktikan manifest SHA-256 cocok, 5 section HTML, CSS print, dan audit tercatat.
 - [x] **Polish rilis (`694567f`)**: plugin updater dihapus dari Rust/frontend/konfigurasi, prompt & tautan Saweria dihapus, URL GitHub mengarah ke `oneew/mydevice`, What's New menyorot SandiDesk, ikon kustom (`src-tauri/icons/`, `public/logo.png`), `sandidesk.exe` dikecualikan dari proteksi diri, HelpPage tanpa statistik/updater/Saweria, build release NSIS/MSI berhasil.
 - [x] **Palet warna minimal (`042ca41`)**: `src/index.css` memakai satu aksen cyan (`#22d3ee`) untuk tema gelap/terang; tema `emerald`/`amber`/`violet` dihapus dan pemilih aksen di SettingsPage disederhanakan menjadi toggle Tema (gelap/terang) + Bahasa.
+- [x] **Penyederhanaan UI global (style netral, 28 Des 2026)**: semua warna non-cyan (amber, rose, emerald, violet, indigo, sky, teal, orange, blue) dipetakan ke ramp abu netral via variabel CSS di `src/index.css` (`:root` + `html.light-theme`); cyan tetap satu akses; kartu metrik di `HardwareHealthPage.tsx` diseragamkan (radius, border, padding, min-height seragam, teks netral slate); tidak ada token Material/gpui, framework tetap Tailwind.
 - [x] **4 temuan user (`591d187`, merge `e09f05a`, 28 Des 2026)**:
   - **Toggle tema di top bar** (`Titlebar.tsx`, `App.tsx`): tombol Gelap/Terang (ikon Moon/Sun) tepat di kiri tombol bahasa, menulis `settings.lightMode` yang sudah menggerakkan `html.light-theme`.
   - **SSD portable di Hardware Health** (`tools.rs`, `models.rs`, `HardwareHealthPage.tsx`): `get_disk_health` menggabungkan `Get-PhysicalDisk` + `Win32_DiskDrive` + `Get-Partition` sehingga identitas drive (`model`, `serialNumber`, `firmwareRevision`, `interfaceType`, `operationalStatus`, `driveLetters`, `isUsb`) tetap terbaca meski bridge USB tidak mendukung S.M.A.R.T. Placeholder `Wear=0` USB diabaikan, `smartLimited` menandai sensor tidak tersedia, UI menampilkan kartu Identitas Drive + badge USB + "S.M.A.R.T. terbatas". (Bridge SanDisk `VID_0781&PID_55BB` menolak SAT/SCSI log page; native SMART USB tidak tersedia.)
@@ -75,12 +76,13 @@
 - **Backup/Restore:** allowlist subdir + ekstensi; tolak path traversal; batas ukuran; backup pengaman sebelum restore.
 - **Keamanan kode:** jangan interpolasi input user ke PowerShell; pakai `sysbin.rs`; path input divalidasi; fitur ubah sistem harus tercatat audit trail. Untuk PowerShell 5.1, `PSModulePath` dinormalisasi di `monitor.rs`.
 - **Incident Report:** folder `IR-YYYYMMDD-HHMMSS\` berisi `incident.html`, `incident.json`, `manifest.json`, `manifest.sha256`; 5 section (Evidence Pack, Hardening, Baseline diff, Audit Trail, ringkasan); audit `incident.generate`.
-- **UI:** dwibahasa ID/EN, dark/light tetap jalan, gaya native console (`rounded-md`, border slate), satu aksen cyan (`#22d3ee`); tema multi-aksen dihapus.
+- **UI:** dwibahasa ID/EN, dark/light tetap jalan, gaya native console (`rounded-md`, border slate), satu aksen cyan (`#22d3ee`); tema multi-aksen dihapus. Semua warna non-cyan dinormalisasi ke ramp abu netral via variabel CSS di `src/index.css`.
 - **Jangan commit:** `node_modules/`, `dist/`, `src-tauri/target/`, arg debug CDP di `tauri.conf.json`, rahasia/log personal.
 
 ## 5. Verifikasi terakhir (lulus, 27-28 Des 2026)
 
 - `npm run build` (tsc + vite) - lulus setelah 4 fitur baru (28 Des 2026).
+- `npm run build` (tsc + vite) - lulus setelah penyederhanaan UI global (semua warna non-cyan dipetakan ke ramp abu netral via variabel CSS di `src/index.css`; kartu Hardware Health diseragamkan); `npm run tauri build` rilis berikutnya lolos.
 - `cd src-tauri; cargo check --all-targets` - lulus.
 - `cd src-tauri; cargo test --lib` - **118 passed, 0 failed** (6 test baru untuk disk health + Defender scan).
 - `npm run tauri build` di `main` (`e09f05a` + dokumen ini) - lulus (exit 0, ~8 menit; build pertama gagal karena proses `sandidesk.exe` lama masih berjalan, lalu dihentikan); artefak:
