@@ -15,7 +15,7 @@
 
 - Path: `C:\Users\Administrator\mydevice-sandiman`
 - Branch aktif: `main` (branch fitur di-merge `--no-ff` ke `main` sesuai permintaan pemilik fork)
-- Commit terbaru: `e09f05a` (merge `feat/scan-smart-screenshot-theme`, fitur `591d187`), sebelumnya `65d7342` (merge Fase 2/3/3.5), `0ddaf23` (ikon logo), `4408269` (docs), `042ca41` (palet)
+- Commit terbaru: `9ab4254` (merge `style/neutral-ui`, fitur `5d1b895`), sebelumnya `e09f05a` (merge `feat/scan-smart-screenshot-theme`, fitur `591d187`), `8c55ea0` (8 rekomendasi C.U.R.E + USB ADS), `65d7342` (merge Fase 2/3/3.5), `0ddaf23` (ikon logo), `4408269` (docs), `042ca41` (palet)
 - Commit fitur besar: `591d187` (4 temuan user: Scan Antivirus, SSD USB, Mode Screenshot, toggle tema), `0ddaf23` (ikon), `042ca41` (palet), `694567f` (Incident Report + polish rilis), `1703747` (Fase 3.5), `c065241` (Fase 3), `6a095da` (Fase 2)
 - `main` di fork ini adalah branch rilis; perubahan tetap dibuat di branch fitur lalu di-merge `--no-ff` (lihat `AGENTS.md`).
 - Remote `origin` = `https://github.com/oneew/mydevice.git`; `main` sudah di-push ke sana.
@@ -85,10 +85,10 @@
 - `npm run build` (tsc + vite) - lulus setelah penyederhanaan UI global (semua warna non-cyan dipetakan ke ramp abu netral via variabel CSS di `src/index.css`; kartu Hardware Health diseragamkan); `npm run tauri build` rilis berikutnya lolos.
 - `cd src-tauri; cargo check --all-targets` - lulus.
 - `cd src-tauri; cargo test --lib` - **118 passed, 0 failed** (6 test baru untuk disk health + Defender scan).
-- `npm run tauri build` di `main` (`e09f05a` + dokumen ini) - lulus (exit 0, ~8 menit; build pertama gagal karena proses `sandidesk.exe` lama masih berjalan, lalu dihentikan); artefak:
-  - `src-tauri/target/release/sandidesk.exe` - 15,423,488 bytes, SHA-256 `1BFEDD4609316EFD539D2181E0F9BF8D1BC87123F9702FFD922205D542C9FD33`
-  - `src-tauri/target/release/bundle/nsis/SandiDesk_3.2.0_x64-setup.exe` - 4,108,016 bytes (3.92 MiB), SHA-256 `249BFF7A752E58A99BFE87BD5046018EDC2BCDB305207B000CCB4AC538056A19`
-  - `src-tauri/target/release/bundle/msi/SandiDesk_3.2.0_x64_en-US.msi` - 5,853,184 bytes (5.58 MiB), SHA-256 `BF0FD0F53C79C63AC7A2595C246AD1BE3B7A55901BBFA454B0E8794A5B152BA1`
+- `npm run tauri build` di `main` (`9ab4254` + dokumen ini) - lulus (exit 0, ~8 menit; build pertama gagal karena proses `sandidesk.exe` lama masih berjalan, lalu dihentikan); artefak:
+  - `src-tauri/target/release/sandidesk.exe` - 15,436,800 bytes, SHA-256 `5220DC15A0755ED7B807245BC5538340919AE15A54E0D81796D40FC7323F30D9`
+  - `src-tauri/target/release/bundle/nsis/SandiDesk_3.2.0_x64-setup.exe` - 4,108,190 bytes (3.92 MiB), SHA-256 `E8FEF7571F169DEC830545EA20A0A1C9EB46C3E482EC5BE71BAA246A8B692F42`
+  - `src-tauri/target/release/bundle/msi/SandiDesk_3.2.0_x64_en-US.msi` - 5,857,280 bytes (5.59 MiB), SHA-256 `DA077F4474F17DCEDA78A58C24859C816676B63624B33847CB179E2581CEA71E`
 - Smoke runtime 4 fitur baru (28 Des 2026, `npm run tauri dev` via CDP dengan `--remote-debugging-port=9222` sementara di `tauri.conf.json`, sudah di-revert):
   - **Disk Health**: disk 0 Samsung NVMe (`Healthy`, 56°C, `smartLimited=false`, `C:`), disk 1 SanDisk Portable SSD (`isUsb=true`, serial `23363V403086`, firmware `6004`, `D:`, `smartLimited=true`, wear/temp `null`). Kartu "Identitas Drive" + badge USB + "S.M.A.R.T. terbatas" tampil di tab SSD / Disk.
   - **Mode Screenshot**: tombol di tab strip terlihat di semua tab; aktif -> model/serial/nama disk/RAM part number disensor `••••••`; nonaktif -> `SanDisk Portable SSD` dan serial `23363V403086` tampil.
