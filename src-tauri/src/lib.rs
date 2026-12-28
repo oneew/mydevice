@@ -17,6 +17,7 @@ mod monitor;
 mod network_shield;
 mod paths;
 mod cred_store;
+mod defender_scan;
 mod reports;
 mod security;
 mod storage;
@@ -1275,27 +1276,89 @@ fn set_autostart(window: tauri::WebviewWindow, enabled: bool) -> Result<String, 
 async fn export_health_report(
     window: tauri::WebviewWindow,
     state: State<'_, Arc<Mutex<MonitorState>>>,
+    privacy_mask: Option<bool>,
 ) -> Result<String, String> {
     ensure_main_window(&window)?;
     let st = Arc::clone(state.inner());
-    let res = tauri::async_runtime::spawn_blocking(move || tools::export_health_report(&st))
-        .await
-        .map_err(|e| i18n::err("Gagal membuat laporan kesehatan", "Failed to export health report", e))?;
+    let mask = privacy_mask.unwrap_or(false);
+    let res =
+        tauri::async_runtime::spawn_blocking(move || tools::export_health_report(&st, mask))
+            .await
+            .map_err(|e| i18n::err("Gagal membuat laporan kesehatan", "Failed to export health report", e))?;
     match &res {
         Ok(path) => audit_log::record(
             "report.health.export",
             &paths::one_line(path, 180),
-            "",
+            if mask { "privacyMask=true" } else { "" },
             "ok",
         ),
         Err(e) => audit_log::record(
             "report.health.export",
             "health",
-            "",
+            if mask { "privacyMask=true" } else { "" },
             &format!("error: {e}"),
         ),
     }
     res
+}
+
+#[tauri::command]
+async fn start_defender_scan(
+    window: tauri::WebviewWindow,
+    scan_type: String,
+    path: Option<String>,
+) -> Result<defender_scan::DefenderScanState, String> {
+    ensure_main_window(&window)?;
+    let log_type = scan_type.clone();
+    let log_target = paths::one_line(path.as_deref().unwrap_or("-"), 180);
+    let run_type = scan_type;
+    let run_path = path;
+    let res = tauri::async_runtime::spawn_blocking(move || {
+        defender_scan::start_scan(&run_type, run_path.as_deref())
+    })
+    .await
+    .map_err(|e| i18n::err("Gagal memulai pemindaian", "Failed to start scan", e))?;
+    match &res {
+        Ok(_) => audit_log::record(
+            "defender.scan.start",
+            &paths::one_line(&log_type, 40),
+            &log_target,
+            "ok",
+        ),
+        Err(e) => audit_log::record(
+            "defender.scan.start",
+            &paths::one_line(&log_type, 40),
+            &log_target,
+            &format!("error: {e}"),
+        ),
+    }
+    res
+}
+
+#[tauri::command]
+fn get_defender_scan_status() -> defender_scan::DefenderScanState {
+    defender_scan::current_status()
+}
+
+#[tauri::command]
+fn get_defender_scan_history() -> Vec<defender_scan::DefenderScanHistoryEntry> {
+    defender_scan::history()
+}
+
+#[tauri::command]
+async fn get_defender_status(
+    window: tauri::WebviewWindow,
+) -> Result<defender_scan::DefenderStatus, String> {
+    ensure_main_window(&window)?;
+    tauri::async_runtime::spawn_blocking(defender_scan::get_status)
+        .await
+        .map_err(|e| {
+            i18n::err(
+                "Gagal membaca status Windows Defender",
+                "Failed to read Windows Defender status",
+                e,
+            )
+        })
 }
 
 #[tauri::command]
@@ -2588,7 +2651,11 @@ pub fn run() {
             clear_alert_history,
             export_app_backup,
             restore_app_backup,
-            scan_usb_history
+            scan_usb_history,
+            start_defender_scan,
+            get_defender_scan_status,
+            get_defender_scan_history,
+            get_defender_status
         ])
         .run(tauri::generate_context!())
         .expect("error while running SandiDesk application");

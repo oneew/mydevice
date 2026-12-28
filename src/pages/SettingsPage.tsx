@@ -547,6 +547,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 <option value="health">Hardware Health</option>
                 <option value="storage">Storage &amp; Clean</option>
                 <option value="security">Security</option>
+                <option value="scan">{en ? "Antivirus Scan" : "Pemindaian / Antivirus"}</option>
                 <option value="workbench">{en ? "Evidence & Baseline" : "Bukti & Baseline"}</option>
                 <option value="tools">System Tools</option>
               </select>

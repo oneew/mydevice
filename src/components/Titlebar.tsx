@@ -6,10 +6,12 @@ import {
   Flame,
   Globe,
   Minus,
+  Moon,
   Search,
   ShieldAlert,
   ShieldCheck,
   Square,
+  Sun,
   Trash2,
   X,
   Zap,
@@ -21,6 +23,8 @@ import { t } from "../utils/i18n";
 interface TitlebarProps {
   language: AppLanguage;
   onToggleLanguage: () => void;
+  lightMode: boolean;
+  onToggleLightMode: () => void;
   focusMode: boolean;
   onToggleFocusMode: () => void;
   watchdogEnabled: boolean;
@@ -37,6 +41,8 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
   ({
     language,
     onToggleLanguage,
+    lightMode,
+    onToggleLightMode,
     focusMode,
     onToggleFocusMode,
     watchdogEnabled,
@@ -302,6 +308,40 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
             <Flame className="w-3 h-3" />
             <span className="hidden sm:inline">
               {focusMode ? t(language, "focusOn") : t(language, "focusMode")}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleLightMode}
+            title={
+              lightMode
+                ? en
+                  ? "Switch to Dark Mode"
+                  : "Ganti ke Mode Gelap"
+                : en
+                ? "Switch to Light Mode"
+                : "Ganti ke Mode Terang"
+            }
+            aria-label={
+              lightMode
+                ? en
+                  ? "Switch to Dark Mode"
+                  : "Ganti ke Mode Gelap"
+                : en
+                ? "Switch to Light Mode"
+                : "Ganti ke Mode Terang"
+            }
+            aria-pressed={lightMode}
+            className="flex items-center gap-1 px-2 py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[10px] font-bold text-slate-300 cursor-pointer"
+          >
+            {lightMode ? (
+              <Moon className="w-3 h-3 text-cyan-400" />
+            ) : (
+              <Sun className="w-3 h-3 text-amber-400" />
+            )}
+            <span className="hidden sm:inline">
+              {lightMode ? (en ? "Dark" : "Gelap") : en ? "Light" : "Terang"}
             </span>
           </button>
 

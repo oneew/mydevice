@@ -1,10 +1,11 @@
 import type { AccentTheme, AppLanguage } from "../types";
 
+// SandiDesk memakai satu aksen cyan untuk seluruh tampilan (lihat `--accent-hex` di index.css).
 export const ACCENT_HEX_MAP: Record<AccentTheme, string> = {
-  cyan: "#3b82f6",
-  emerald: "#10b981",
-  amber: "#f59e0b",
-  violet: "#6366f1",
+  cyan: "#22d3ee",
+  emerald: "#22d3ee",
+  amber: "#22d3ee",
+  violet: "#22d3ee",
 };
 
 const STRINGS = {
@@ -14,6 +15,7 @@ const STRINGS = {
     navHardwareHealth: "Hardware Health",
     navStorage: "Storage & Clean",
     navSecurity: "Security",
+    navScan: "Pemindaian / Antivirus",
     navWorkbench: "Bukti & Baseline",
     navTools: "System Tools",
     navHelp: "Bantuan & Panduan",
@@ -59,6 +61,7 @@ const STRINGS = {
     navHardwareHealth: "Hardware Health",
     navStorage: "Storage & Clean",
     navSecurity: "Security",
+    navScan: "Antivirus Scan",
     navWorkbench: "Evidence & Baseline",
     navTools: "System Tools",
     navHelp: "Help & Guide",
