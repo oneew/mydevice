@@ -12,5 +12,6 @@ Folder ini berisi semua catatan kerja untuk fork pribadi **SandiDesk** — fork 
 | [05-roadmap.md](05-roadmap.md) | Rencana bertahap Fase 0–5 |
 | [06-lingkungan-build.md](06-lingkungan-build.md) | Panduan & status toolchain build Windows |
 | [07-keputusan-desain.md](07-keputusan-desain.md) | Log keputusan desain (ADR) |
+| [08-audit-powershell-win32.md](08-audit-powershell-win32.md) | Status audit CI & rencana migrasi PowerShell → Win32 native |
 
 Titik masuk untuk sesi AI baru: [`../AI-HANDOFF.md`](../AI-HANDOFF.md).

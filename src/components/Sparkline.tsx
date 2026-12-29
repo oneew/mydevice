@@ -10,7 +10,7 @@ interface SparklineProps {
 export const Sparkline: React.FC<SparklineProps> = React.memo(({
   data,
   max = 100,
-  color = "#22d3ee",
+  color = "#2dd4bf",
   height = 56,
 }) => {
   const gradId = useId();
@@ -40,7 +40,7 @@ export const Sparkline: React.FC<SparklineProps> = React.memo(({
     >
       <defs>
         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.32" />
+          <stop offset="0%" stopColor={color} stopOpacity="0.18" />
           <stop offset="100%" stopColor={color} stopOpacity="0.0" />
         </linearGradient>
       </defs>
@@ -49,7 +49,7 @@ export const Sparkline: React.FC<SparklineProps> = React.memo(({
         d={linePath}
         fill="none"
         stroke={color}
-        strokeWidth="2"
+        strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

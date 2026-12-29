@@ -228,7 +228,7 @@ export const IocPanel: React.FC<IocPanelProps> = ({ en, onToast }) => {
             { label: en ? "Port entries" : "Entri port", value: stats.port },
             { label: en ? "Remote IP entries" : "Entri IP remote", value: stats.ip },
           ].map((s) => (
-            <div key={s.label} className="rounded-md bg-slate-950/60 border border-slate-800 px-3 py-2">
+            <div key={s.label} className="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2">
               <div className="text-[10px] uppercase tracking-wide text-slate-500">{s.label}</div>
               <div className="text-lg font-bold text-slate-100">{s.value}</div>
             </div>
@@ -236,7 +236,7 @@ export const IocPanel: React.FC<IocPanelProps> = ({ en, onToast }) => {
         </div>
 
         {/* Peringatan keterbatasan */}
-        <div className="mt-4 rounded-md bg-amber-950/20 border border-amber-500/25 px-3 py-2.5 text-[11px] text-amber-200/90 flex items-start gap-2">
+        <div className="mt-4 rounded-lg bg-amber-950/20 border border-amber-500/25 px-3 py-2.5 text-[11px] text-amber-200/90 flex items-start gap-2">
           <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <div>
@@ -251,7 +251,7 @@ export const IocPanel: React.FC<IocPanelProps> = ({ en, onToast }) => {
         </div>
 
         {lastImport && (
-          <div className="mt-3 rounded-md bg-slate-950/60 border border-slate-800 px-3 py-2 text-[11px] text-slate-300">
+          <div className="mt-3 rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-[11px] text-slate-300">
             <span className="font-semibold text-slate-200">{en ? "Last import:" : "Impor terakhir:"}</span>{" "}
             +{lastImport.added} / ~{lastImport.updated} / skip {lastImport.skipped} &middot; total {lastImport.total}
             {lastImport.warnings.length > 0 && (
@@ -311,7 +311,7 @@ export const IocPanel: React.FC<IocPanelProps> = ({ en, onToast }) => {
               {scanReport.matches.map((m, i) => (
                 <div
                   key={i}
-                  className="rounded-md bg-rose-950/25 border border-rose-500/30 px-3 py-2 text-xs space-y-0.5"
+                  className="rounded-lg bg-rose-950/25 border border-rose-500/30 px-3 py-2 text-xs space-y-0.5"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 text-[10px] font-bold uppercase">
@@ -330,12 +330,12 @@ export const IocPanel: React.FC<IocPanelProps> = ({ en, onToast }) => {
 
       {/* Daftar entri */}
       {loading && !watchlist ? (
-        <div className="rounded-md bg-slate-900 border border-slate-800 p-5 flex items-center justify-center gap-2 text-xs text-slate-400">
+        <div className="surface-card p-5 flex items-center justify-center gap-2 text-xs text-slate-400">
           <Loader2 className="w-4 h-4 animate-spin" />
           {en ? "Loading watchlist..." : "Memuat watchlist..."}
         </div>
       ) : entries.length === 0 ? (
-        <div className="rounded-md bg-slate-900 border border-slate-800 p-6 text-center space-y-1">
+        <div className="surface-card p-6 text-center space-y-1">
           <div className="text-xs font-semibold text-slate-300">
             {en ? "Watchlist is empty" : "Watchlist masih kosong"}
           </div>
@@ -346,7 +346,7 @@ export const IocPanel: React.FC<IocPanelProps> = ({ en, onToast }) => {
           </div>
         </div>
       ) : (
-        <div className="rounded-md bg-slate-900/75 border border-slate-800 overflow-hidden">
+        <div className="surface-card overflow-hidden">
           <div className="overflow-auto max-h-[420px]">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="sticky top-0 bg-slate-950 border-b border-slate-800 text-slate-400 text-[11px] uppercase">
@@ -398,7 +398,7 @@ export const IocPanel: React.FC<IocPanelProps> = ({ en, onToast }) => {
                         type="button"
                         onClick={() => void handleRemove(e)}
                         disabled={removingId === e.id}
-                        className="p-1.5 rounded-md bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white cursor-pointer transition disabled:opacity-50"
+                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white cursor-pointer transition disabled:opacity-50"
                         title={en ? "Remove entry" : "Hapus entri"}
                       >
                         {removingId === e.id ? (

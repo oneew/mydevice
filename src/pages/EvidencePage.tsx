@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   BellRing,
+  Briefcase,
   Calendar,
   CheckCircle2,
   Clock,
@@ -23,6 +24,7 @@ import {
   ShieldCheck,
   Trash2,
   Usb,
+  X,
 } from "lucide-react";
 import { api } from "../api";
 import type {
@@ -35,6 +37,13 @@ import type {
   WorkbenchTab,
 } from "../types";
 import { formatBytes } from "../utils/format";
+import {
+  clearActiveCase,
+  hasActiveCase,
+  loadActiveCase,
+  saveActiveCase,
+  type ActiveCaseContext,
+} from "../utils/caseContext";
 import { AlertsPanel } from "./workbench/AlertsPanel";
 import { FolderPanel } from "./workbench/FolderPanel";
 import { HardeningPanel } from "./workbench/HardeningPanel";
@@ -68,11 +77,11 @@ const REDACT_LABELS: { key: "hostname" | "username" | "serial" | "ipMac"; id: st
 ];
 
 const INPUT_CLS =
-  "w-full rounded-md bg-slate-950/70 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-600/70";
+  "w-full rounded-lg bg-slate-950/70 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500";
 const BTN_SECONDARY =
-  "flex items-center gap-1.5 px-3 py-2 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-50 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition";
+  "flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-50 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition";
 const BTN_PRIMARY =
-  "flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer transition";
+  "flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer transition";
 
 function errText(e: unknown): string {
   if (typeof e === "string") return e;
@@ -127,9 +136,16 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
   // -------------------------------------------------------------------------
   const [packs, setPacks] = useState<EvidencePackSummary[]>([]);
   const [packsLoading, setPacksLoading] = useState(false);
-  const [caseRef, setCaseRef] = useState("");
-  const [examiner, setExaminer] = useState("");
-  const [organization, setOrganization] = useState("");
+  const [activeCase, setActiveCase] = useState<ActiveCaseContext>(() => loadActiveCase());
+  const caseRef = activeCase.caseRef;
+  const examiner = activeCase.examiner;
+  const organization = activeCase.organization;
+  const updateActiveCase = useCallback((patch: Partial<ActiveCaseContext>) => {
+    setActiveCase((prev) => saveActiveCase({ ...prev, ...patch }));
+  }, []);
+  const handleClearActiveCase = useCallback(() => {
+    setActiveCase(clearActiveCase());
+  }, []);
   const [notes, setNotes] = useState("");
   const [redact, setRedact] = useState({
     hostname: true,
@@ -450,7 +466,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
 
   const renderEvidence = () => (
     <div className="space-y-4">
-      <div className="rounded-md bg-slate-900 border border-slate-800 p-4 flex items-start gap-3">
+      <div className="surface-card p-4 flex items-start gap-3">
         <Lock className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
         <div className="text-[11.5px] text-slate-400 leading-relaxed">
           <p className="text-xs font-semibold text-slate-100">
@@ -465,7 +481,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-        <div className="lg:col-span-3 rounded-md bg-slate-900 border border-slate-800 p-4 space-y-3.5">
+        <div className="lg:col-span-3 surface-card p-4 space-y-3.5">
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
             <FileText className="w-4 h-4 text-cyan-400" />
             {en ? "Examination Metadata" : "Metadata Pemeriksaan"}
@@ -478,7 +494,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
               <input
                 type="text"
                 value={caseRef}
-                onChange={(e) => setCaseRef(e.target.value)}
+                onChange={(e) => updateActiveCase({ caseRef: e.target.value })}
                 placeholder={en ? "e.g. CASE-2026-014" : "mis. KASUS-2026-014"}
                 className={INPUT_CLS}
               />
@@ -490,7 +506,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
               <input
                 type="text"
                 value={examiner}
-                onChange={(e) => setExaminer(e.target.value)}
+                onChange={(e) => updateActiveCase({ examiner: e.target.value })}
                 placeholder={en ? "Examiner name" : "Nama pemeriksa"}
                 className={INPUT_CLS}
               />
@@ -503,7 +519,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
             <input
               type="text"
               value={organization}
-              onChange={(e) => setOrganization(e.target.value)}
+              onChange={(e) => updateActiveCase({ organization: e.target.value })}
               placeholder={en ? "Organization or team" : "Instansi atau tim"}
               className={INPUT_CLS}
             />
@@ -534,7 +550,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
               {REDACT_LABELS.map((item) => (
                 <label
                   key={item.key}
-                  className="flex items-center gap-2.5 rounded-md bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-200 cursor-pointer"
+                  className="flex items-center gap-2.5 rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-200 cursor-pointer"
                 >
                   <input
                     type="checkbox"
@@ -584,14 +600,14 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
         </div>
 
         <div className="lg:col-span-2 space-y-3">
-          <div className="rounded-md bg-slate-900 border border-slate-800 p-4 space-y-2.5">
+          <div className="surface-card p-4 space-y-2.5">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
               {en ? "Latest Generated Pack" : "Paket Terakhir Dibuat"}
             </div>
             {lastPack ? (
               <div className="space-y-2.5 text-xs">
-                <div className="rounded-md bg-slate-950/70 border border-slate-800 p-3 space-y-1">
+                <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 space-y-1">
                   <div className="font-mono text-[12px] font-bold text-slate-100">
                     {lastPack.packId}
                   </div>
@@ -608,12 +624,12 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
                   <div className="text-[10.5px] uppercase tracking-wide text-slate-500 font-semibold">
                     SHA-256 manifest.json
                   </div>
-                  <div className="font-mono text-[10.5px] text-slate-300 break-all bg-slate-950/70 border border-slate-800 rounded-md px-2.5 py-2">
+                  <div className="font-mono text-[10.5px] text-slate-300 break-all bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-2">
                     {lastPack.manifestSha256}
                   </div>
                 </div>
                 {lastPack.warnings.length > 0 && (
-                  <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-200 space-y-1">
+                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-200 space-y-1">
                     <div className="flex items-center gap-1.5 font-semibold">
                       <AlertTriangle className="w-3.5 h-3.5" />
                       {en ? "Collection warnings" : "Peringatan pengumpulan"}
@@ -649,7 +665,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
             )}
           </div>
 
-          <div className="rounded-md bg-slate-900 border border-slate-800 p-4 space-y-1.5 text-[11px] text-slate-400 leading-relaxed">
+          <div className="surface-card p-4 space-y-1.5 text-[11px] text-slate-400 leading-relaxed">
             <div className="text-xs font-semibold text-slate-100 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-cyan-400" />
               {en ? "Integrity manifest" : "Manifest integritas"}
@@ -663,7 +679,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
         </div>
       </div>
 
-      <div className="rounded-md bg-slate-900 border border-slate-800 p-4 space-y-3">
+      <div className="surface-card p-4 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="text-sm font-semibold text-slate-100">
@@ -685,7 +701,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
           </button>
         </div>
         {packs.length === 0 ? (
-          <div className="text-xs text-slate-500 py-4 text-center rounded-md bg-slate-950/50 border border-slate-800">
+          <div className="text-xs text-slate-500 py-4 text-center rounded-lg bg-slate-950/50 border border-slate-800">
             {packsLoading
               ? en
                 ? "Reading evidence packs..."
@@ -699,7 +715,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
             {packs.map((pack) => (
               <div
                 key={pack.packId}
-                className="rounded-md bg-slate-950/60 border border-slate-800 px-3.5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+                className="rounded-lg bg-slate-950/60 border border-slate-800 px-3.5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -775,7 +791,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
 
   const renderBaseline = () => (
     <div className="space-y-4">
-      <div className="rounded-md bg-slate-900 border border-slate-800 p-4 space-y-3">
+      <div className="surface-card p-4 space-y-3">
         <div className="flex items-start gap-2.5">
           <GitCompare className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
           <div className="text-[11.5px] text-slate-400 leading-relaxed">
@@ -829,7 +845,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
         </div>
       </div>
 
-      <div className="rounded-md bg-slate-900 border border-slate-800 p-4 space-y-3">
+      <div className="surface-card p-4 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="text-sm font-semibold text-slate-100">
@@ -845,7 +861,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
         </div>
 
         {baselines.length === 0 ? (
-          <div className="text-xs text-slate-500 py-5 text-center rounded-md bg-slate-950/50 border border-slate-800">
+          <div className="text-xs text-slate-500 py-5 text-center rounded-lg bg-slate-950/50 border border-slate-800">
             {baselinesLoading
               ? en
                 ? "Reading baselines..."
@@ -862,7 +878,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
               return (
                 <div
                   key={b.id}
-                  className={`rounded-md border px-3.5 py-3 space-y-2 transition ${
+                  className={`rounded-lg border px-3.5 py-3 space-y-2 transition ${
                     selected
                       ? "bg-cyan-500/5 border-cyan-600/50"
                       : "bg-slate-950/60 border-slate-800"
@@ -909,7 +925,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
                         type="button"
                         onClick={() => handleDeleteBaseline(b.id)}
                         disabled={deletingId === b.id}
-                        className="flex items-center gap-1.5 px-2.5 py-2 rounded-md bg-slate-900 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-700 disabled:opacity-50 text-xs text-slate-300 hover:text-rose-300 cursor-pointer transition"
+                        className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-700 disabled:opacity-50 text-xs text-slate-300 hover:text-rose-300 cursor-pointer transition"
                         title={en ? "Delete baseline" : "Hapus baseline"}
                       >
                         {deletingId === b.id ? (
@@ -962,7 +978,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
       </div>
 
       {diffReport && (
-        <div className="rounded-md bg-slate-900 border border-slate-800 p-4 space-y-4">
+        <div className="surface-card p-4 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
@@ -990,7 +1006,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
                 value={diffReport.comparedToCurrent ? "current" : diffReport.targetId}
                 onChange={(e) => void runDiff(diffReport.baselineId, e.target.value)}
                 disabled={diffLoading}
-                className="rounded-md bg-slate-950/70 border border-slate-700 px-2.5 py-2 text-xs text-slate-100 focus:outline-none"
+                className="rounded-lg bg-slate-950/70 border border-slate-700 px-2.5 py-2 text-xs text-slate-100 focus:outline-none"
               >
                 <option value="current">{en ? "Current live state" : "Kondisi saat ini"}</option>
                 {baselines
@@ -1081,7 +1097,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
           </div>
 
           {diffReport.warnings.length > 0 && (
-            <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] text-amber-200 space-y-1">
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] text-amber-200 space-y-1">
               <div className="font-semibold flex items-center gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5" />
                 {en ? "Collection warnings" : "Peringatan pengumpulan"}
@@ -1095,7 +1111,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
           )}
 
           {diffCategories.length === 0 ? (
-            <div className="rounded-md bg-slate-950/60 border border-slate-800 p-5 text-center text-xs text-slate-400">
+            <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-5 text-center text-xs text-slate-400">
               {en
                 ? "No changes detected across all monitored categories."
                 : "Tidak ada perubahan pada seluruh kategori yang dipantau."}
@@ -1105,7 +1121,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
               {diffCategories.map((cat) => (
                 <div
                   key={cat.key}
-                  className="rounded-md bg-slate-950/60 border border-slate-800 p-3.5 space-y-2.5"
+                  className="rounded-lg bg-slate-950/60 border border-slate-800 p-3.5 space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-xs font-semibold text-slate-100">
@@ -1235,7 +1251,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
 
   const renderAudit = () => (
     <div className="space-y-4">
-      <div className="rounded-md bg-slate-900 border border-slate-800 p-4 space-y-3">
+      <div className="surface-card p-4 space-y-3">
         <div className="flex items-start gap-2.5">
           <History className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
           <div className="text-[11.5px] text-slate-400 leading-relaxed">
@@ -1387,7 +1403,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
       </div>
 
       {auditReport && (
-        <div className="rounded-md bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <div className="surface-card p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div className="text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>
@@ -1422,13 +1438,13 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
               {en ? "Loading audit trail..." : "Memuat audit trail..."}
             </div>
           ) : auditReport.entries.length === 0 ? (
-            <div className="rounded-md bg-slate-950/60 border border-slate-800 p-5 text-center text-xs text-slate-500">
+            <div className="rounded-lg bg-slate-950/60 border border-slate-800 p-5 text-center text-xs text-slate-500">
               {en
                 ? "No audit entries for the selected month and filters."
                 : "Tidak ada entri audit untuk bulan dan filter yang dipilih."}
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-slate-800">
+            <div className="overflow-x-auto rounded-lg border border-slate-800">
               <table className="w-full text-left text-[11px]">
                 <thead className="bg-slate-950/80 text-[10px] uppercase tracking-wide text-slate-500">
                   <tr>
@@ -1508,7 +1524,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
       )}
 
       {!auditReport && auditLoading && (
-        <div className="rounded-md bg-slate-900 border border-slate-800 p-5 flex items-center justify-center gap-2 text-xs text-slate-400">
+        <div className="surface-card p-5 flex items-center justify-center gap-2 text-xs text-slate-400">
           <Loader2 className="w-4 h-4 animate-spin" />
           {en ? "Loading audit trail..." : "Memuat audit trail..."}
         </div>
@@ -1532,7 +1548,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
     <div className="space-y-5 pb-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-[17px] font-semibold text-slate-50 tracking-tight flex items-center gap-2">
+          <h2 className="text-xl font-semibold text-slate-50 tracking-tight flex items-center gap-2">
             <FileCheck2 className="w-4 h-4 text-cyan-400" />
             {en ? "Evidence & Baseline" : "Bukti & Baseline"}
           </h2>
@@ -1542,7 +1558,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
               : "Paket bukti siap kasus, baseline perubahan konfigurasi, checklist pengerasan, alert kustom, watchlist IOC, snapshot integritas folder, riwayat USB, dan jejak audit lokal."}
           </p>
         </div>
-        <div className="flex flex-wrap rounded-md bg-slate-900 border border-slate-800 p-0.5 text-xs font-semibold">
+        <div className="flex flex-wrap rounded-lg bg-slate-900 border border-slate-800 p-0.5 text-xs font-semibold">
           {tabs.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -1563,6 +1579,57 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({
             );
           })}
         </div>
+      </div>
+
+      <div className="surface-card px-4 py-3 flex flex-col lg:flex-row lg:items-center gap-3">
+        <div className="flex items-center gap-2 shrink-0 min-w-[140px]">
+          <Briefcase className="w-4 h-4 text-cyan-400 shrink-0" />
+          <div className="leading-tight">
+            <div className="text-xs font-semibold text-slate-100">
+              {en ? "Active Case" : "Kasus Aktif"}
+            </div>
+            <div className="text-[10.5px] text-slate-400">
+              {en ? "Auto-filled in packs & reports" : "Otomatis ke paket & laporan"}
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1">
+          <input
+            type="text"
+            value={caseRef}
+            onChange={(e) => updateActiveCase({ caseRef: e.target.value })}
+            aria-label={en ? "Active case reference" : "Referensi kasus aktif"}
+            placeholder={en ? "Case ref (e.g. CASE-2026-014)" : "No. kasus (mis. KASUS-2026-014)"}
+            className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60"
+          />
+          <input
+            type="text"
+            value={examiner}
+            onChange={(e) => updateActiveCase({ examiner: e.target.value })}
+            aria-label={en ? "Active case examiner" : "Pemeriksa kasus aktif"}
+            placeholder={en ? "Examiner name" : "Nama pemeriksa"}
+            className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60"
+          />
+          <input
+            type="text"
+            value={organization}
+            onChange={(e) => updateActiveCase({ organization: e.target.value })}
+            aria-label={en ? "Active case organization" : "Instansi kasus aktif"}
+            placeholder={en ? "Organization / unit" : "Instansi / unit"}
+            className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/60"
+          />
+        </div>
+        {hasActiveCase(activeCase) && (
+          <button
+            type="button"
+            onClick={handleClearActiveCase}
+            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-100 bg-slate-900 border border-slate-800 hover:border-slate-700 transition cursor-pointer shrink-0"
+            title={en ? "Clear active case" : "Kosongkan kasus aktif"}
+          >
+            <X className="w-3.5 h-3.5" />
+            {en ? "Clear" : "Bersihkan"}
+          </button>
+        )}
       </div>
 
       {tab === "evidence" && renderEvidence()}

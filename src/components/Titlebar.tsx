@@ -3,6 +3,7 @@ import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import {
   Bell,
   CheckCheck,
+  Copy,
   Flame,
   Globe,
   Minus,
@@ -14,8 +15,6 @@ import {
   Sun,
   Trash2,
   X,
-  Zap,
-  Copy,
 } from "lucide-react";
 import type { AlertHistoryItem, AppLanguage } from "../types";
 import { t } from "../utils/i18n";
@@ -103,96 +102,74 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
     return (
       <header
         data-tauri-drag-region
-        className="h-9 shrink-0 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-3 select-none relative z-40"
+        className="h-12 shrink-0 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-8 px-4 select-none relative z-40"
       >
-        {/* Left: App Brand */}
-        <div data-tauri-drag-region className="flex items-center gap-2 min-w-0">
+        {/* Zone 1: Clean single-line brand wordmark */}
+        <div data-tauri-drag-region className="flex items-center gap-2.5 shrink-0">
           <img
             src="/logo.png"
             alt="SandiDesk"
-            className="w-4.5 h-4.5 object-contain pointer-events-none"
+            className="w-5 h-5 object-contain pointer-events-none"
           />
           <span
             data-tauri-drag-region
-            className="text-xs font-semibold text-slate-200 tracking-tight truncate"
+            className="text-sm font-semibold text-slate-50 tracking-tight whitespace-nowrap shrink-0"
           >
             SandiDesk
           </span>
-          {watchdogEnabled && (
-            <button
-              type="button"
-              onClick={() => onOpenActiveShield?.()}
-              title={
-                en
-                  ? "Open Active Shield (real-time local protection)"
-                  : "Buka Active Shield (proteksi lokal real-time)"
-              }
-              className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[10px] font-medium text-emerald-400 cursor-pointer transition"
-            >
-              <ShieldCheck className="w-3 h-3" />
-              Active Shield
-            </button>
-          )}
-          {activeBoostApp && (
-            <span
-              title={
-                en
-                  ? `Auto-Booster active for ${activeBoostApp}`
-                  : `Auto-Booster aktif otomatis untuk ${activeBoostApp}`
-              }
-              className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-semibold text-amber-300"
-            >
-              <Zap className="w-3 h-3" />
-              Boost: {activeBoostApp}
-            </span>
-          )}
         </div>
 
-        {/* Center: Command Palette Trigger */}
+        {/* Zone 2: Minimal centered command search */}
         <button
+          type="button"
           onClick={onOpenCommandPalette}
-          className="hidden md:flex items-center gap-2 px-3 py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[11px] text-slate-400 hover:text-slate-200 transition cursor-pointer w-72 justify-between"
+          className="hidden md:flex items-center justify-between gap-3 px-3.5 py-1.5 rounded-lg bg-slate-950/70 hover:bg-slate-800/70 border border-slate-800 text-xs text-slate-400 hover:text-slate-200 transition-colors duration-150 cursor-pointer w-full max-w-sm min-w-0"
         >
-          <span className="flex items-center gap-1.5 truncate">
-            <Search className="w-3 h-3 shrink-0" />
+          <span className="flex items-center gap-2 truncate">
+            <Search className="w-3.5 h-3.5 shrink-0 text-slate-500" />
             <span className="truncate">{t(language, "searchPlaceholder")}</span>
           </span>
-          <kbd className="px-1.5 py-0.2 rounded bg-slate-900 border border-slate-700 font-mono text-[10px] text-slate-400 shrink-0">
+          <kbd className="text-[10px] font-mono text-slate-500 shrink-0 whitespace-nowrap">
             Ctrl+K
           </kbd>
         </button>
 
-        {/* Right: Alert Center, Focus Mode, Language & Native Window Controls */}
-        <div className="flex items-center gap-1">
+        {/* Zone 3: Quiet utility controls */}
+        <div className="flex items-center gap-1 shrink-0">
+          {activeBoostApp && (
+            <span className="hidden lg:inline text-[11px] font-medium text-amber-400 mr-2 whitespace-nowrap">
+              Boost: {activeBoostApp}
+            </span>
+          )}
+
           <div className="relative" ref={popoverRef}>
             <button
               type="button"
               onClick={() => setAlertsOpen((v) => !v)}
+              aria-label={en ? "Alert History" : "Riwayat Peringatan"}
               title={en ? "Alert History" : "Riwayat Peringatan"}
-              className={`relative flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition cursor-pointer ${
+              className={`relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
                 alertsOpen
-                  ? "bg-slate-800 text-slate-100 border-slate-600"
-                  : "bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border-slate-800"
+                  ? "bg-slate-800 text-slate-100"
+                  : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/60"
               }`}
             >
-              <Bell className="w-3 h-3" />
-              <span className="hidden sm:inline">Alert</span>
+              <Bell className="w-4 h-4" />
               {unreadAlertCount > 0 && (
-                <span className="ml-0.5 min-w-[16px] h-4 px-1 rounded bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center leading-none">
+                <span className="text-[11px] font-semibold font-mono tabular-nums text-rose-400">
                   {unreadAlertCount > 99 ? "99+" : unreadAlertCount}
                 </span>
               )}
             </button>
 
             {alertsOpen && (
-              <div className="absolute right-0 mt-1.5 w-80 sm:w-96 rounded-lg bg-slate-900 border border-slate-700 shadow-md overflow-hidden z-50">
-                <div className="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2">
-                  <div className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
-                    <Bell className="w-3.5 h-3.5 text-cyan-400" />
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-slate-900 border border-slate-800 shadow-lg overflow-hidden z-50">
+                <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-slate-100">
                     {en ? "Alert Center" : "Pusat Peringatan"}
                     {alertHistory.length > 0 && (
-                      <span className="text-[10px] font-semibold text-slate-400">
-                        ({alertHistory.length})
+                      <span className="ml-1.5 font-mono text-slate-500 font-normal">
+                        {alertHistory.length}
                       </span>
                     )}
                   </div>
@@ -201,10 +178,9 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
                       <button
                         type="button"
                         onClick={() => onMarkAlertsRead?.()}
-                        title={en ? "Mark all read" : "Tandai semua dibaca"}
-                        className="px-1.5 py-1 rounded hover:bg-slate-800 text-[10px] text-slate-300 flex items-center gap-1 cursor-pointer"
+                        className="px-2 py-1 rounded-md hover:bg-slate-800 text-[11px] text-slate-300 flex items-center gap-1 cursor-pointer transition-colors"
                       >
-                        <CheckCheck className="w-3 h-3" />
+                        <CheckCheck className="w-3.5 h-3.5" />
                         {en ? "Read" : "Dibaca"}
                       </button>
                     )}
@@ -212,10 +188,10 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
                       <button
                         type="button"
                         onClick={() => onClearAlerts?.()}
-                        title={en ? "Clear history" : "Bersihkan riwayat"}
-                        className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-rose-400 cursor-pointer"
+                        aria-label={en ? "Clear history" : "Bersihkan riwayat"}
+                        className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-rose-400 cursor-pointer transition-colors"
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
@@ -223,14 +199,14 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
 
                 <div className="max-h-72 overflow-y-auto divide-y divide-slate-800/80">
                   {alertHistory.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-slate-400 space-y-1">
-                      <ShieldCheck className="w-6 h-6 text-emerald-400 mx-auto" />
-                      <div className="font-semibold text-slate-200">
+                    <div className="px-6 py-8 text-center text-xs text-slate-400 space-y-1.5">
+                      <ShieldCheck className="w-5 h-5 text-emerald-400 mx-auto" />
+                      <div className="font-medium text-slate-200">
                         {en ? "No recent alerts" : "Belum ada peringatan"}
                       </div>
-                      <p className="text-[10.5px]">
+                      <p className="text-[11px] text-slate-500">
                         {en
-                          ? "Active Shield and system alerts will be logged here."
+                          ? "Active Shield and system alerts will appear here."
                           : "Peringatan Active Shield & sistem akan dicatat di sini."}
                       </p>
                     </div>
@@ -238,12 +214,10 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
                     alertHistory.slice(0, 20).map((item) => (
                       <div
                         key={item.id}
-                        className={`px-3.5 py-2.5 text-xs ${
-                          !item.read ? "bg-slate-800/40" : ""
-                        }`}
+                        className={`px-4 py-3 text-xs ${!item.read ? "bg-slate-800/30" : ""}`}
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-1.5 min-w-0">
+                          <div className="flex items-center gap-2 min-w-0">
                             {item.severity === "high" ? (
                               <ShieldAlert className="w-3.5 h-3.5 text-rose-400 shrink-0" />
                             ) : item.severity === "warning" ? (
@@ -251,15 +225,15 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
                             ) : (
                               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                             )}
-                            <span className="font-semibold text-slate-100 truncate">
+                            <span className="font-medium text-slate-100 truncate">
                               {item.title}
                             </span>
                           </div>
-                          <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                          <span className="text-[10px] font-mono tabular-nums text-slate-500 shrink-0">
                             {item.time}
                           </span>
                         </div>
-                        <p className="text-[10.5px] text-slate-400 mt-1 break-words leading-snug">
+                        <p className="text-[11px] text-slate-400 mt-1 break-words leading-relaxed">
                           {item.detail}
                         </p>
                       </div>
@@ -267,12 +241,12 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
                   )}
                 </div>
 
-                <div className="px-3.5 py-2 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between">
-                  <span className="text-[10px] text-slate-500">
+                <div className="px-4 py-2.5 border-t border-slate-800 flex items-center justify-between text-[11px]">
+                  <span className="text-slate-500">
                     {watchdogEnabled
                       ? en
-                        ? "Active Shield monitoring"
-                        : "Active Shield memantau"
+                        ? "Active Shield on"
+                        : "Active Shield aktif"
                       : en
                       ? "Active Shield paused"
                       : "Active Shield dijeda"}
@@ -283,9 +257,10 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
                       setAlertsOpen(false);
                       onOpenActiveShield?.();
                     }}
-                    className="text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 cursor-pointer"
+                    className="font-medium hover:underline cursor-pointer"
+                    style={{ color: "var(--accent-hex)" }}
                   >
-                    {en ? "Open Active Shield →" : "Buka Active Shield →"}
+                    {en ? "Open Shield →" : "Buka Shield →"}
                   </button>
                 </div>
               </div>
@@ -293,22 +268,22 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
           </div>
 
           <button
+            type="button"
             onClick={onToggleFocusMode}
             title={
               en
-                ? "Focus / Gaming Mode: Best Performance + Mini HUD + mute non-critical alerts"
-                : "Focus / Gaming Mode: Performa Maks + Mini HUD + senyapkan alert non-kritis"
+                ? "Focus Mode: Best Performance + Mini HUD + mute non-critical alerts"
+                : "Focus Mode: Performa Maks + Mini HUD + senyapkan alert non-kritis"
             }
-            className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition cursor-pointer ${
+            aria-label={t(language, "focusMode")}
+            aria-pressed={focusMode}
+            className={`p-1.5 rounded-lg transition-colors duration-150 cursor-pointer ${
               focusMode
-                ? "bg-amber-500/15 text-amber-400 border-amber-500/40"
-                : "bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border-slate-800"
+                ? "text-amber-400 bg-amber-500/10"
+                : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/60"
             }`}
           >
-            <Flame className="w-3 h-3" />
-            <span className="hidden sm:inline">
-              {focusMode ? t(language, "focusOn") : t(language, "focusMode")}
-            </span>
+            <Flame className="w-4 h-4" />
           </button>
 
           <button
@@ -333,48 +308,47 @@ export const Titlebar: React.FC<TitlebarProps> = React.memo(
                 : "Ganti ke Mode Terang"
             }
             aria-pressed={lightMode}
-            className="flex items-center gap-1 px-2 py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[10px] font-bold text-slate-300 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-colors duration-150 cursor-pointer"
           >
-            {lightMode ? (
-              <Moon className="w-3 h-3 text-cyan-400" />
-            ) : (
-              <Sun className="w-3 h-3 text-amber-400" />
-            )}
-            <span className="hidden sm:inline">
-              {lightMode ? (en ? "Dark" : "Gelap") : en ? "Light" : "Terang"}
-            </span>
+            {lightMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
           </button>
 
           <button
+            type="button"
             onClick={onToggleLanguage}
             title="Ganti Bahasa / Switch Language (ID / EN)"
-            className="flex items-center gap-1 px-2 py-1 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[10px] font-bold text-slate-300 cursor-pointer mr-1"
+            className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Globe className="w-3 h-3 text-slate-400" />
+            <Globe className="w-3.5 h-3.5" />
             {language.toUpperCase()}
           </button>
 
-          <button
-            onClick={handleMinimize}
-            aria-label="Minimize"
-            className="w-8 h-7 flex items-center justify-center rounded hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition cursor-pointer"
-          >
-            <Minus className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={handleMaximize}
-            aria-label="Maximize"
-            className="w-8 h-7 flex items-center justify-center rounded hover:bg-slate-800 text-slate-400 hover:text-slate-100 transition cursor-pointer"
-          >
-            {maximized ? <Copy className="w-3 h-3" /> : <Square className="w-3 h-3" />}
-          </button>
-          <button
-            onClick={handleClose}
-            aria-label="Close"
-            className="w-8 h-7 flex items-center justify-center rounded hover:bg-rose-600 text-slate-400 hover:text-white transition cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
+          <div className="hidden sm:flex items-center gap-0.5 pl-2 ml-1 border-l border-slate-800">
+            <button
+              type="button"
+              onClick={handleMinimize}
+              aria-label="Minimize"
+              className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-slate-800 text-slate-500 hover:text-slate-200 transition-colors cursor-pointer"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={handleMaximize}
+              aria-label="Maximize"
+              className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-slate-800 text-slate-500 hover:text-slate-200 transition-colors cursor-pointer"
+            >
+              {maximized ? <Copy className="w-3 h-3" /> : <Square className="w-3 h-3" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Close"
+              className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-rose-600 text-slate-500 hover:text-white transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </header>
     );

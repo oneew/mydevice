@@ -149,7 +149,7 @@ export const FolderPanel: React.FC<FolderPanelProps> = ({ en, onToast }) => {
         <div className={`text-[11px] font-semibold uppercase tracking-wide ${tone}`}>
           {title} ({items.length})
         </div>
-        <div className="rounded-md bg-slate-950/60 border border-slate-800 divide-y divide-slate-800/70">
+        <div className="rounded-lg bg-slate-950/60 border border-slate-800 divide-y divide-slate-800/70">
           {items.map((c) => (
             <div key={c.relPath} className="px-3 py-2 text-[11px] space-y-0.5">
               <div className="flex items-center gap-2 text-slate-200">
@@ -231,7 +231,7 @@ export const FolderPanel: React.FC<FolderPanelProps> = ({ en, onToast }) => {
             <button
               type="button"
               onClick={() => setDiff(null)}
-              className="p-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
               title={en ? "Close" : "Tutup"}
             >
               <X className="w-3.5 h-3.5" />
@@ -239,7 +239,7 @@ export const FolderPanel: React.FC<FolderPanelProps> = ({ en, onToast }) => {
           </div>
 
           {diff.warnings.length > 0 && (
-            <div className="mt-3 rounded-md bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-[11px] text-amber-200 space-y-1">
+            <div className="mt-3 rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-[11px] text-amber-200 space-y-1">
               {diff.warnings.map((w, i) => (
                 <div key={i} className="flex items-start gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -250,7 +250,7 @@ export const FolderPanel: React.FC<FolderPanelProps> = ({ en, onToast }) => {
           )}
 
           {diff.added.length + diff.modified.length + diff.removed.length === 0 ? (
-            <div className="mt-3 flex items-center gap-2 rounded-md bg-emerald-500/10 border border-emerald-500/25 px-3 py-2.5 text-xs text-emerald-300">
+            <div className="mt-3 flex items-center gap-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2.5 text-xs text-emerald-300">
               <CheckCircle2 className="w-4 h-4" />
               {en
                 ? "No changes — folder contents match the snapshot."
@@ -285,12 +285,12 @@ export const FolderPanel: React.FC<FolderPanelProps> = ({ en, onToast }) => {
       )}
 
       {loading && snapshots.length === 0 ? (
-        <div className="rounded-md bg-slate-900 border border-slate-800 p-5 flex items-center justify-center gap-2 text-xs text-slate-400">
+        <div className="surface-card p-5 flex items-center justify-center gap-2 text-xs text-slate-400">
           <Loader2 className="w-4 h-4 animate-spin" />
           {en ? "Loading folder snapshots..." : "Memuat snapshot folder..."}
         </div>
       ) : snapshots.length === 0 ? (
-        <div className="rounded-md bg-slate-900 border border-slate-800 p-6 text-center space-y-2">
+        <div className="surface-card p-6 text-center space-y-2">
           <FolderOpen className="w-6 h-6 text-slate-600 mx-auto" />
           <div className="text-xs text-slate-300 font-medium">
             {en ? "No folder snapshots yet" : "Belum ada snapshot folder"}
@@ -364,7 +364,7 @@ export const FolderPanel: React.FC<FolderPanelProps> = ({ en, onToast }) => {
                       type="button"
                       onClick={() => void handleDelete(s)}
                       disabled={deletingId !== null}
-                      className="p-2 rounded-md bg-slate-900 hover:bg-rose-600/70 disabled:opacity-50 border border-slate-700 text-slate-300 hover:text-white cursor-pointer transition"
+                      className="p-2 rounded-lg bg-slate-900 hover:bg-rose-600/70 disabled:opacity-50 border border-slate-700 text-slate-300 hover:text-white cursor-pointer transition"
                       title={en ? "Delete snapshot" : "Hapus snapshot"}
                     >
                       {deletingId === s.id ? (

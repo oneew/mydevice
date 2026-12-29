@@ -498,7 +498,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
     <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-[17px] font-semibold text-slate-50 tracking-tight">System Tools</h2>
+          <h2 className="text-xl font-semibold text-slate-50 tracking-tight">System Tools</h2>
           <p className="text-xs text-slate-400 mt-0.5">
             {en
               ? "Adaptive power control, Auto-Booster game rules, quick utilities, and safe Windows privacy tweaks."
@@ -510,7 +510,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
             <button
               onClick={handleExportReport}
               disabled={exporting}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer transition"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer transition"
             >
               <FileDown className="w-3.5 h-3.5" />
               {exporting
@@ -524,7 +524,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
               <button
                 disabled={busyAction !== null || privacyTweaks.length === 0}
                 onClick={handleApplyAllPrivacy}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-md bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer transition"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer transition"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {en ? "Apply All Safe" : "Terapkan Semua Aman"}
@@ -532,7 +532,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
               <button
                 disabled={busyAction !== null || privacyTweaks.length === 0}
                 onClick={handleRestorePrivacy}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-50 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-50 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 {en ? "Restore Defaults" : "Reset Default"}
@@ -542,7 +542,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
           <button
             onClick={() => loadInfo(activeTab)}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -550,11 +550,11 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 p-1 rounded-md bg-slate-900 border border-slate-800 w-fit">
+      <div className="flex flex-wrap gap-1.5 p-1 rounded-lg bg-slate-900 border border-slate-800 w-fit">
         <button
           type="button"
           onClick={() => setActiveTab("booster")}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
             activeTab === "booster"
               ? "bg-slate-800 text-slate-50 font-semibold border border-slate-700"
               : "text-slate-400 hover:text-slate-100 border border-transparent"
@@ -569,7 +569,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab("privacy")}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
             activeTab === "privacy"
               ? "bg-slate-800 text-slate-50 font-semibold border border-slate-700"
               : "text-slate-400 hover:text-slate-100 border border-transparent"
@@ -597,7 +597,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
         {renderHeader()}
 
         {/* Privacy Score Banner */}
-        <div className="rounded-md bg-slate-900 border border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="surface-card p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1.5 flex-1 min-w-[240px]">
             <div className="flex items-center gap-2 text-sm font-bold text-slate-100">
               <ShieldCheck className="w-4.5 h-4.5 text-emerald-400" />
@@ -619,14 +619,14 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs">
-            <span className="px-3 py-1.5 rounded-md bg-slate-950/70 border border-slate-800 text-slate-200 font-bold">
+            <span className="px-3 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 text-slate-200 font-bold">
               {privacyPct}%
             </span>
           </div>
         </div>
 
         {privacyTweaks.length === 0 ? (
-          <div className="rounded-md bg-slate-900/75 border border-slate-800 p-5 text-xs text-slate-400 flex items-center gap-2">
+          <div className="surface-card p-5 text-xs text-slate-400 flex items-center gap-2">
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             {loading
               ? en
@@ -653,7 +653,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                     return (
                       <div
                         key={tw.id}
-                        className="rounded-md bg-slate-900/80 border border-slate-800 p-3.5 flex items-center justify-between gap-3 text-xs"
+                        className="surface-card p-3.5 flex items-center justify-between gap-3 text-xs"
                       >
                         <div className="min-w-0">
                           <div className="font-semibold text-slate-100 flex items-center gap-1.5 flex-wrap">
@@ -710,7 +710,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
 
       {/* Adaptive Power Mode + OEM Thermal / Quick System Toggles */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-md bg-slate-900/80 border border-slate-800 p-4 space-y-3">
+        <div className="surface-card p-4 space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
@@ -749,7 +749,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                 : "Tidak ada daftar mode daya yang terbaca."}
             </div>
           ) : isOverlayMode ? (
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-md bg-slate-950 border border-slate-800">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
               {powerPlans.map((plan) => {
                 const gl = plan.guid.toLowerCase();
                 const isEff = gl === OVERLAY_EFFICIENCY;
@@ -766,7 +766,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                     type="button"
                     disabled={busyAction !== null}
                     onClick={() => handleSwitchPowerPlan(plan)}
-                    className={`px-2 py-2.5 rounded-md text-[11px] font-semibold border transition disabled:opacity-50 cursor-pointer flex flex-col items-center gap-1 ${
+                    className={`px-2 py-2.5 rounded-lg text-[11px] font-semibold border transition disabled:opacity-50 cursor-pointer flex flex-col items-center gap-1 ${
                       plan.isActive
                         ? activeCls
                         : "bg-transparent hover:bg-slate-900 text-slate-400 hover:text-slate-100 border-transparent"
@@ -785,7 +785,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                   key={plan.guid}
                   disabled={busyAction !== null}
                   onClick={() => handleSwitchPowerPlan(plan)}
-                  className={`px-3.5 py-2 rounded-md text-xs font-semibold border transition disabled:opacity-50 cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition disabled:opacity-50 cursor-pointer ${
                     plan.isActive
                       ? "bg-amber-500/20 text-amber-300 border-amber-500/45 shadow-sm"
                       : "bg-slate-950/70 hover:bg-slate-800 text-slate-300 border-slate-800"
@@ -812,7 +812,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
 
         {/* Right card: Auto-detected OEM Thermal Mode (Lenovo LOQ/Legion) OR System Shortcuts */}
         {oemThermal ? (
-          <div className="rounded-md bg-slate-900/80 border border-slate-800 p-4 space-y-3">
+          <div className="surface-card p-4 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
@@ -830,7 +830,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-md bg-slate-950 border border-slate-800">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
               {oemThermal.modes.map((m) => {
                 const isActive = oemThermal.activeModeId === m.id;
                 const activeCls =
@@ -845,7 +845,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                     type="button"
                     disabled={busyAction !== null || oemThermal.requiresAdmin}
                     onClick={() => handleSwitchOemThermal(m.id, m.label)}
-                    className={`px-2 py-2.5 rounded-md text-[11px] font-semibold border transition disabled:opacity-50 cursor-pointer flex flex-col items-center gap-0.5 ${
+                    className={`px-2 py-2.5 rounded-lg text-[11px] font-semibold border transition disabled:opacity-50 cursor-pointer flex flex-col items-center gap-0.5 ${
                       isActive
                         ? activeCls
                         : "bg-transparent hover:bg-slate-900 text-slate-400 hover:text-slate-100 border-transparent"
@@ -893,7 +893,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
             </div>
           </div>
         ) : (
-          <div className="rounded-md bg-slate-900/80 border border-slate-800 p-4 flex flex-col justify-between gap-3">
+          <div className="surface-card p-4 flex flex-col justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
                 <Power className="w-4 h-4 text-emerald-400" />
@@ -906,7 +906,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div className="rounded-md bg-slate-950 border border-slate-800 p-3 flex items-center justify-between gap-2">
+              <div className="rounded-lg bg-slate-950 border border-slate-800 p-3 flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-slate-200">
                   {en ? "Auto-Start Windows" : "Auto-Start Windows"}
                 </span>
@@ -924,7 +924,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
               </div>
               <button
                 onClick={() => api.toggleWidget().catch((e) => onToast("error", String(e)))}
-                className="flex items-center justify-center gap-2 px-3 py-3 rounded-md bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-semibold cursor-pointer transition"
+                className="flex items-center justify-center gap-2 px-3 py-3 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-semibold cursor-pointer transition"
               >
                 <PictureInPicture2 className="w-3.5 h-3.5" />
                 Toggle Mini HUD Widget
@@ -935,7 +935,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
       </div>
 
       {/* Auto-Booster Command Center */}
-      <div className="rounded-md bg-slate-900/80 border border-slate-800 p-5 space-y-4">
+      <div className="surface-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <Rocket className="w-4.5 h-4.5 text-amber-400 shrink-0 mt-0.5" />
@@ -991,7 +991,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
           ).map(([field, label]) => (
             <label
               key={field}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-slate-950 border border-slate-800 text-slate-300 cursor-pointer select-none"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 cursor-pointer select-none"
             >
               <input
                 type="checkbox"
@@ -1012,7 +1012,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
             {boosterConfig.rules.map((rule) => (
               <div
                 key={rule.id}
-                className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-md border text-xs transition ${
+                className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border text-xs transition ${
                   rule.enabled
                     ? "bg-amber-500/10 border-amber-500/35 text-slate-100"
                     : "bg-slate-950 border-slate-800 text-slate-500"
@@ -1056,7 +1056,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                       }))
                     }
                     title={en ? "Remove rule" : "Hapus aturan"}
-                    className="p-1 rounded-md hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 cursor-pointer"
+                    className="p-1 rounded-lg hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -1068,7 +1068,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
 
         {/* Running Apps Quick Picker */}
         {runningAppChoices.length > 0 && (
-          <div className="rounded-md bg-slate-950/80 border border-slate-800 p-3 space-y-2">
+          <div className="rounded-lg bg-slate-950/80 border border-slate-800 p-3 space-y-2">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>
                 {en
@@ -1107,7 +1107,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
             type="button"
             disabled={loadingRunningApps}
             onClick={handleScanRunningAppsForBooster}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 disabled:opacity-50 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
           >
             {loadingRunningApps ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1121,7 +1121,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
             value={newRuleLabel}
             onChange={(e) => setNewRuleLabel(e.target.value)}
             placeholder={en ? "Label (optional)" : "Nama app (opsional)"}
-            className="w-40 px-3 py-1.5 rounded-md bg-slate-950 border border-slate-800 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50"
+            className="w-40 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50"
           />
           <input
             type="text"
@@ -1131,7 +1131,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
             placeholder={
               en ? "Process exe (e.g. eldenring.exe)" : "Nama file .exe (misal eldenring.exe)"
             }
-            className="flex-1 min-w-[200px] px-3 py-1.5 rounded-md bg-slate-950 border border-slate-800 text-xs font-mono text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50"
+            className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50"
           />
           <button
             type="button"
@@ -1141,14 +1141,14 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
               );
               if (picked) handleAddBoosterRule(picked);
             }}
-            className="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
           >
             {en ? "Browse .exe..." : "Pilih .exe..."}
           </button>
           <button
             type="button"
             onClick={() => handleAddBoosterRule()}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             {en ? "Add" : "Tambah"}
@@ -1159,7 +1159,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
       {/* Categorized Quick Actions (2x2 + 2x2) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="space-y-2.5">
-          <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 px-0.5">
+          <div className="text-[10.5px] font-bold text-slate-500 px-0.5">
             {en ? "Network & Quick Utilities" : "Jaringan & Utilitas Cepat"}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1170,10 +1170,10 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                   key={act.id}
                   disabled={busyAction !== null}
                   onClick={() => triggerAction(act.id)}
-                  className="rounded-md bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 p-3.5 text-left transition disabled:opacity-50 cursor-pointer flex items-start gap-3"
+                  className="surface-card hover:bg-slate-800/70 transition-colors p-3.5 text-left transition disabled:opacity-50 cursor-pointer flex items-start gap-3"
                 >
                   <div
-                    className={`w-9 h-9 rounded-md border flex items-center justify-center shrink-0 ${act.tone}`}
+                    className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${act.tone}`}
                   >
                     <Icon className="w-4 h-4" />
                   </div>
@@ -1188,7 +1188,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
         </div>
 
         <div className="space-y-2.5">
-          <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 px-0.5">
+          <div className="text-[10.5px] font-bold text-slate-500 px-0.5">
             {en ? "Security & Maintenance" : "Keamanan & Pemeliharaan"}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1199,10 +1199,10 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                   key={act.id}
                   disabled={busyAction !== null}
                   onClick={() => triggerAction(act.id)}
-                  className="rounded-md bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 p-3.5 text-left transition disabled:opacity-50 cursor-pointer flex items-start gap-3"
+                  className="surface-card hover:bg-slate-800/70 transition-colors p-3.5 text-left transition disabled:opacity-50 cursor-pointer flex items-start gap-3"
                 >
                   <div
-                    className={`w-9 h-9 rounded-md border flex items-center justify-center shrink-0 ${act.tone}`}
+                    className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${act.tone}`}
                   >
                     <Icon className="w-4 h-4" />
                   </div>
@@ -1218,7 +1218,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
       </div>
 
       {actionOutput && (
-        <div className="rounded-md bg-slate-950 border border-slate-800 p-3.5 text-xs font-mono text-emerald-300 flex items-start gap-2">
+        <div className="rounded-lg bg-slate-950 border border-slate-800 p-3.5 text-xs font-mono text-emerald-300 flex items-start gap-2">
           <Terminal className="w-4 h-4 shrink-0 mt-0.5 text-slate-500" />
           <pre className="whitespace-pre-wrap break-all">{actionOutput}</pre>
         </div>

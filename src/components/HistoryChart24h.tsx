@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Clock, TrendingUp } from "lucide-react";
 import { api } from "../api";
 import type { AppLanguage, HistoryPoint } from "../types";
 
@@ -38,12 +37,11 @@ export const HistoryChart24h: React.FC<HistoryChart24hProps> = React.memo(({
     };
   }, [hours]);
 
-  const width = 720;
-  const height = 112;
-  const padX = 6;
-  const padY = 8;
+  const width = 760;
+  const height = 136;
+  const padX = 4;
+  const padY = 10;
 
-  // Only react to liveCpu/liveRam fallback when fewer than 2 stored samples exist
   const fallbackCpu = points.length < 2 ? liveCpu : undefined;
   const fallbackRam = points.length < 2 ? liveRam : undefined;
 
@@ -124,40 +122,49 @@ export const HistoryChart24h: React.FC<HistoryChart24hProps> = React.memo(({
     });
 
   return (
-    <div className="rounded-md bg-slate-900 border border-slate-800 p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-cyan-400" />
-          <span className="text-xs font-semibold text-slate-100">
-            {en ? "Historical Telemetry Trend" : "Riwayat Tren Telemetri"}
-          </span>
-          <span className="text-[11px] text-slate-500 font-mono">
-            ({points.length} {en ? "min samples stored locally" : "sampel menit tersimpan lokal"})
-          </span>
+    <section className="surface-card p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <h3 className="text-sm font-semibold text-slate-100">
+            {en ? "Telemetry History" : "Riwayat Telemetri"}
+          </h3>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span className="tabular-nums">
+              {points.length} {en ? "samples" : "sampel"}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tabular-nums">
+              CPU {en ? "avg" : "rata"} {avgCpu.toFixed(0)}% / {en ? "peak" : "puncak"} {peakCpu.toFixed(0)}%
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tabular-nums">
+              RAM {en ? "peak" : "puncak"} {peakRam.toFixed(0)}%
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-3 text-[11px] font-mono">
-            <span className="flex items-center gap-1.5 text-slate-300">
+        <div className="flex items-center gap-4">
+          <div className="hidden sm:flex items-center gap-3.5 text-xs text-slate-400">
+            <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-0.5 rounded-full" style={{ backgroundColor: accentHex }} />
-              CPU {en ? "Avg" : "Rata"} {avgCpu.toFixed(0)}% · {en ? "Peak" : "Puncak"}{" "}
-              {peakCpu.toFixed(0)}%
+              CPU
             </span>
-            <span className="flex items-center gap-1.5 text-slate-300">
+            <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-0.5 rounded-full bg-emerald-400" />
-              RAM {en ? "Peak" : "Puncak"} {peakRam.toFixed(0)}%
+              RAM
             </span>
           </div>
 
-          <div className="inline-flex rounded-md bg-slate-950 border border-slate-800 p-0.5 text-[10px] font-mono">
+          <div className="inline-flex rounded-lg bg-slate-950 p-0.5 text-[11px] font-medium border border-slate-800">
             {([1, 6, 24] as const).map((h) => (
               <button
                 key={h}
+                type="button"
                 onClick={() => setHours(h)}
-                className={`px-2 py-0.5 rounded cursor-pointer transition ${
+                className={`px-2.5 py-1 rounded-md cursor-pointer transition-colors duration-150 ${
                   hours === h
-                    ? "bg-slate-800 text-slate-100 font-bold"
-                    : "text-slate-500 hover:text-slate-300"
+                    ? "bg-slate-800 text-slate-100"
+                    : "text-slate-500 hover:text-slate-200"
                 }`}
               >
                 {h}H
@@ -167,23 +174,22 @@ export const HistoryChart24h: React.FC<HistoryChart24hProps> = React.memo(({
         </div>
       </div>
 
-      <div className="rounded-md bg-slate-950 border border-slate-800/80 p-2.5">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-28 overflow-visible">
+      <div>
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-36 overflow-visible">
           {[25, 50, 75].map((lvl) => {
             const y = height - padY - (lvl / 100) * (height - padY * 2);
             return (
-              <g key={lvl}>
-                <line
-                  x1={padX}
-                  x2={width - padX}
-                  y1={y}
-                  y2={y}
-                  stroke="currentColor"
-                  className="text-slate-800"
-                  strokeDasharray="3 4"
-                  strokeWidth="1"
-                />
-              </g>
+              <line
+                key={lvl}
+                x1={padX}
+                x2={width - padX}
+                y1={y}
+                y2={y}
+                stroke="currentColor"
+                className="text-slate-800"
+                strokeDasharray="2 5"
+                strokeWidth="1"
+              />
             );
           })}
           {ramPoly && (
@@ -209,16 +215,8 @@ export const HistoryChart24h: React.FC<HistoryChart24hProps> = React.memo(({
           )}
         </svg>
 
-        <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 mt-1 px-1">
-          <span className="flex items-center gap-1">
-            <Clock className="w-3 h-3" />
-            {displayPoints.length > 0 ? fmtTime(displayPoints[0].timestamp) : "--:--"}
-          </span>
-          <span>
-            {en
-              ? "Auto-recorded every 1 min · Persists across restarts (24h ring buffer)"
-              : "Terekam otomatis tiap 1 menit · Tersimpan lokal meski aplikasi ditutup (ring buffer 24 jam)"}
-          </span>
+        <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-500 mt-2">
+          <span>{displayPoints.length > 0 ? fmtTime(displayPoints[0].timestamp) : "--:--"}</span>
           <span>
             {displayPoints.length > 0
               ? fmtTime(displayPoints[displayPoints.length - 1].timestamp)
@@ -226,6 +224,6 @@ export const HistoryChart24h: React.FC<HistoryChart24hProps> = React.memo(({
           </span>
         </div>
       </div>
-    </div>
+    </section>
   );
 });

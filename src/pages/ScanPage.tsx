@@ -300,7 +300,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[17px] font-semibold text-slate-50 tracking-tight flex items-center gap-2">
+          <h1 className="text-xl font-semibold text-slate-50 tracking-tight flex items-center gap-2">
             <Radar className="w-4.5 h-4.5" style={{ color: "var(--accent-hex)" }} />
             {en ? "Antivirus Scan" : "Pemindaian Antivirus"}
           </h1>
@@ -318,7 +318,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
             void refreshStatus();
           }}
           disabled={loadingStatus}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer disabled:opacity-50"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loadingStatus ? "animate-spin" : ""}`} />
           {en ? "Refresh" : "Segarkan"}
@@ -326,7 +326,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
       </div>
 
       {/* Defender status card */}
-      <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+      <div className="surface-card p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-cyan-400" />
@@ -338,14 +338,14 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
         </div>
 
         {status?.message && !status.signatureVersion && (
-          <div className="rounded-md bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-[11px] text-amber-200 flex items-start gap-2">
+          <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-[11px] text-amber-200 flex items-start gap-2">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span className="break-words">{status.message}</span>
           </div>
         )}
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs">
-          <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3">
+          <div className="rounded-lg bg-slate-950/60 p-3">
             <p className="text-[11px] text-slate-400">{en ? "Real-time Protection" : "Perlindungan Real-time"}</p>
             <p
               className={`text-sm font-bold mt-0.5 ${
@@ -355,7 +355,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
               {status ? (status.realTimeProtectionEnabled ? (en ? "Active" : "Aktif") : en ? "Off" : "Nonaktif") : "-"}
             </p>
           </div>
-          <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3">
+          <div className="rounded-lg bg-slate-950/60 p-3">
             <p className="text-[11px] text-slate-400">{en ? "Tamper Protection" : "Perlindungan Tamper"}</p>
             <p
               className={`text-sm font-bold mt-0.5 ${
@@ -365,7 +365,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
               {status ? (status.tamperProtected ? (en ? "On" : "Aktif") : en ? "Off" : "Nonaktif") : "-"}
             </p>
           </div>
-          <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3">
+          <div className="rounded-lg bg-slate-950/60 p-3">
             <p className="text-[11px] text-slate-400">{en ? "Security Intelligence" : "Definisi Keamanan"}</p>
             <p className="text-[11px] font-mono font-semibold text-slate-100 mt-0.5 truncate" title={status?.signatureVersion}>
               {status?.signatureVersion || "-"}
@@ -382,7 +382,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
                 : "-"}
             </p>
           </div>
-          <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3">
+          <div className="rounded-lg bg-slate-950/60 p-3">
             <p className="text-[11px] text-slate-400">{en ? "Engine Version" : "Versi Engine"}</p>
             <p className="text-[11px] font-mono font-semibold text-slate-100 mt-0.5 truncate">
               {status?.engineVersion || "-"}
@@ -397,7 +397,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-          <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3 flex items-center justify-between gap-2">
+          <div className="rounded-lg bg-slate-950/60 p-3 flex items-center justify-between gap-2">
             <div>
               <p className="text-[11px] text-slate-400">{en ? "Last Quick Scan" : "Quick Scan Terakhir"}</p>
               <p className="font-mono font-semibold text-slate-200 mt-0.5">{status?.lastQuickScan || "-"}</p>
@@ -414,7 +414,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
               </span>
             )}
           </div>
-          <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3 flex items-center justify-between gap-2">
+          <div className="rounded-lg bg-slate-950/60 p-3 flex items-center justify-between gap-2">
             <div>
               <p className="text-[11px] text-slate-400">{en ? "Last Full Scan" : "Full Scan Terakhir"}</p>
               <p className="font-mono font-semibold text-slate-200 mt-0.5">
@@ -436,7 +436,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
         </div>
 
         {status && status.threats.length > 0 && (
-          <div className="rounded-md bg-rose-500/10 border border-rose-500/30 p-3 space-y-1.5">
+          <div className="rounded-lg bg-rose-500/10 border border-rose-500/30 p-3 space-y-1.5">
             <p className="text-[11px] font-semibold text-rose-200">
               {en ? "Recent threat detections" : "Deteksi ancaman terbaru"}
             </p>
@@ -465,9 +465,9 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
           return (
             <div
               key={card.id}
-              className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4 flex items-start gap-3"
+              className="surface-card p-4 flex items-start gap-3"
             >
-              <div className={`w-9 h-9 rounded-md border flex items-center justify-center shrink-0 ${card.tone}`}>
+              <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${card.tone}`}>
                 <Icon className="w-4.5 h-4.5" />
               </div>
               <div className="min-w-0 flex-1 space-y-1.5">
@@ -479,7 +479,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
                   type="button"
                   onClick={card.onClick}
                   disabled={busy}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-slate-950 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-950 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                   style={{ backgroundColor: "var(--accent-hex)" }}
                 >
                   {starting && busy ? (
@@ -496,8 +496,8 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
       </div>
 
       {/* Scan drive root */}
-      <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-md border flex items-center justify-center shrink-0 text-cyan-400 bg-cyan-500/10 border border-cyan-500/25">
+      <div className="surface-card p-4 flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 text-cyan-400 bg-cyan-500/10 border border-cyan-500/25">
           <HardDrive className="w-4.5 h-4.5" />
         </div>
         <div className="min-w-0 flex-1 space-y-1.5">
@@ -513,7 +513,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
             <select
               value={driveLetter}
               onChange={(e) => setDriveLetter(e.target.value)}
-              className="rounded-md bg-slate-950 border border-slate-800 px-2 py-1.5 text-xs text-slate-200"
+              className="rounded-lg bg-slate-950 border border-slate-800 px-2 py-1.5 text-xs text-slate-200"
             >
               {["C", "D", "E", "F"].map((letter) => (
                 <option key={letter} value={letter}>
@@ -525,7 +525,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
               type="button"
               onClick={() => void startScan("custom", driveLetter + ":\\")}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-slate-950 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-950 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               style={{ backgroundColor: "var(--accent-hex)" }}
             >
               {en ? "Scan" : "Pindai"}
@@ -535,7 +535,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
       </div>
 
       {/* Current / last scan status */}
-      <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+      <div className="surface-card p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-cyan-400" />
@@ -566,7 +566,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
         ) : (
           <>
             <div
-              className={`rounded-md border p-3.5 flex items-start gap-2.5 text-xs ${
+              className={`rounded-lg border p-3.5 flex items-start gap-2.5 text-xs ${
                 scan.outcome === "running"
                   ? "bg-cyan-500/10 border-cyan-500/30 text-cyan-100"
                   : scan.outcome === "clean"
@@ -600,7 +600,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
             </div>
 
             {scan.output.length > 0 && (
-              <details open={scan.running} className="rounded-md bg-slate-950/80 border border-slate-800/80">
+              <details open={scan.running} className="rounded-lg bg-slate-950/80 border border-slate-800/80">
                 <summary className="px-3 py-2 text-[11px] font-semibold text-slate-300 cursor-pointer select-none">
                   {en ? "Scanner output" : "Output pemindai"} ({scan.output.length})
                 </summary>
@@ -614,7 +614,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
       </div>
 
       {/* History */}
-      <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+      <div className="surface-card p-5 space-y-3">
         <div className="flex items-center gap-2">
           <History className="w-4 h-4 text-cyan-400" />
           <h2 className="text-sm font-bold text-slate-100">
@@ -640,7 +640,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ language, onToast }) => {
               return (
                 <div
                   key={entry.id}
-                  className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3 flex flex-wrap items-start justify-between gap-2 text-xs"
+                  className="rounded-lg bg-slate-950/60 p-3 flex flex-wrap items-start justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">

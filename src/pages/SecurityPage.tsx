@@ -615,7 +615,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-[17px] font-semibold text-slate-50 tracking-tight">Security Center Pro</h2>
+          <h2 className="text-xl font-semibold text-slate-50 tracking-tight">Security Center Pro</h2>
           <p className="text-xs text-slate-400 mt-0.5">
             {en
               ? "Windows Audit, Threat Radar, Camera/Mic Privacy, Scheduled Tasks, Wi-Fi & Event Logs"
@@ -623,7 +623,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
           </p>
         </div>
 
-        <div className="inline-flex flex-wrap rounded-md bg-slate-900 border border-slate-800 p-1 gap-1">
+        <div className="inline-flex flex-wrap rounded-lg bg-slate-900 border border-slate-800 p-1 gap-1">
           {(
             [
               { id: "audit", label: "Audit", icon: ShieldCheck },
@@ -668,7 +668,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
               <button
                 key={t.id}
                 onClick={() => setSubTab(t.id)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   active
                     ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
                     : "text-slate-400 hover:text-slate-200 border border-transparent"
@@ -685,10 +685,10 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
       {/* SUBTAB 1: SECURITY AUDIT */}
       {subTab === "audit" && (
         <div className="space-y-4">
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="surface-card p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div
-                className={`w-16 h-16 rounded-md flex flex-col items-center justify-center border font-bold ${
+                className={`w-16 h-16 rounded-lg flex flex-col items-center justify-center border font-bold ${
                   (audit?.score ?? 0) >= 85
                     ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
                     : (audit?.score ?? 0) >= 60
@@ -726,14 +726,14 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     .then((r) => onToast(r.ok ? "success" : "error", r.message))
                     .catch((e) => onToast("error", String(e)))
                 }
-                className="px-3.5 py-2 rounded-md bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-xs font-semibold text-emerald-300 cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-xs font-semibold text-emerald-300 cursor-pointer"
               >
                 {en ? "Defender Quick Scan" : "Quick Scan Defender"}
               </button>
               <button
                 onClick={loadAudit}
                 disabled={loadingAudit}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingAudit ? "animate-spin" : ""}`} />
                 {en ? "Re-run Audit" : "Audit Ulang"}
@@ -771,7 +771,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4 space-y-2"
+                  className="surface-card p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 font-semibold text-sm text-slate-100">
@@ -861,7 +861,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
           <div className="space-y-4">
             {/* Hero Status Banner */}
             <div
-              className={`rounded-md border p-4 flex flex-wrap items-center justify-between gap-4 ${
+              className={`rounded-lg border p-4 flex flex-wrap items-center justify-between gap-4 ${
                 !shieldEnabled
                   ? "bg-slate-900 border-slate-800"
                   : highCount > 0
@@ -871,7 +871,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             >
               <div className="flex items-center gap-3 min-w-[240px]">
                 <div
-                  className={`w-11 h-11 rounded-md border flex items-center justify-center shrink-0 ${
+                  className={`w-11 h-11 rounded-lg border flex items-center justify-center shrink-0 ${
                     !shieldEnabled
                       ? "bg-slate-800 border-slate-700 text-slate-400"
                       : highCount > 0
@@ -931,7 +931,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="px-3 py-1.5 rounded-md bg-slate-950/75 border border-slate-800 text-center min-w-[76px]">
+                <div className="px-3 py-1.5 rounded-lg bg-slate-950/75 border border-slate-800 text-center min-w-[76px]">
                   <div className="text-xs font-bold text-emerald-400">
                     {shieldEnabled ? activeSensors : 0} / 5
                   </div>
@@ -939,7 +939,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     {en ? "Sensors" : "Sensor"}
                   </div>
                 </div>
-                <div className="px-3 py-1.5 rounded-md bg-slate-950/75 border border-slate-800 text-center min-w-[76px]">
+                <div className="px-3 py-1.5 rounded-lg bg-slate-950/75 border border-slate-800 text-center min-w-[76px]">
                   <div className="text-xs font-bold text-cyan-400">
                     {shieldMeta ? `${shieldMeta.scanDurationMs} ms` : "< 5 ms"}
                   </div>
@@ -947,7 +947,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     {en ? "Last Scan" : "Waktu Pindai"}
                   </div>
                 </div>
-                <div className="px-3 py-1.5 rounded-md bg-slate-950/75 border border-slate-800 text-center min-w-[76px]">
+                <div className="px-3 py-1.5 rounded-lg bg-slate-950/75 border border-slate-800 text-center min-w-[76px]">
                   <div
                     className={`text-xs font-bold ${
                       highCount > 0 ? "text-rose-400" : "text-amber-300"
@@ -964,7 +964,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     type="button"
                     disabled={shieldScanning}
                     onClick={onManualShieldScan}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-md bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer transition"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer transition"
                   >
                     {shieldScanning ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -982,7 +982,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
               {sensors.map((s) => (
                 <div
                   key={s.key}
-                  className="rounded-md bg-slate-900/80 border border-slate-800 p-3 flex flex-col justify-between gap-2.5"
+                  className="surface-card p-3 flex flex-col justify-between gap-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -1026,7 +1026,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             </div>
 
             {/* Live Threat & Activity Feed */}
-            <div className="rounded-md bg-slate-900/80 border border-slate-800 p-4 space-y-3">
+            <div className="surface-card p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
@@ -1042,7 +1042,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                 {watchdogEvents.length > 0 && (
                   <button
                     onClick={onClearWatchdog}
-                    className="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium cursor-pointer"
                   >
                     {en ? "Clear Log" : "Bersihkan Log"}
                   </button>
@@ -1050,7 +1050,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
               </div>
 
               {watchdogEvents.length === 0 ? (
-                <div className="rounded-md bg-slate-950/60 border border-slate-800/80 p-7 text-center space-y-1.5">
+                <div className="rounded-lg bg-slate-950/55 p-7 text-center space-y-1.5">
                   <ShieldCheck className="w-8 h-8 text-emerald-400 mx-auto" />
                   <div className="text-sm font-semibold text-slate-100">
                     {en ? "No Active Threats Detected" : "Tidak Ada Ancaman Aktif"}
@@ -1073,7 +1073,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     return (
                       <div
                         key={ev.id}
-                        className={`rounded-md border p-3.5 flex flex-wrap items-start justify-between gap-3 text-xs ${
+                        className={`rounded-lg border p-3.5 flex flex-wrap items-start justify-between gap-3 text-xs ${
                           isHigh
                             ? "bg-rose-500/8 border-rose-500/40"
                             : isWarn
@@ -1122,7 +1122,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                                   onToast("error", String(e));
                                 }
                               }}
-                              className="px-2.5 py-1 rounded-md bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-[11px] font-semibold cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-[11px] font-semibold cursor-pointer"
                             >
                               {en ? "Block Firewall" : "Blokir Firewall"}
                             </button>
@@ -1139,7 +1139,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                                   onToast("error", String(e));
                                 }
                               }}
-                              className="px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-[11px] font-semibold cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-[11px] font-semibold cursor-pointer"
                             >
                               {en ? "End Process" : "Akhiri Proses"}
                             </button>
@@ -1151,7 +1151,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                                 setSubTab("scanner");
                                 handleScanFile(ev.exePath!);
                               }}
-                              className="px-2.5 py-1 rounded-md bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-[11px] font-semibold cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-[11px] font-semibold cursor-pointer"
                             >
                               {en ? "Check Hash" : "Cek Hash"}
                             </button>
@@ -1160,7 +1160,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                             <button
                               type="button"
                               onClick={() => setSubTab("dns")}
-                              className="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-medium cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-medium cursor-pointer"
                             >
                               {en ? "Open DNS & Hosts" : "Buka DNS & Hosts"}
                             </button>
@@ -1169,7 +1169,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                             <button
                               type="button"
                               onClick={() => setSubTab("startup")}
-                              className="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-medium cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-medium cursor-pointer"
                             >
                               {en ? "Review Startup" : "Tinjau Startup"}
                             </button>
@@ -1184,7 +1184,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                                   en ? "Added to Active Shield whitelist." : "Ditambahkan ke whitelist Active Shield."
                                 );
                               }}
-                              className="px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[11px] font-semibold cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[11px] font-semibold cursor-pointer"
                             >
                               {en ? "Allow" : "Izinkan"}
                             </button>
@@ -1222,7 +1222,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
       {/* SUBTAB APP FIREWALL BLOCKER */}
       {subTab === "firewall" && (
         <div className="space-y-4">
-          <div className="rounded-md bg-slate-900 border border-slate-800 p-4 space-y-3">
+          <div className="surface-card p-4 space-y-3">
             <div className="text-xs text-slate-300">
               {en ? (
                 <>
@@ -1248,7 +1248,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     ? "Full path to .exe file whose internet access you want to block..."
                     : "Path lengkap file .exe yang ingin diblokir akses internetnya..."
                 }
-                className="flex-1 min-w-[240px] px-3 py-2 rounded-md bg-slate-950 border border-slate-800 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500/60"
+                className="flex-1 min-w-[240px] px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
               />
               <button
                 onClick={async () => {
@@ -1257,20 +1257,20 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                   );
                   if (picked) setBlockExePath(picked);
                 }}
-                className="px-3 py-2 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
+                className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
               >
                 {en ? "Browse .exe..." : "Pilih .exe..."}
               </button>
               <button
                 onClick={() => handleBlockApp()}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white cursor-pointer"
               >
                 <Ban className="w-3.5 h-3.5" />
                 {en ? "Block Internet" : "Blokir Internet"}
               </button>
               <button
                 onClick={loadFirewall}
-                className="p-2 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
                 title={en ? "Refresh Firewall rules" : "Refresh rule Firewall"}
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingFirewall ? "animate-spin" : ""}`} />
@@ -1278,7 +1278,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             </div>
           </div>
 
-          <div className="rounded-md bg-slate-900 border border-slate-800 overflow-hidden">
+          <div className="surface-card overflow-hidden">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-slate-950 border-b border-slate-800 text-slate-400 text-[11px] uppercase">
                 <tr>
@@ -1303,7 +1303,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     <td className="py-2.5 px-4 text-right">
                       <button
                         onClick={() => handleUnblockRule(r.displayName)}
-                        className="px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-semibold cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-semibold cursor-pointer"
                       >
                         {en ? "Unblock" : "Buka Blokir"}
                       </button>
@@ -1337,13 +1337,13 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             <button
               onClick={loadLan}
               disabled={loadingLan}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingLan ? "animate-spin" : ""}`} />
               {en ? `Rescan (${lanDevices.length})` : `Scan Ulang (${lanDevices.length})`}
             </button>
           </div>
-          <div className="rounded-md bg-slate-900 border border-slate-800 overflow-hidden">
+          <div className="surface-card overflow-hidden">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-slate-950 border-b border-slate-800 text-slate-400 text-[11px] uppercase">
                 <tr>
@@ -1384,7 +1384,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
       {/* SUBTAB 2: SUSPICIOUS / UNSIGNED PROCESS RADAR */}
       {subTab === "threats" && (
         <div className="space-y-4">
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="surface-card p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs text-slate-300">
               {en ? (
                 <>
@@ -1403,7 +1403,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             <button
               onClick={loadThreats}
               disabled={loadingThreats}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-md bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
             >
               {loadingThreats ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1421,7 +1421,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
           </div>
 
           {threats.length === 0 && !loadingThreats ? (
-            <div className="rounded-md bg-emerald-950/30 border border-emerald-500/30 p-8 text-center space-y-2">
+            <div className="rounded-lg bg-emerald-950/30 border border-emerald-500/30 p-8 text-center space-y-2">
               <ShieldCheck className="w-10 h-10 text-emerald-400 mx-auto" />
               <div className="text-sm font-bold text-emerald-200">
                 {en ? "No Suspicious Processes Found" : "Tidak Ditemukan Proses Mencurigakan"}
@@ -1437,7 +1437,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
               {threats.map((t) => (
                 <div
                   key={`${t.pid}-${t.exePath}`}
-                  className={`rounded-md border p-4 space-y-2 ${
+                  className={`rounded-lg border p-4 space-y-2 ${
                     t.riskLevel === "high"
                       ? "bg-rose-950/30 border-rose-500/40"
                       : "bg-amber-950/25 border-amber-500/35"
@@ -1465,7 +1465,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                         onClick={() =>
                           api.openInExplorer(t.exePath).catch((e) => onToast("error", String(e)))
                         }
-                        className="p-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
                         title={en ? "Open file location" : "Buka lokasi file"}
                       >
                         <FolderOpen className="w-3.5 h-3.5" />
@@ -1475,13 +1475,13 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                           setSubTab("scanner");
                           handleScanFile(t.exePath);
                         }}
-                        className="px-2.5 py-1.5 rounded-md bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-xs font-semibold cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-xs font-semibold cursor-pointer"
                       >
                         {en ? "Check Hash / VT" : "Cek Hash / VT"}
                       </button>
                       <button
                         onClick={() => setConfirmThreat(t)}
-                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer"
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer"
                       >
                         <XCircle className="w-3.5 h-3.5" /> {en ? "Terminate" : "Hentikan"}
                       </button>
@@ -1511,7 +1511,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             </p>
             <button
               onClick={loadPrivacy}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingPrivacy ? "animate-spin" : ""}`} />
               Refresh
@@ -1522,7 +1522,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             {privacyLogs.map((entry, idx) => (
               <div
                 key={`${entry.device}-${entry.appPath}-${idx}`}
-                className={`rounded-md border p-4 flex items-start justify-between gap-3 ${
+                className={`rounded-lg border p-4 flex items-start justify-between gap-3 ${
                   entry.isActiveNow
                     ? "bg-rose-950/35 border-rose-500/45"
                     : "bg-slate-900/75 border-slate-800/80"
@@ -1530,7 +1530,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
               >
                 <div className="flex items-start gap-3 min-w-0">
                   <div
-                    className={`w-9 h-9 rounded-md flex items-center justify-center shrink-0 ${
+                    className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                       entry.device === "Camera"
                         ? "bg-cyan-500/15 text-cyan-300"
                         : "bg-violet-500/15 text-violet-300"
@@ -1586,14 +1586,14 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
               </h3>
               <button
                 onClick={loadStartupsAndTasks}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingStartup ? "animate-spin" : ""}`} />
                 Refresh
               </button>
             </div>
 
-            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 overflow-hidden">
+            <div className="surface-card overflow-hidden">
               <div className="overflow-auto max-h-[260px]">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead className="sticky top-0 bg-slate-950 border-b border-slate-800 text-slate-400 text-[11px] uppercase">
@@ -1695,7 +1695,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                           <button
                             onClick={() => setConfirmStartup(st)}
                             disabled={!st.canDelete}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-rose-500/10 hover:bg-rose-500/25 disabled:opacity-35 text-rose-400 border border-rose-500/20 text-[11px] cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 disabled:opacity-35 text-rose-400 border border-rose-500/20 text-[11px] cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" /> {en ? "Remove" : "Hapus"}
                           </button>
@@ -1716,7 +1716,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                 ? `Active Non-Windows Scheduled Tasks (${tasks.length})`
                 : `Scheduled Tasks Aktif Non-Windows (${tasks.length})`}
             </h3>
-            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 overflow-hidden">
+            <div className="surface-card overflow-hidden">
               <div className="overflow-auto max-h-[260px]">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead className="sticky top-0 bg-slate-950 border-b border-slate-800 text-slate-400 text-[11px] uppercase">
@@ -1758,7 +1758,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
         <div className="space-y-4">
           {netDiag && (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <div className="rounded-md bg-slate-900/75 border border-slate-800 p-3.5">
+              <div className="surface-card p-3.5">
                 <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
                   <Wifi className="w-3.5 h-3.5 text-cyan-400" /> Wi-Fi / SSID
                 </div>
@@ -1775,7 +1775,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     : netDiag.rxMbps || "-"}
                 </div>
               </div>
-              <div className="rounded-md bg-slate-900/75 border border-slate-800 p-3.5">
+              <div className="surface-card p-3.5">
                 <div className="text-[11px] text-slate-400">Gateway &amp; DNS</div>
                 <div className="text-sm font-bold font-mono text-cyan-300 mt-1">
                   {netDiag.gateway}
@@ -1784,13 +1784,13 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                   DNS: {netDiag.dnsServers.join(", ") || "-"}
                 </div>
               </div>
-              <div className="rounded-md bg-slate-900/75 border border-slate-800 p-3.5">
+              <div className="surface-card p-3.5">
                 <div className="text-[11px] text-slate-400">Ping Cloudflare (1.1.1.1)</div>
                 <div className="text-xl font-bold text-emerald-400 mt-1 tabular-nums">
                   {netDiag.pingCloudflareMs != null ? `${netDiag.pingCloudflareMs} ms` : "Timeout"}
                 </div>
               </div>
-              <div className="rounded-md bg-slate-900/75 border border-slate-800 p-3.5">
+              <div className="surface-card p-3.5">
                 <div className="text-[11px] text-slate-400">Ping Google (8.8.8.8)</div>
                 <div className="text-xl font-bold text-sky-400 mt-1 tabular-nums">
                   {netDiag.pingGoogleMs != null ? `${netDiag.pingGoogleMs} ms` : "Timeout"}
@@ -1811,10 +1811,10 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     ? "Filter process name, port (443, 8080), IP, or PID..."
                     : "Filter nama proses, port (443, 8080), IP, atau PID..."
                 }
-                className="w-full pl-9 pr-3 py-2 rounded-md bg-slate-900 border border-slate-800 text-xs text-slate-100 focus:outline-none focus:border-cyan-500/60"
+                className="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-100 focus:outline-none focus:border-cyan-500"
               />
             </div>
-            <label className="flex items-center gap-2 text-xs text-slate-300 bg-slate-900 border border-slate-800 px-3 py-2 rounded-md cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-slate-300 bg-slate-900 border border-slate-800 px-3 py-2 rounded-lg cursor-pointer">
               <input
                 type="checkbox"
                 checked={onlyActive}
@@ -1825,14 +1825,14 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             </label>
             <button
               onClick={loadNetworkAll}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingNet ? "animate-spin" : ""}`} />
               Refresh ({filteredConnections.length})
             </button>
           </div>
 
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 overflow-hidden">
+          <div className="surface-card overflow-hidden">
             <div className="overflow-auto max-h-[420px]">
               <table className="w-full text-left border-collapse text-xs">
                 <thead className="sticky top-0 bg-slate-950 border-b border-slate-800 text-slate-400 text-[11px] uppercase">
@@ -1912,7 +1912,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             </p>
             <button
               onClick={loadEvents}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingEvents ? "animate-spin" : ""}`} />
               Refresh
@@ -1922,7 +1922,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             {events.map((ev, i) => (
               <div
                 key={`${ev.time}-${ev.eventId}-${i}`}
-                className="rounded-md bg-slate-900/75 border border-slate-800 p-3.5 text-xs space-y-1"
+                className="surface-card p-3.5 text-xs space-y-1"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -1959,7 +1959,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
       {/* SUBTAB 7: FILE HASH & VIRUSTOTAL SCANNER */}
       {subTab === "scanner" && (
         <div className="space-y-4">
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+          <div className="surface-card p-5 space-y-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <input
                 type="text"
@@ -1970,7 +1970,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     ? "Path to file to inspect (exe, dll, zip, pdf, etc.)..."
                     : "Path file yang ingin dicek (exe, dll, zip, pdf, dll)..."
                 }
-                className="flex-1 min-w-[240px] px-3.5 py-2.5 rounded-md bg-slate-950 border border-slate-800 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500/60"
+                className="flex-1 min-w-[240px] px-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
               />
               <button
                 onClick={async () => {
@@ -1979,14 +1979,14 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                   );
                   if (picked) handleScanFile(picked);
                 }}
-                className="px-3.5 py-2.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
+                className="px-3.5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
               >
                 {en ? "Choose File..." : "Pilih File..."}
               </button>
               <button
                 onClick={() => handleScanFile()}
                 disabled={scanningFile}
-                className="flex items-center gap-1.5 px-4 py-2.5 rounded-md bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
               >
                 {scanningFile ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2020,13 +2020,13 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     ? "Paste free API Key from virustotal.com..."
                     : "Tempel API Key gratis dari virustotal.com..."
                 }
-                className="flex-1 min-w-[240px] px-3 py-1.5 rounded-md bg-slate-950 border border-slate-800 text-xs text-slate-200 font-mono focus:outline-none focus:border-cyan-500/60"
+                className="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 font-mono focus:outline-none focus:border-cyan-500"
               />
               <button
                 type="button"
                 onClick={handleSaveVtKey}
                 disabled={savingVtKey || !vtKeyInput.trim()}
-                className="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-medium text-slate-200 border border-slate-700/80 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-medium text-slate-200 border border-slate-700/80 cursor-pointer"
               >
                 {en ? "Save Key" : "Simpan Key"}
               </button>
@@ -2035,7 +2035,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                   type="button"
                   onClick={handleClearVtKey}
                   disabled={savingVtKey}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-50 text-xs font-medium text-rose-300 border border-rose-500/35 cursor-pointer"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-50 text-xs font-medium text-rose-300 border border-rose-500/35 cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                   {en ? "Clear Key" : "Hapus Key"}
@@ -2043,7 +2043,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
               )}
             </div>
             {hasSavedVtKey && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-medium text-emerald-300">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-medium text-emerald-300">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 {en
                   ? "API Key stored securely in Windows Credential Manager"
@@ -2053,7 +2053,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
           </div>
 
           {fileReport && (
-            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+            <div className="surface-card p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="text-base font-bold text-slate-100">{fileReport.fileName}</h3>
@@ -2079,7 +2079,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                       .openExternalUrl(fileReport.virustotalUrl)
                       .catch((e) => onToast("error", String(e)))
                   }
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 cursor-pointer"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />{" "}
                   {en ? "Open on VirusTotal" : "Buka di VirusTotal"}
@@ -2087,7 +2087,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
               </div>
 
               {fileReport.iocMatches?.length > 0 && (
-                <div className="rounded-md p-4 border border-rose-500/40 bg-rose-950/35 text-xs space-y-2">
+                <div className="rounded-lg p-4 border border-rose-500/40 bg-rose-950/35 text-xs space-y-2">
                   <div className="font-bold text-rose-200">
                     {en ? "Watchlist IOC match detected" : "Kecocokan Watchlist IOC terdeteksi"}
                   </div>
@@ -2108,7 +2108,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
 
               {fileReport.vtResult && (
                 <div
-                  className={`rounded-md p-4 border text-xs space-y-2 ${
+                  className={`rounded-lg p-4 border text-xs space-y-2 ${
                     fileReport.vtResult.malicious > 0
                       ? "bg-rose-950/40 border-rose-500/40 text-rose-200"
                       : fileReport.vtResult.suspicious > 0 || !fileReport.vtResult.found
@@ -2139,7 +2139,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                 ).map(([label, hash]) => (
                   <div
                     key={label}
-                    className="flex items-center justify-between gap-3 rounded-md bg-slate-950/70 border border-slate-800/70 px-3.5 py-2.5 text-xs"
+                    className="flex items-center justify-between gap-3 rounded-lg bg-slate-950/70 border border-slate-800/70 px-3.5 py-2.5 text-xs"
                   >
                     <span className="font-bold text-slate-400 w-16 shrink-0">{label}</span>
                     <span className="font-mono text-[11px] text-slate-200 truncate flex-1">
@@ -2164,7 +2164,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                             )
                           );
                       }}
-                      className="p-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer shrink-0"
+                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer shrink-0"
                     >
                       <Copy className="w-3.5 h-3.5" />
                     </button>
@@ -2180,7 +2180,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
       {subTab === "dns" && (
         <div className="space-y-4">
           {/* Card 1: DNS Speed Switcher & Parallel UDP Benchmark */}
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+          <div className="surface-card p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
@@ -2197,14 +2197,14 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
               </div>
               <div className="flex items-center gap-2">
                 {dnsReport && !dnsReport.isAdmin && (
-                  <span className="px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/30 text-[11px] font-semibold text-amber-300">
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px] font-semibold text-amber-300">
                     {en ? "Admin needed to apply" : "Butuh Admin untuk ganti"}
                   </span>
                 )}
                 <button
                   onClick={() => loadDnsAndHosts(true)}
                   disabled={loadingDns}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
                 >
                   {loadingDns ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2221,7 +2221,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             </div>
 
             {dnsReport && dnsReport.adapters.length > 0 && (
-              <div className="rounded-md bg-slate-950/70 border border-slate-800 p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="text-slate-400">
                     {en ? "Active Adapter:" : "Adapter Aktif:"}
@@ -2229,7 +2229,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                   <select
                     value={selectedAdapter}
                     onChange={(e) => setSelectedAdapter(e.target.value)}
-                    className="px-2.5 py-1.5 rounded-md bg-slate-900 border border-slate-700 text-slate-100 text-xs font-semibold focus:outline-none focus:border-cyan-500"
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-100 text-xs font-semibold focus:outline-none focus:border-cyan-500"
                   >
                     {dnsReport.adapters.map((a) => (
                       <option key={a.alias} value={a.alias}>
@@ -2259,7 +2259,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                 return (
                   <div
                     key={preset.id}
-                    className={`rounded-md border p-3.5 flex flex-col justify-between gap-3 transition ${
+                    className={`rounded-lg border p-3.5 flex flex-col justify-between gap-3 transition ${
                       isActive
                         ? "bg-cyan-500/10 border-cyan-500/40"
                         : "bg-slate-950/65 border-slate-800/80 hover:border-slate-700"
@@ -2298,7 +2298,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     <button
                       disabled={!!applyingDnsId || !selectedAdapter || isActive}
                       onClick={() => handleApplyDnsPreset(preset.id)}
-                      className={`w-full py-1.5 rounded-md text-xs font-semibold transition cursor-pointer disabled:cursor-default ${
+                      className={`w-full py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer disabled:cursor-default ${
                         isActive
                           ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
                           : "bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 disabled:opacity-40 text-slate-200"
@@ -2323,7 +2323,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
           </div>
 
           {/* Card 2: Hosts File Shield */}
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+          <div className="surface-card p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
@@ -2346,7 +2346,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                         .openInExplorer(hostsReport.hostsPath)
                         .catch((e) => onToast("error", String(e)))
                     }
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer"
                   >
                     <FolderOpen className="w-3.5 h-3.5" />
                     {en ? "Open Folder" : "Buka Folder"}
@@ -2356,7 +2356,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                   <button
                     disabled={cleaningHosts}
                     onClick={() => setConfirmCleanHosts(true)}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-xs font-bold text-white cursor-pointer"
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-xs font-bold text-white cursor-pointer"
                   >
                     <ShieldAlert className="w-3.5 h-3.5" />
                     {en
@@ -2375,7 +2375,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
             ) : hostsReport ? (
               <div className="space-y-3">
                 <div
-                  className={`rounded-md border p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs ${
+                  className={`rounded-lg border p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs ${
                     hostsReport.suspiciousCount > 0
                       ? "bg-rose-500/10 border-rose-500/30"
                       : "bg-emerald-500/10 border-emerald-500/25"
@@ -2421,7 +2421,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                       <button
                         key={f.id}
                         onClick={() => setHostsFilter(f.id)}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${
                           hostsFilter === f.id
                             ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
                             : "bg-slate-900 text-slate-400 hover:text-slate-200"
@@ -2439,7 +2439,7 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                     .map((entry) => (
                       <div
                         key={`${entry.lineNumber}-${entry.ip}`}
-                        className={`rounded-md border px-3.5 py-2.5 text-xs flex flex-wrap items-start justify-between gap-2 ${
+                        className={`rounded-lg border px-3.5 py-2.5 text-xs flex flex-wrap items-start justify-between gap-2 ${
                           entry.classification === "suspicious"
                             ? "bg-rose-950/35 border-rose-500/35"
                             : "bg-slate-950/65 border-slate-800/80"
@@ -2507,14 +2507,14 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
               <button
                 disabled={cleaningHosts}
                 onClick={() => setConfirmCleanHosts(false)}
-                className="px-3.5 py-2 rounded-md bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-medium text-slate-200 cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-medium text-slate-200 cursor-pointer"
               >
                 {en ? "Cancel" : "Batal"}
               </button>
               <button
                 disabled={cleaningHosts}
                 onClick={handleCleanSuspiciousHosts}
-                className="px-3.5 py-2 rounded-md bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
               >
                 {cleaningHosts
                   ? en
@@ -2559,21 +2559,21 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                 </>
               )}
             </p>
-            <div className="font-mono text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded-md p-2.5 break-all">
+            <div className="font-mono text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded-lg p-2.5 break-all">
               {confirmStartup.command}
             </div>
             <div className="pt-2 flex justify-end gap-2">
               <button
                 disabled={deletingStartup}
                 onClick={() => setConfirmStartup(null)}
-                className="px-3.5 py-2 rounded-md bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-medium text-slate-200 cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-medium text-slate-200 cursor-pointer"
               >
                 {en ? "Cancel" : "Batal"}
               </button>
               <button
                 disabled={deletingStartup}
                 onClick={() => handleDeleteStartup(confirmStartup)}
-                className="px-3.5 py-2 rounded-md bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
               >
                 {deletingStartup
                   ? en
@@ -2622,21 +2622,21 @@ export const SecurityPage: React.FC<SecurityPageProps> = ({
                 </>
               )}
             </p>
-            <div className="font-mono text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded-md p-2.5 break-all">
+            <div className="font-mono text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded-lg p-2.5 break-all">
               {confirmThreat.exePath}
             </div>
             <div className="pt-2 flex justify-end gap-2">
               <button
                 disabled={killingThreat}
                 onClick={() => setConfirmThreat(null)}
-                className="px-3.5 py-2 rounded-md bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-medium text-slate-200 cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-medium text-slate-200 cursor-pointer"
               >
                 {en ? "Cancel" : "Batal"}
               </button>
               <button
                 disabled={killingThreat}
                 onClick={() => handleConfirmKillThreat(confirmThreat)}
-                className="px-3.5 py-2 rounded-md bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
               >
                 {killingThreat
                   ? en

@@ -234,7 +234,7 @@ export const AlertsPanel: React.FC<AlertsPanelProps> = ({ en, onToast }) => {
 
   if (loading && !config) {
     return (
-      <div className="rounded-md bg-slate-900 border border-slate-800 p-5 flex items-center justify-center gap-2 text-xs text-slate-400">
+      <div className="surface-card p-5 flex items-center justify-center gap-2 text-xs text-slate-400">
         <Loader2 className="w-4 h-4 animate-spin" />
         {en ? "Loading alert rules..." : "Memuat aturan alert..."}
       </div>
@@ -291,7 +291,7 @@ export const AlertsPanel: React.FC<AlertsPanelProps> = ({ en, onToast }) => {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-slate-950/60 border border-slate-800 px-3.5 py-3">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-950/60 border border-slate-800 px-3.5 py-3">
           <label className="flex items-center gap-3 cursor-pointer select-none">
             <button
               type="button"
@@ -349,7 +349,7 @@ export const AlertsPanel: React.FC<AlertsPanelProps> = ({ en, onToast }) => {
       </div>
 
       {config.rules.length === 0 ? (
-        <div className="rounded-md bg-slate-900 border border-slate-800 p-5 text-center text-xs text-slate-400">
+        <div className="surface-card p-5 text-center text-xs text-slate-400">
           {en
             ? "No rules yet. Add a rule or load the built-in presets."
             : "Belum ada aturan. Tambahkan aturan atau muat preset bawaan."}
@@ -501,7 +501,7 @@ export const AlertsPanel: React.FC<AlertsPanelProps> = ({ en, onToast }) => {
                   <button
                     type="button"
                     onClick={() => removeRule(index)}
-                    className="p-1.5 rounded-md bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white cursor-pointer transition"
+                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white cursor-pointer transition"
                     title={en ? "Delete rule" : "Hapus aturan"}
                   >
                     <X className="w-3.5 h-3.5" />
@@ -568,7 +568,7 @@ export const AlertsPanel: React.FC<AlertsPanelProps> = ({ en, onToast }) => {
         </div>
 
         {history.length === 0 ? (
-          <div className="mt-3 rounded-md bg-slate-950/50 border border-slate-800 px-3 py-4 text-center text-[11px] text-slate-500">
+          <div className="mt-3 rounded-lg bg-slate-950/50 border border-slate-800 px-3 py-4 text-center text-[11px] text-slate-500">
             {historyLoading
               ? en
                 ? "Loading history..."
@@ -578,7 +578,7 @@ export const AlertsPanel: React.FC<AlertsPanelProps> = ({ en, onToast }) => {
               : "Belum ada alert yang terpicu."}
           </div>
         ) : (
-          <div className="mt-3 rounded-md bg-slate-950/50 border border-slate-800 divide-y divide-slate-800/70 max-h-80 overflow-y-auto">
+          <div className="mt-3 rounded-lg bg-slate-950/50 border border-slate-800 divide-y divide-slate-800/70 max-h-80 overflow-y-auto">
             {history.map((h, i) => {
               const tone =
                 h.severity === "critical"

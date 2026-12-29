@@ -113,7 +113,7 @@ export const UsbPanel: React.FC<UsbPanelProps> = ({ en, onToast }) => {
       </div>
 
       {!report ? (
-        <div className="rounded-md bg-slate-900 border border-slate-800 p-6 text-center space-y-2">
+        <div className="surface-card p-6 text-center space-y-2">
           <HardDrive className="w-6 h-6 text-slate-600 mx-auto" />
           <div className="text-xs text-slate-300 font-medium">
             {en ? "No USB history loaded yet" : "Riwayat USB belum dimuat"}
@@ -127,7 +127,7 @@ export const UsbPanel: React.FC<UsbPanelProps> = ({ en, onToast }) => {
       ) : (
         <>
           {report.warnings.length > 0 && (
-            <div className="rounded-md bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-[11px] text-amber-200 space-y-1">
+            <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-[11px] text-amber-200 space-y-1">
               {report.warnings.map((w, i) => (
                 <div key={i} className="flex items-start gap-1.5">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -180,12 +180,12 @@ export const UsbPanel: React.FC<UsbPanelProps> = ({ en, onToast }) => {
                         ? "Filter by name, vendor, product, serial..."
                         : "Filter nama, vendor, produk, serial..."
                     }
-                    className="flex-1 min-w-[200px] rounded-md bg-slate-950/70 border border-slate-800 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-600/70"
+                    className="flex-1 min-w-[200px] rounded-lg bg-slate-950/70 border border-slate-800 px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500"
                   />
                   <select
                     value={classFilter}
                     onChange={(e) => setClassFilter(e.target.value as "all" | "Storage" | "USB")}
-                    className="rounded-md bg-slate-950/70 border border-slate-800 px-2.5 py-1.5 text-xs text-slate-100 cursor-pointer focus:outline-none focus:border-cyan-600/70"
+                    className="rounded-lg bg-slate-950/70 border border-slate-800 px-2.5 py-1.5 text-xs text-slate-100 cursor-pointer focus:outline-none focus:border-cyan-500"
                   >
                     <option value="all">{en ? "All classes" : "Semua kelas"}</option>
                     <option value="Storage">{en ? "Storage only" : "Penyimpanan saja"}</option>
@@ -193,7 +193,7 @@ export const UsbPanel: React.FC<UsbPanelProps> = ({ en, onToast }) => {
                   </select>
                 </div>
 
-                <div className="mt-3 overflow-x-auto rounded-md border border-slate-800">
+                <div className="mt-3 overflow-x-auto rounded-lg border border-slate-800">
                   <table className="w-full text-left text-[11px]">
                     <thead className="bg-slate-950/70 text-slate-400">
                       <tr>

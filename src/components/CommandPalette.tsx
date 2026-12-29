@@ -26,19 +26,32 @@ import {
   EyeOff,
   Settings,
   FolderOpen,
+  History,
   Usb,
   Download,
 } from "lucide-react";
-import type { AppLanguage, NavTab } from "../types";
+import { api } from "../api";
+import type {
+  AppLanguage,
+  AuditEntry,
+  IocEntry,
+  NavTab,
+  ProcessEntry,
+  StartupItem,
+} from "../types";
+import { formatBytes } from "../utils/format";
 
 export interface PaletteCommand {
   id: string;
   label: string;
+  subtitle?: string;
   category: string;
   keywords: string;
   icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   run: () => void;
 }
+
+const MAX_LIVE_PER_GROUP = 5;
 
 interface CommandPaletteProps {
   language: AppLanguage;
@@ -68,7 +81,41 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const en = language === "en";
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [processes, setProcesses] = useState<ProcessEntry[]>([]);
+  const [startupItems, setStartupItems] = useState<StartupItem[]>([]);
+  const [iocEntries, setIocEntries] = useState<IocEntry[]>([]);
+  const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([]);
+  const [indexing, setIndexing] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let disposed = false;
+    setIndexing(true);
+    void Promise.allSettled([
+      api.getProcesses(),
+      api.getStartupItems(),
+      api.getIocWatchlist(),
+      api.getAuditTrail({ limit: 40 }),
+    ]).then(([procRes, startRes, iocRes, auditRes]) => {
+      if (disposed) return;
+      if (procRes.status === "fulfilled" && Array.isArray(procRes.value)) {
+        setProcesses(procRes.value);
+      }
+      if (startRes.status === "fulfilled" && Array.isArray(startRes.value)) {
+        setStartupItems(startRes.value);
+      }
+      if (iocRes.status === "fulfilled" && Array.isArray(iocRes.value?.entries)) {
+        setIocEntries(iocRes.value.entries);
+      }
+      if (auditRes.status === "fulfilled" && Array.isArray(auditRes.value?.entries)) {
+        setAuditEntries(auditRes.value.entries);
+      }
+      setIndexing(false);
+    });
+    return () => {
+      disposed = true;
+    };
+  }, []);
 
   const commands = useMemo<PaletteCommand[]>(
     () => [
@@ -116,13 +163,92 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return commands;
-    return commands.filter(
+
+    const staticMatches = commands.filter(
       (c) =>
         c.label.toLowerCase().includes(q) ||
         c.category.toLowerCase().includes(q) ||
         c.keywords.toLowerCase().includes(q)
     );
-  }, [commands, query]);
+
+    const procMatches: PaletteCommand[] = [];
+    for (const p of processes) {
+      if (procMatches.length >= MAX_LIVE_PER_GROUP) break;
+      const hay = `${p.name} ${p.pid} ${p.exePath}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+      procMatches.push({
+        id: `proc_${p.pid}_${p.name}`,
+        label: p.name,
+        subtitle: `PID ${p.pid} · ${formatBytes(p.memoryBytes)}${p.exePath ? ` · ${p.exePath}` : ""}`,
+        category: en ? "Process" : "Proses",
+        keywords: hay,
+        icon: Cpu,
+        run: () => onNavigate("processes"),
+      });
+    }
+
+    const startupMatches: PaletteCommand[] = [];
+    for (const s of startupItems) {
+      if (startupMatches.length >= MAX_LIVE_PER_GROUP) break;
+      const hay = `${s.name} ${s.command} ${s.publisher} ${s.location}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+      startupMatches.push({
+        id: `startup_${s.id}`,
+        label: s.name,
+        subtitle: [s.publisher || s.scope, s.command].filter(Boolean).join(" · "),
+        category: "Startup",
+        keywords: hay,
+        icon: ShieldCheck,
+        run: () => onNavigate("security", "startup"),
+      });
+    }
+
+    const iocMatches: PaletteCommand[] = [];
+    for (const item of iocEntries) {
+      if (iocMatches.length >= MAX_LIVE_PER_GROUP) break;
+      const hay = `${item.sha256} ${item.filename} ${item.remoteIp} ${item.port ?? ""} ${item.note} ${item.source}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+      const primary =
+        item.filename ||
+        item.remoteIp ||
+        (item.sha256 ? `${item.sha256.slice(0, 16)}…` : "") ||
+        (item.port !== null ? `Port ${item.port}` : item.id);
+      const subParts = [
+        item.sha256 ? `SHA-256 ${item.sha256.slice(0, 12)}…` : "",
+        item.remoteIp,
+        item.port !== null ? `:${item.port}` : "",
+        item.note,
+      ].filter(Boolean);
+      iocMatches.push({
+        id: `ioc_${item.id}`,
+        label: primary,
+        subtitle: subParts.join(" · "),
+        category: "IOC",
+        keywords: hay,
+        icon: Radar,
+        run: () => onNavigate("workbench", "ioc"),
+      });
+    }
+
+    const auditMatches: PaletteCommand[] = [];
+    for (let i = 0; i < auditEntries.length; i += 1) {
+      if (auditMatches.length >= MAX_LIVE_PER_GROUP) break;
+      const a = auditEntries[i];
+      const hay = `${a.action} ${a.target} ${a.paramsSummary} ${a.result} ${a.ts}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+      auditMatches.push({
+        id: `audit_${a.ts}_${a.action}_${i}`,
+        label: `${a.action}${a.target ? ` — ${a.target}` : ""}`,
+        subtitle: [a.result, a.ts.slice(0, 19).replace("T", " "), a.paramsSummary].filter(Boolean).join(" · "),
+        category: en ? "Audit" : "Jejak Audit",
+        keywords: hay,
+        icon: History,
+        run: () => onNavigate("workbench", "audit"),
+      });
+    }
+
+    return [...staticMatches, ...procMatches, ...startupMatches, ...iocMatches, ...auditMatches];
+  }, [commands, query, processes, startupItems, iocEntries, auditEntries, en, onNavigate]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -176,8 +302,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               en
-                ? "Type a command, feature, or page (e.g. diagnose, lock, winget, dns, hosts, booster, sleep)..."
-                : "Ketik perintah, fitur, atau halaman (misal: diagnosa, lock, winget, dns, hosts, booster, tidur)..."
+                ? "Search commands, processes, startup items, IOCs, or audit logs..."
+                : "Cari perintah, proses, startup, IOC, atau jejak audit..."
             }
             className="flex-1 bg-transparent text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
           />
@@ -201,7 +327,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   cmd.run();
                   onClose();
                 }}
-                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md text-left text-xs transition cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-left text-xs transition cursor-pointer ${
                   active
                     ? "bg-slate-800 text-slate-50 font-semibold"
                     : "text-slate-300 hover:bg-slate-800/50"
@@ -212,7 +338,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     className="w-4 h-4 shrink-0"
                     style={active ? { color: "var(--accent-hex)" } : undefined}
                   />
-                  <span className="truncate">{cmd.label}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate">{cmd.label}</span>
+                    {cmd.subtitle && (
+                      <span className="block truncate text-[10.5px] font-normal font-mono text-slate-400 tabular-nums">
+                        {cmd.subtitle}
+                      </span>
+                    )}
+                  </span>
                 </span>
                 <span className="flex items-center gap-2 shrink-0 text-[10px] text-slate-500">
                   <span>{cmd.category}</span>
@@ -224,10 +357,23 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           {filtered.length === 0 && (
             <div className="py-8 text-center text-xs text-slate-500">
               {en
-                ? `No commands matching "${query}".`
-                : `Tidak ada perintah yang cocok dengan "${query}".`}
+                ? `No commands or records matching "${query}".`
+                : `Tidak ada perintah atau data yang cocok dengan "${query}".`}
             </div>
           )}
+        </div>
+
+        <div className="px-4 py-2 border-t border-slate-800 bg-slate-950/40 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-500">
+          <span className="tabular-nums">
+            {indexing
+              ? en
+                ? "Indexing live data..."
+                : "Mengindeks data langsung..."
+              : en
+                ? `Indexed: ${processes.length} processes · ${startupItems.length} startup · ${iocEntries.length} IOC · ${auditEntries.length} audit`
+                : `Terindeks: ${processes.length} proses · ${startupItems.length} startup · ${iocEntries.length} IOC · ${auditEntries.length} audit`}
+          </span>
+          <span className="font-mono">↑↓ · Enter</span>
         </div>
       </div>
     </div>

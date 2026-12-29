@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
+  Briefcase,
   CheckCircle2,
   Download,
   FileSpreadsheet,
@@ -21,6 +22,12 @@ import type {
   IncidentReportResult,
   ReportTemplate,
 } from "../../types";
+import {
+  hasActiveCase,
+  loadActiveCase,
+  onActiveCaseChange,
+  type ActiveCaseContext,
+} from "../../utils/caseContext";
 import { formatBytes } from "../../utils/format";
 import { BTN_PRIMARY, BTN_SECONDARY, CARD_CLS, INPUT_CLS, errText } from "./shared";
 
@@ -46,17 +53,36 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ en, onToast }) => {
   const [backupBusy, setBackupBusy] = useState<"export" | "restore" | null>(null);
   const [lastBackup, setLastBackup] = useState<BackupExportResult | null>(null);
   const [lastRestore, setLastRestore] = useState<BackupRestoreResult | null>(null);
+  const [activeCase, setActiveCase] = useState<ActiveCaseContext>(() => loadActiveCase());
   const [incidentBusy, setIncidentBusy] = useState(false);
   const [lastIncident, setLastIncident] = useState<IncidentReportResult | null>(null);
+
+  useEffect(() => onActiveCaseChange(setActiveCase), []);
+
+  const applyActiveCaseToTemplate = () => {
+    setTemplate((prev) => ({
+      ...prev,
+      reference: activeCase.caseRef || prev.reference,
+      examiner: activeCase.examiner || prev.examiner,
+      organization: activeCase.organization || prev.organization,
+    }));
+    setDirty(true);
+    onToast(
+      "info",
+      en
+        ? "Active case fields applied to template. Save to persist."
+        : "Data kasus aktif diisikan ke template. Simpan untuk menyimpan perubahan."
+    );
+  };
 
   const handleIncidentReport = async () => {
     if (incidentBusy) return;
     setIncidentBusy(true);
     try {
       const res = await api.generateIncidentReport({
-        caseRef: template.reference,
-        examiner: template.examiner,
-        organization: template.organization,
+        caseRef: template.reference.trim() || activeCase.caseRef,
+        examiner: template.examiner.trim() || activeCase.examiner,
+        organization: template.organization.trim() || activeCase.organization,
         notes: "",
         redact: { hostname: true, username: true, serial: true, ipMac: true },
       });
@@ -220,7 +246,18 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ en, onToast }) => {
                 : "Metadata opsional yang dicetak pada laporan HTML (Evidence Pack dan Baseline Drift). Kosongkan field untuk menyembunyikan kop. Laporan adalah file HTML lokal — buka lalu gunakan Print / Save as PDF dari browser."}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {hasActiveCase(activeCase) && (
+              <button
+                type="button"
+                onClick={applyActiveCaseToTemplate}
+                className={BTN_SECONDARY}
+                title={en ? "Copy active case fields into this template" : "Salin data kasus aktif ke template ini"}
+              >
+                <Briefcase className="w-3.5 h-3.5" />
+                {en ? "Use Active Case" : "Isi dari Kasus Aktif"}
+              </button>
+            )}
             <button type="button" onClick={() => void load()} disabled={loading} className={BTN_SECONDARY}>
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               {en ? "Reload" : "Muat Ulang"}
@@ -342,7 +379,7 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ en, onToast }) => {
             const Icon = item.icon;
             const busy = exporting === item.kind;
             return (
-              <div key={item.kind} className="rounded-md bg-slate-950/50 border border-slate-800 p-4 space-y-3">
+              <div key={item.kind} className="rounded-lg bg-slate-950/50 border border-slate-800 p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Icon className="w-4 h-4 text-cyan-400" />
                   <div className="text-sm font-semibold text-slate-100">{item.title}</div>
@@ -374,9 +411,18 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ en, onToast }) => {
             </div>
             <p className="text-xs text-slate-400">
               {en
-                ? "One-click bundle combining a fresh Evidence Pack, Hardening Checklist, latest Baseline Drift (baseline vs live state), and recent Audit Trail entries. Produces incident.html (print-ready), incident.json, manifest.json, and manifest.sha256 under %LOCALAPPDATA%\\SandiDesk\\reports\\incident\\. Organization, examiner, and reference are taken from the report template above; hostname, username, serial, and IP/MAC are redacted before writing."
-                : "Satu klik untuk menggabungkan Paket Bukti baru, Hardening Checklist, Drift Baseline terbaru (baseline vs kondisi live), dan entri Jejak Audit terbaru. Menghasilkan incident.html (siap cetak), incident.json, manifest.json, dan manifest.sha256 di %LOCALAPPDATA%\\SandiDesk\\reports\\incident\\. Instansi, pemeriksa, dan referensi diambil dari template laporan di atas; hostname, username, serial, dan IP/MAC disensor sebelum ditulis."}
+                ? "One-click bundle combining a fresh Evidence Pack, Hardening Checklist, latest Baseline Drift (baseline vs live state), and recent Audit Trail entries. Produces incident.html (print-ready), incident.json, manifest.json, and manifest.sha256 under %LOCALAPPDATA%\\SandiDesk\\reports\\incident\\. Blank template fields automatically fall back to the Active Case above; hostname, username, serial, and IP/MAC are redacted before writing."
+                : "Satu klik untuk menggabungkan Paket Bukti baru, Hardening Checklist, Drift Baseline terbaru (baseline vs kondisi live), dan entri Jejak Audit terbaru. Menghasilkan incident.html (siap cetak), incident.json, manifest.json, dan manifest.sha256 di %LOCALAPPDATA%\\SandiDesk\\reports\\incident\\. Field template yang kosong otomatis memakai Kasus Aktif di atas; hostname, username, serial, dan IP/MAC disensor sebelum ditulis."}
             </p>
+            {hasActiveCase(activeCase) && (
+              <p className="text-[11px] text-cyan-300/90 flex items-center gap-1.5 pt-0.5">
+                <Briefcase className="w-3 h-3 shrink-0" />
+                <span>
+                  {en ? "Fallback active case:" : "Fallback kasus aktif:"}{" "}
+                  {[activeCase.caseRef, activeCase.examiner, activeCase.organization].filter(Boolean).join(" · ")}
+                </span>
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -402,7 +448,7 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ en, onToast }) => {
         </div>
 
         {lastIncident && (
-          <div className="mt-3 rounded-md bg-cyan-500/10 border border-cyan-500/25 px-3 py-2.5 text-[11px] text-cyan-100 space-y-1.5">
+          <div className="mt-3 rounded-lg bg-cyan-500/10 border border-cyan-500/25 px-3 py-2.5 text-[11px] text-cyan-100 space-y-1.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -506,7 +552,7 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ en, onToast }) => {
         </div>
 
         {lastBackup && (
-          <div className="mt-3 rounded-md bg-emerald-500/10 border border-emerald-500/25 px-3 py-2.5 text-[11px] text-emerald-200 space-y-1">
+          <div className="mt-3 rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2.5 text-[11px] text-emerald-200 space-y-1">
             <div className="flex items-center gap-1.5 font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5" />
               {en ? "Latest backup" : "Backup terakhir"}: {lastBackup.fileCount}{" "}
@@ -527,7 +573,7 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ en, onToast }) => {
         )}
 
         {lastRestore && (
-          <div className="mt-3 rounded-md bg-cyan-500/10 border border-cyan-500/25 px-3 py-2.5 text-[11px] text-cyan-100 space-y-1.5">
+          <div className="mt-3 rounded-lg bg-cyan-500/10 border border-cyan-500/25 px-3 py-2.5 text-[11px] text-cyan-100 space-y-1.5">
             <div className="flex items-center gap-1.5 font-semibold">
               <CheckCircle2 className="w-3.5 h-3.5" />
               {en ? "Restore result" : "Hasil restore"}: {lastRestore.restored}{" "}
@@ -559,7 +605,7 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ en, onToast }) => {
         </div>
       </div>
 
-      <div className="rounded-md bg-slate-900/60 border border-slate-800 px-4 py-3 text-[11px] text-slate-400 flex items-start gap-2">
+      <div className="rounded-lg bg-slate-900/60 border border-slate-800 px-4 py-3 text-[11px] text-slate-400 flex items-start gap-2">
         <FileText className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-500" />
         <span>
           {en

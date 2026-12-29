@@ -675,7 +675,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
     return (
     <div className="space-y-3">
       <div>
-        <h1 className="text-[17px] font-semibold text-slate-50 tracking-tight">Hardware Health</h1>
+        <h1 className="text-xl font-semibold text-slate-50 tracking-tight">Hardware Health</h1>
         <p className="text-xs text-slate-400 mt-0.5">
           {en
             ? "Comprehensive diagnostics for battery, storage, memory, thermals, GPU/display, stability, and specs."
@@ -684,7 +684,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
       </div>
 
       {/* Unified Hardware Health Score Banner */}
-      <div className="rounded-md bg-slate-900 border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-lg bg-slate-900 border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-[200px]">
           <div
             className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
@@ -736,7 +736,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 p-1 rounded-md bg-slate-900 border border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-1 rounded-lg bg-slate-900 border border-slate-800">
         <div className="flex flex-wrap gap-1.5">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -746,7 +746,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
                   active
                     ? "bg-slate-800 text-slate-50 font-semibold border border-slate-700"
                     : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 border border-transparent"
@@ -770,7 +770,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               ? "Mask device name, serial numbers, IPv4, MAC, and GPU/drive/battery models for safe screenshots. Applies to every tab, Copy Spec, and HTML export."
               : "Sensor nama perangkat, nomor seri, IPv4, MAC, serta model GPU/disk/baterai agar aman saat screenshot. Berlaku di semua tab, Salin Spec, dan ekspor HTML."
           }
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border text-xs font-semibold transition cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer ${
             privacyMask
               ? "bg-amber-500/15 text-amber-300 border-amber-500/40"
               : "bg-slate-950/70 hover:bg-slate-800 text-slate-200 border-slate-800"
@@ -862,7 +862,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             <button
               onClick={() => loadBattery(true, true)}
               disabled={loadingBattery}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingBattery ? "animate-spin" : ""}`} />
               Refresh
@@ -870,7 +870,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             <button
               onClick={handleGenerateBatteryReport}
               disabled={generatingBatReport}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
             >
               {generatingBatReport ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -883,7 +883,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         </div>
 
         {battery && !battery.hasBattery ? (
-          <div className="rounded-md bg-slate-900/75 border border-slate-800 p-5 text-xs text-slate-300">
+          <div className="surface-card p-5 text-xs text-slate-300">
             {en
               ? "No internal battery detected (running on AC desktop power). Power Plan and Wake-Lock Detective remain available below."
               : "Perangkat ini tidak memiliki baterai internal (daya AC / Desktop). Pengatur Power Plan dan Wake-Lock Detective tetap bisa dipakai di bawah."}
@@ -891,7 +891,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4">
+              <div className="surface-card p-4">
                 <p className="text-[11px] text-slate-400">
                   {en ? "Battery Level" : "Level Baterai"}
                 </p>
@@ -910,7 +910,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                     : battery?.status || "-"}
                 </p>
               </div>
-              <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4">
+              <div className="surface-card p-4">
                 <p className="text-[11px] text-slate-400">
                   {en ? "Battery Health" : "Kesehatan Baterai"}
                 </p>
@@ -925,7 +925,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                     : "Buka Admin untuk info kapasitas"}
                 </p>
               </div>
-              <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4">
+              <div className="surface-card p-4">
                 <p className="text-[11px] text-slate-400">
                   {en ? "Live Power Draw" : "Daya Saat Ini (Live)"}
                 </p>
@@ -949,7 +949,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                     : "-"}
                 </p>
               </div>
-              <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4">
+              <div className="surface-card p-4">
                 <p className="text-[11px] text-slate-400">Cycle Count</p>
                 <p className="text-[22px] font-semibold text-slate-100 tabular-nums mt-1">
                   {battery?.cycleCount != null ? battery.cycleCount : "-"}
@@ -961,7 +961,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2 rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+              <div className="lg:col-span-2 surface-card p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <h2 className="text-sm font-bold text-slate-100">
@@ -975,7 +975,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   </div>
                   {drainWatts != null && (
                     <span
-                      className={`px-2 py-0.5 rounded-md text-xs font-semibold tabular-nums border ${
+                      className={`px-2 py-0.5 rounded-lg text-xs font-semibold tabular-nums border ${
                         isAcBypass
                           ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/35"
                           : isCharging
@@ -987,11 +987,11 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                     </span>
                   )}
                 </div>
-                <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3 text-slate-400">
+                <div className="rounded-lg bg-slate-950/60 p-3 text-slate-400">
                   {renderWattSparkline()}
                 </div>
                 {isAcBypass && (
-                  <div className="rounded-md bg-slate-950/70 border border-slate-800 p-3 flex items-start gap-2 text-xs text-slate-300">
+                  <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 flex items-start gap-2 text-xs text-slate-300">
                     <Info className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
                     <span>
                       {en
@@ -1002,7 +1002,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 )}
               </div>
 
-              <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4">
+              <div className="surface-card p-5 space-y-4">
                 <h2 className="text-sm font-bold text-slate-100">
                   {en ? "Cell Capacity Breakdown" : "Detail Kapasitas Sel"}
                 </h2>
@@ -1068,7 +1068,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+          <div className="surface-card p-5 space-y-3">
             <div className="flex items-center gap-2">
               <Power className="w-4 h-4 text-cyan-400" />
               <h2 className="text-sm font-bold text-slate-100">
@@ -1086,7 +1086,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                     key={plan.guid}
                     onClick={() => handleSwitchPowerPlan(plan.guid)}
                     disabled={switchingPlan === plan.guid}
-                    className={`w-full text-left px-3.5 py-2.5 rounded-md border text-xs flex items-center justify-between gap-2 transition cursor-pointer ${
+                    className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-xs flex items-center justify-between gap-2 transition cursor-pointer ${
                       plan.isActive
                         ? "bg-cyan-500/12 border-cyan-500/40 text-slate-100 font-semibold"
                         : "bg-slate-950/60 border-slate-800 text-slate-300 hover:bg-slate-800/60"
@@ -1104,7 +1104,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </div>
           </div>
 
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+          <div className="surface-card p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Moon className="w-4 h-4 text-amber-400" />
@@ -1115,7 +1115,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               <button
                 onClick={handleScanWakeLocks}
                 disabled={loadingWakeLocks}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 cursor-pointer"
               >
                 {loadingWakeLocks ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1132,11 +1132,11 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </p>
             {wakeLocks ? (
               wakeLocks.requiresAdmin ? (
-                <div className="rounded-md p-3 bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300">
+                <div className="rounded-lg p-3 bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300">
                   {wakeLocks.message}
                 </div>
               ) : wakeLocks.entries.length === 0 ? (
-                <div className="rounded-md p-3 bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
+                <div className="rounded-lg p-3 bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{wakeLocks.message}</span>
                 </div>
@@ -1145,7 +1145,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   {wakeLocks.entries.map((entry, idx) => (
                     <div
                       key={`${entry.category}-${entry.name}-${idx}`}
-                      className="rounded-md bg-slate-950/70 border border-slate-800 p-3 flex items-start justify-between gap-2 text-xs"
+                      className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 flex items-start justify-between gap-2 text-xs"
                     >
                       <div className="min-w-0">
                         <p className="font-mono font-semibold text-slate-100 truncate">
@@ -1155,7 +1155,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                           {entry.reason || entry.path}
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+                      <span className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
                         {entry.category}
                       </span>
                     </div>
@@ -1163,7 +1163,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 </div>
               )
             ) : (
-              <div className="rounded-md p-3 bg-slate-950/60 border border-slate-800 text-xs text-slate-500">
+              <div className="rounded-lg p-3 bg-slate-950/60 border border-slate-800 text-xs text-slate-500">
                 {en
                   ? "Click Scan to inspect active display and system wake-locks."
                   : "Klik Pindai untuk mengecek aplikasi yang sedang menahan layar/sleep."}
@@ -1189,7 +1189,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             return `${x.toFixed(1)},${y.toFixed(1)}`;
           });
           return (
-            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4 space-y-2.5">
+            <div className="surface-card p-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-xs font-bold text-slate-100">
@@ -1208,7 +1208,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   {hist.length > 1 ? ` (${delta >= 0 ? "+" : ""}${delta}%)` : ""}
                 </span>
               </div>
-              <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-16 rounded-md bg-slate-950/70 border border-slate-800/80">
+              <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-16 rounded-lg bg-slate-950/60">
                 <polyline
                   fill="none"
                   stroke="#10b981"
@@ -1232,7 +1232,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         <button
           onClick={loadDisks}
           disabled={loadingDisks}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loadingDisks ? "animate-spin" : ""}`} />
           Refresh S.M.A.R.T.
@@ -1240,7 +1240,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4 flex items-center justify-between">
+        <div className="surface-card p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] text-slate-400">
               {en ? "Live Disk Read" : "Kecepatan Baca (Live)"}
@@ -1251,7 +1251,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
           </div>
           <Activity className="w-5 h-5 text-cyan-400/70" />
         </div>
-        <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4 flex items-center justify-between">
+        <div className="surface-card p-4 flex items-center justify-between">
           <div>
             <p className="text-[11px] text-slate-400">
               {en ? "Live Disk Write" : "Kecepatan Tulis (Live)"}
@@ -1265,12 +1265,12 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
       </div>
 
       {loadingDisks && disksHealth.length === 0 ? (
-        <div className="rounded-md bg-slate-900/75 border border-slate-800 p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
+        <div className="surface-card p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
           <Loader2 className="w-4 h-4 animate-spin" />
           {en ? "Reading S.M.A.R.T. sensors..." : "Membaca sensor S.M.A.R.T..."}
         </div>
       ) : disksHealth.length === 0 ? (
-        <div className="rounded-md bg-slate-900/75 border border-slate-800 p-6 text-xs text-slate-400">
+        <div className="surface-card p-6 text-xs text-slate-400">
           {en
             ? "No S.M.A.R.T. physical disks reported. Try running SandiDesk as Administrator."
             : "Data S.M.A.R.T. tidak ditemukan. Coba jalankan SandiDesk sebagai Admin."}
@@ -1302,12 +1302,12 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             return (
               <div
                 key={`${d.friendlyName}-${idx}`}
-                className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-4"
+                className="surface-card p-5 space-y-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-950 border border-slate-800 text-[11px] font-semibold text-slate-300">
+                      <span className="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-semibold text-slate-300">
                         Disk {idx}
                       </span>
                       <h2 className="text-base font-bold text-slate-100 truncate">
@@ -1356,7 +1356,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   d.interfaceType ||
                   d.operationalStatus ||
                   d.deviceId) && (
-                  <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3.5">
+                  <div className="rounded-lg bg-slate-950/60 p-3.5">
                     <p className="text-[11px] font-semibold text-slate-300 mb-2">
                       {en ? "Drive Identity (Windows Storage / WMI)" : "Identitas Drive (Windows Storage / WMI)"}
                     </p>
@@ -1481,7 +1481,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   d.unsafeShutdowns != null ||
                   d.mediaErrors != null ||
                   d.trimEnabled != null) && (
-                  <div className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3 space-y-2">
+                  <div className="rounded-lg bg-slate-950/60 p-3 space-y-2">
                     <div className="flex items-center justify-between gap-2 text-[11px]">
                       <span className="font-semibold text-slate-200">
                         {en ? "Deep S.M.A.R.T. (Native Win32)" : "Deep S.M.A.R.T. (Native Win32)"}
@@ -1543,7 +1543,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
       )}
 
       {snapshot && snapshot.disks.length > 0 && (
-        <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+        <div className="surface-card p-5 space-y-3">
           <h2 className="text-sm font-bold text-slate-100">
             {en ? "Mounted Partitions & Capacity" : "Partisi & Kapasitas Drive"}
           </h2>
@@ -1551,7 +1551,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             {snapshot.disks.map((vol) => (
               <div
                 key={vol.mountPoint}
-                className="rounded-md bg-slate-950/70 border border-slate-800/80 p-3.5 space-y-2 text-xs"
+                className="rounded-lg bg-slate-950/60 p-3.5 space-y-2 text-xs"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-slate-100">
@@ -1609,7 +1609,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
           <button
             onClick={handleTrimRamClick}
             disabled={trimmingRam}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
           >
             {trimmingRam ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1621,7 +1621,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
           <button
             onClick={handleOpenMdsched}
             disabled={openingMdsched}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
             {en ? "Memory Test (mdsched)" : "Tes Memori (mdsched)"}
@@ -1629,7 +1629,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
           <button
             onClick={() => loadRam(true, false)}
             disabled={refreshingRamStatic}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshingRamStatic ? "animate-spin" : ""}`} />
             Refresh
@@ -1637,7 +1637,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         </div>
 
         <div
-          className={`rounded-md border p-4 flex items-center gap-2.5 text-xs ${
+          className={`rounded-lg border p-4 flex items-center gap-2.5 text-xs ${
             hasWhea || pressure === "high"
               ? "bg-rose-500/12 border-rose-500/35 text-rose-200"
               : pressure === "moderate"
@@ -1677,7 +1677,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4">
+          <div className="surface-card p-4">
             <p className="text-[11px] text-slate-400">{en ? "Installed RAM" : "Total Terpasang"}</p>
             <p className="text-[22px] font-semibold text-slate-100 tabular-nums mt-1">
               {totalBytes > 0 ? formatBytes(totalBytes, 1) : "-"}
@@ -1686,7 +1686,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               {r ? `${r.memoryType} · ${r.channelMode}` : "-"}
             </p>
           </div>
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4">
+          <div className="surface-card p-4">
             <p className="text-[11px] text-slate-400">{en ? "In Use (Live)" : "Terpakai Live"}</p>
             <p className="text-[22px] font-semibold text-cyan-300 tabular-nums mt-1">
               {formatBytes(usedBytes, 1)}
@@ -1695,7 +1695,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               {usedPct.toFixed(1)}% · {en ? "Free" : "Bebas"} {formatBytes(freeBytes, 1)}
             </p>
           </div>
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4">
+          <div className="surface-card p-4">
             <p className="text-[11px] text-slate-400">{en ? "Speed & Slots" : "Kecepatan & Slot"}</p>
             <p className="text-[22px] font-semibold text-slate-100 tabular-nums mt-1">
               {r?.speedMhz ? `${r.speedMhz} MT/s` : "-"}
@@ -1706,7 +1706,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 : "-"}
             </p>
           </div>
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4">
+          <div className="surface-card p-4">
             <p className="text-[11px] text-slate-400">Memory Pressure</p>
             <p
               className={`text-[22px] font-semibold mt-1 ${
@@ -1734,11 +1734,11 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+          <div className="surface-card p-5 space-y-3">
             <h2 className="text-sm font-bold text-slate-100">
               {en ? "Physical Memory Composition" : "Komposisi Memori Fisik"}
             </h2>
-            <div className="h-5 rounded-md bg-slate-950 border border-slate-800 overflow-hidden flex">
+            <div className="h-5 rounded-lg bg-slate-950 border border-slate-800 overflow-hidden flex">
               <div
                 className="h-full transition-all duration-300"
                 style={{ width: `${usedPct}%`, backgroundColor: "var(--accent-hex)" }}
@@ -1749,7 +1749,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-              <div className="rounded-md bg-slate-950/70 border border-slate-800 p-2.5">
+              <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-2.5">
                 <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
                   <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: "var(--accent-hex)" }} />
                   In Use
@@ -1758,7 +1758,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   {formatBytes(usedBytes, 1)}
                 </p>
               </div>
-              <div className="rounded-md bg-slate-950/70 border border-slate-800 p-2.5">
+              <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-2.5">
                 <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
                   <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/70" />
                   Standby Cache
@@ -1767,7 +1767,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   {formatBytes(standbyBytes, 1)}
                 </p>
               </div>
-              <div className="rounded-md bg-slate-950/70 border border-slate-800 p-2.5">
+              <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-2.5">
                 <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
                   <span className="w-2.5 h-2.5 rounded-sm bg-slate-700" />
                   {en ? "Free" : "Bebas"}
@@ -1779,7 +1779,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </div>
           </div>
 
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+          <div className="surface-card p-5 space-y-3">
             <h2 className="text-sm font-bold text-slate-100">
               {en ? "Commit Charge & Kernel Pools" : "Commit Charge & Pool Kernel"}
             </h2>
@@ -1806,13 +1806,13 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
-              <div className="rounded-md bg-slate-950/70 border border-slate-800 p-2.5 flex justify-between">
+              <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-2.5 flex justify-between">
                 <span className="text-slate-400">Paged Pool</span>
                 <span className="font-mono text-slate-200 tabular-nums">
                   {r ? formatBytes(r.kernelPagedBytes, 0) : "-"}
                 </span>
               </div>
-              <div className="rounded-md bg-slate-950/70 border border-slate-800 p-2.5 flex justify-between">
+              <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-2.5 flex justify-between">
                 <span className="text-slate-400">Non-Paged Pool</span>
                 <span className="font-mono text-slate-200 tabular-nums">
                   {r ? formatBytes(r.kernelNonpagedBytes, 0) : "-"}
@@ -1827,12 +1827,12 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             {en ? "Physical DIMM Slots (SMBIOS / WMI)" : "Detail Slot Fisik DIMM (SMBIOS / WMI)"}
           </h2>
           {loadingRam && !r ? (
-            <div className="rounded-md bg-slate-900/75 border border-slate-800 p-6 flex items-center justify-center gap-2 text-xs text-slate-400">
+            <div className="surface-card p-6 flex items-center justify-center gap-2 text-xs text-slate-400">
               <Loader2 className="w-4 h-4 animate-spin" />
               {en ? "Reading physical RAM modules..." : "Membaca modul fisik RAM..."}
             </div>
           ) : !r || r.slots.length === 0 ? (
-            <div className="rounded-md bg-slate-900/75 border border-slate-800 p-5 text-xs text-slate-400">
+            <div className="surface-card p-5 text-xs text-slate-400">
               {en
                 ? "Detailed SMBIOS DIMM slot info unavailable on this system."
                 : "Info detail slot fisik SMBIOS tidak tersedia di perangkat ini."}
@@ -1842,11 +1842,11 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               {r.slots.map((slot, idx) => (
                 <div
                   key={`${slot.deviceLocator}-${idx}`}
-                  className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4 space-y-2.5 text-xs"
+                  className="surface-card p-4 space-y-2.5 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-sm text-slate-100">{slot.deviceLocator}</span>
-                    <span className="px-2 py-0.5 rounded-md font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
+                    <span className="px-2 py-0.5 rounded-lg font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
                       {formatBytes(slot.capacityBytes, 0)} {slot.memoryType}
                     </span>
                   </div>
@@ -1930,7 +1930,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
           <button
             onClick={() => loadThermalGpu(true)}
             disabled={loadingThermalGpu}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingThermalGpu ? "animate-spin" : ""}`} />
             Refresh
@@ -1939,7 +1939,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
 
         {/* Throttling Verdict */}
         <div
-          className={`rounded-md border p-4 flex flex-wrap items-center justify-between gap-3 text-xs ${
+          className={`rounded-lg border p-4 flex flex-wrap items-center justify-between gap-3 text-xs ${
             isThrottling
               ? "bg-amber-500/12 border-amber-500/35 text-amber-200"
               : "bg-emerald-500/12 border-emerald-500/35 text-emerald-200"
@@ -1971,7 +1971,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </div>
           </div>
           {peakTemp > 0 && (
-            <span className="px-2.5 py-0.5 rounded-md bg-slate-950/60 border border-slate-800 font-semibold text-slate-100 tabular-nums">
+            <span className="px-2.5 py-0.5 rounded-lg bg-slate-950/60 border border-slate-800 font-semibold text-slate-100 tabular-nums">
               {en ? "Peak" : "Puncak"}: {formatTemp(peakTemp, tempUnit)}
             </span>
           )}
@@ -1983,7 +1983,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             {en ? "Thermal Sensors" : "Sensor Suhu Terpadu"}
           </h2>
           {sensors.length === 0 ? (
-            <div className="rounded-md bg-slate-900/75 border border-slate-800 p-5 text-xs text-slate-400">
+            <div className="surface-card p-5 text-xs text-slate-400">
               {en
                 ? "No thermal zone sensors reported on this hardware."
                 : "Tidak ada sensor suhu yang dilaporkan oleh hardware ini."}
@@ -2003,7 +2003,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 return (
                   <div
                     key={s.label}
-                    className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4 space-y-2 text-xs"
+                    className="surface-card p-4 space-y-2 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-slate-200 truncate">{s.label}</span>
@@ -2021,7 +2021,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
 
         {/* GPU Drivers + Display Refresh Rate */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+          <div className="surface-card p-5 space-y-3">
             <h2 className="text-sm font-bold text-slate-100">
               {en ? "GPU Driver Health" : "Kesehatan Driver GPU"}
             </h2>
@@ -2039,7 +2039,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 {thermalGpu.gpus.map((gpu) => (
                   <div
                     key={`${gpu.name}-${gpu.driverVersion}`}
-                    className="rounded-md bg-slate-950/70 border border-slate-800 p-3.5 space-y-2 text-xs"
+                    className="rounded-lg bg-slate-950/70 border border-slate-800 p-3.5 space-y-2 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-slate-100">{maskValue(gpu.name)}</span>
@@ -2071,14 +2071,14 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             )}
           </div>
 
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+          <div className="surface-card p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-slate-100">
                 {en ? "Display & Refresh Rate" : "Layar & Refresh Rate Aktif"}
               </h2>
               <button
                 onClick={handleOpenDisplaySettings}
-                className="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-200 cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-200 cursor-pointer"
               >
                 {en ? "Display Settings" : "Pengaturan Layar"}
               </button>
@@ -2094,7 +2094,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 {thermalGpu.displays.map((disp) => (
                   <div
                     key={`${disp.adapterName}-${disp.width}x${disp.height}`}
-                    className="rounded-md bg-slate-950/70 border border-slate-800 p-3.5 space-y-2 text-xs"
+                    className="rounded-lg bg-slate-950/70 border border-slate-800 p-3.5 space-y-2 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-slate-100 truncate">
@@ -2114,7 +2114,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                       {maskValue(disp.adapterName)} · Max {disp.maxRefreshHz} Hz
                     </p>
                     {disp.canIncreaseHz && (
-                      <div className="rounded-md bg-amber-500/10 border border-amber-500/30 p-2 text-[11px] text-amber-300">
+                      <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-2 text-[11px] text-amber-300">
                         {en
                           ? `Panel supports ${disp.maxRefreshHz} Hz but is running at ${disp.currentRefreshHz} Hz. Open Display Settings to switch!`
                           : `Layar mendukung ${disp.maxRefreshHz} Hz tetapi saat ini berjalan di ${disp.currentRefreshHz} Hz!`}
@@ -2128,7 +2128,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         </div>
 
         {/* Session Peak Thermal & Throttling Tracker */}
-        <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="surface-card p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div>
             <h3 className="font-bold text-slate-100">
               {en ? "Session Thermal Peak & Throttling" : "Puncak Suhu & Throttling Sesi Ini"}
@@ -2140,19 +2140,19 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <div className="px-3 py-1.5 rounded-md bg-slate-950 border border-slate-800">
+            <div className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800">
               <span className="text-[10px] text-slate-400 block">Peak CPU</span>
               <span className="font-bold text-cyan-300 tabular-nums">
                 {peakCpuTempC != null ? formatTemp(peakCpuTempC, tempUnit) : "-"}
               </span>
             </div>
-            <div className="px-3 py-1.5 rounded-md bg-slate-950 border border-slate-800">
+            <div className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800">
               <span className="text-[10px] text-slate-400 block">Peak GPU</span>
               <span className="font-bold text-indigo-300 tabular-nums">
                 {peakGpuTempC != null ? formatTemp(peakGpuTempC, tempUnit) : "-"}
               </span>
             </div>
-            <div className="px-3 py-1.5 rounded-md bg-slate-950 border border-slate-800">
+            <div className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800">
               <span className="text-[10px] text-slate-400 block">Throttle (&ge;92&deg;C)</span>
               <span
                 className={`font-bold tabular-nums ${
@@ -2207,7 +2207,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
           <button
             onClick={loadStability}
             disabled={loadingStability}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loadingStability ? "animate-spin" : ""}`} />
             Refresh
@@ -2215,7 +2215,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4">
+          <div className="surface-card p-4">
             <p className="text-[11px] text-slate-400">
               {en ? "Stability Score" : "Skor Stabilitas"}
             </p>
@@ -2224,7 +2224,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </p>
             <p className="text-[11px] text-slate-400 mt-1">{scoreLabel}</p>
           </div>
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4">
+          <div className="surface-card p-4">
             <p className="text-[11px] text-slate-400">BSOD (BugCheck 1001)</p>
             <p
               className={`text-[22px] font-semibold tabular-nums mt-1 ${
@@ -2237,7 +2237,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               {en ? "Last 30 days" : "30 hari terakhir"}
             </p>
           </div>
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4">
+          <div className="surface-card p-4">
             <p className="text-[11px] text-slate-400">
               {en ? "Unexpected Shutdown" : "Mati Mendadak"}
             </p>
@@ -2250,7 +2250,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </p>
             <p className="text-[11px] text-slate-400 mt-1">Kernel-Power 41</p>
           </div>
-          <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-4">
+          <div className="surface-card p-4">
             <p className="text-[11px] text-slate-400">App Crash / Hang</p>
             <p
               className={`text-[22px] font-semibold tabular-nums mt-1 ${
@@ -2268,18 +2268,18 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         </div>
 
         {loadingStability && !s ? (
-          <div className="rounded-md bg-slate-900/75 border border-slate-800 p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
+          <div className="surface-card p-8 flex items-center justify-center gap-2 text-xs text-slate-400">
             <Loader2 className="w-4 h-4 animate-spin" />
             {en ? "Scanning Windows Event Logs..." : "Membaca Windows Event Log..."}
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+            <div className="surface-card p-5 space-y-3">
               <h2 className="text-sm font-bold text-slate-100">
                 {en ? "Top Crashing / Hanging Apps" : "Aplikasi Paling Sering Bermasalah"}
               </h2>
               {!s || s.topApps.length === 0 ? (
-                <div className="rounded-md p-3 bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
+                <div className="rounded-lg p-3 bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>
                     {en
@@ -2292,7 +2292,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   {s.topApps.map((a) => (
                     <div
                       key={a.appName}
-                      className="rounded-md bg-slate-950/70 border border-slate-800 p-3 flex items-center justify-between gap-2"
+                      className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
                         <p className="font-mono font-semibold text-slate-100 truncate">
@@ -2302,7 +2302,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                           {a.crashCount} crash · {a.hangCount} hang · {a.lastSeen}
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 rounded-md font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 tabular-nums shrink-0">
+                      <span className="px-2 py-0.5 rounded-lg font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 tabular-nums shrink-0">
                         {a.totalCount}×
                       </span>
                     </div>
@@ -2311,12 +2311,12 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               )}
             </div>
 
-            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+            <div className="surface-card p-5 space-y-3">
               <h2 className="text-sm font-bold text-slate-100">
                 {en ? "Recent Stability Events" : "Riwayat Event Terkini"}
               </h2>
               {!s || s.recentEvents.length === 0 ? (
-                <div className="rounded-md p-3 bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
+                <div className="rounded-lg p-3 bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>
                     {en ? "Clean system log — zero critical events." : "Log sistem bersih — tidak ada event kritis."}
@@ -2327,7 +2327,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   {s.recentEvents.map((ev, idx) => (
                     <div
                       key={`${ev.time}-${ev.source}-${idx}`}
-                      className="rounded-md bg-slate-950/70 border border-slate-800 p-3 space-y-1"
+                      className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 space-y-1"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span
@@ -2353,7 +2353,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         )}
 
         {/* Device Manager Driver Error Checker */}
-        <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+        <div className="surface-card p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-slate-100">
@@ -2369,7 +2369,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               type="button"
               onClick={() => loadDrivers(true)}
               disabled={loadingDrivers}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingDrivers ? "animate-spin" : ""}`} />
               Refresh
@@ -2385,7 +2385,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 : "-"}
             </div>
           ) : driverHealth.errorCount === 0 ? (
-            <div className="rounded-md bg-emerald-500/10 border border-emerald-500/30 p-3 text-xs text-emerald-400 flex items-center gap-2">
+            <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-3 text-xs text-emerald-400 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               {en
                 ? `All ${driverHealth.totalDevices} PnP devices are running normally with zero driver errors.`
@@ -2396,7 +2396,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               {driverHealth.issues.map((it, idx) => (
                 <div
                   key={`${it.name}-${idx}`}
-                  className="rounded-md bg-amber-500/8 border border-amber-500/35 p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+                  className="rounded-lg bg-amber-500/8 border border-amber-500/35 p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
                 >
                   <div className="min-w-0">
                     <div className="font-semibold text-slate-100">{it.name}</div>
@@ -2404,7 +2404,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                       {it.deviceClass} · {it.manufacturer} — {it.errorSummary}
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 font-mono text-[10.5px] font-bold shrink-0">
+                  <span className="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 font-mono text-[10.5px] font-bold shrink-0">
                     Code {it.errorCode}
                   </span>
                 </div>
@@ -2456,7 +2456,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
           ? "bg-amber-500/12 text-amber-400 border-amber-500/30"
           : "bg-slate-950/70 text-slate-300 border-slate-800";
       return (
-        <span className={`px-2 py-0.5 rounded-md border text-[10px] font-semibold ${cls}`}>
+        <span className={`px-2 py-0.5 rounded-lg border text-[10px] font-semibold ${cls}`}>
           {text}
         </span>
       );
@@ -2477,10 +2477,10 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
     return (
       <div className="space-y-4">
         {/* Hero Device Identity Banner */}
-        <div className="rounded-md bg-slate-900 border border-slate-800/90 p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="surface-card p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex items-start gap-3.5 min-w-0">
             <div
-              className="w-12 h-12 rounded-md flex items-center justify-center shrink-0 border border-slate-700/80 bg-slate-950/80"
+              className="w-12 h-12 rounded-lg flex items-center justify-center shrink-0 border border-slate-700/80 bg-slate-950/80"
               style={{ color: "var(--accent-hex)" }}
             >
               <Laptop className="w-6 h-6" />
@@ -2518,7 +2518,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {privacyMask && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/40 text-[11px] font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/40 text-[11px] font-semibold">
                 <EyeOff className="w-3.5 h-3.5" />
                 {en ? "Screenshot Mode ON" : "Mode Screenshot ON"}
               </span>
@@ -2527,7 +2527,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               type="button"
               onClick={() => loadSpecs(true)}
               disabled={loadingSpecs}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-950/70 hover:bg-slate-800 border border-slate-700/80 text-xs font-medium text-slate-200 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-700/80 text-xs font-medium text-slate-200 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingSpecs ? "animate-spin" : ""}`} />
               Refresh
@@ -2536,7 +2536,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               type="button"
               onClick={handleCopySpecs}
               disabled={!hw}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-950/70 hover:bg-slate-800 disabled:opacity-50 border border-slate-700/80 text-xs font-medium text-slate-200 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950/70 hover:bg-slate-800 disabled:opacity-50 border border-slate-700/80 text-xs font-medium text-slate-200 cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5" />
               {en ? "Copy Spec" : "Salin Spec"}
@@ -2545,7 +2545,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
               type="button"
               onClick={handleExportReport}
               disabled={exporting}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
               style={{ backgroundColor: "var(--accent-hex)" }}
             >
               {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5" />}
@@ -2555,21 +2555,21 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
         </div>
 
         {loadingSpecs && !hw ? (
-          <div className="rounded-md bg-slate-900/75 border border-slate-800 p-10 flex items-center justify-center gap-2 text-xs text-slate-400">
+          <div className="surface-card p-10 flex items-center justify-center gap-2 text-xs text-slate-400">
             <Loader2 className="w-4 h-4 animate-spin" />
             {en ? "Loading full hardware specifications..." : "Memuat spesifikasi lengkap perangkat..."}
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* 1. CPU */}
-            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-2">
+            <div className="surface-card p-5 space-y-2">
               <div className="flex items-center gap-2 pb-1">
                 <Cpu className="w-4 h-4 text-cyan-400" />
                 <h3 className="text-sm font-bold text-slate-100">
                   {en ? "Processor (CPU)" : "Prosesor (CPU)"}
                 </h3>
               </div>
-              <p className="text-xs font-semibold text-slate-100 bg-slate-950/70 border border-slate-800 rounded-md px-3 py-2">
+              <p className="text-xs font-semibold text-slate-100 bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2">
                 {hw?.cpu || "-"}
               </p>
               <div className="pt-1">
@@ -2611,7 +2611,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </div>
 
             {/* 2. Graphics & Display */}
-            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+            <div className="surface-card p-5 space-y-3">
               <div className="flex items-center gap-2">
                 <Monitor className="w-4 h-4 text-violet-400" />
                 <h3 className="text-sm font-bold text-slate-100">
@@ -2627,7 +2627,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                     return (
                       <div
                         key={`${g.name}-${idx}`}
-                        className="rounded-md bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs"
+                        className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 space-y-1.5 text-xs"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <span className="font-semibold text-slate-100 leading-snug">{maskValue(g.name)}</span>
@@ -2666,7 +2666,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </div>
 
             {/* 3. Memory & Upgrade Capacity */}
-            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+            <div className="surface-card p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <MemoryStick className="w-4 h-4 text-emerald-400" />
@@ -2690,7 +2690,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                 )}
               </div>
               {maxRamGb != null && maxRamGb > 0 && (
-                <div className="rounded-md bg-slate-950/70 border border-slate-800 p-3 space-y-1.5">
+                <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 space-y-1.5">
                   <div className="flex justify-between text-[11px]">
                     <span className="text-slate-400">
                       {en ? "Upgrade headroom" : "Ruang upgrade RAM"}
@@ -2721,7 +2721,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   {ramReport.slots.map((slot, idx) => (
                     <span
                       key={`${slot.deviceLocator}-${idx}`}
-                      className="px-2.5 py-1 rounded-md bg-slate-950/70 border border-slate-800 text-[11px] font-mono text-slate-300"
+                      className="px-2.5 py-1 rounded-lg bg-slate-950/70 border border-slate-800 text-[11px] font-mono text-slate-300"
                     >
                       {slot.deviceLocator}: {(slot.capacityBytes / 1_073_741_824).toFixed(0)} GB{" "}
                       {slot.memoryType}
@@ -2733,7 +2733,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </div>
 
             {/* 4. Storage Drives */}
-            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-3">
+            <div className="surface-card p-5 space-y-3">
               <div className="flex items-center gap-2">
                 <HardDrive className="w-4 h-4 text-amber-400" />
                 <h3 className="text-sm font-bold text-slate-100">
@@ -2749,7 +2749,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
                   {disksHealth.map((d, idx) => (
                     <div
                       key={`${d.friendlyName}-${idx}`}
-                      className="rounded-md bg-slate-950/70 border border-slate-800 p-3 flex items-center justify-between gap-3 text-xs"
+                      className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 flex items-center justify-between gap-3 text-xs"
                     >
                       <div className="min-w-0">
                         <p className="font-semibold text-slate-100 truncate">
@@ -2789,7 +2789,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </div>
 
             {/* 5. Motherboard & BIOS */}
-            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-2">
+            <div className="surface-card p-5 space-y-2">
               <div className="flex items-center gap-2 pb-1">
                 <ShieldCheck className="w-4 h-4 text-sky-400" />
                 <h3 className="text-sm font-bold text-slate-100">
@@ -2827,7 +2827,7 @@ export const HardwareHealthPage: React.FC<HardwareHealthPageProps> = ({
             </div>
 
             {/* 6. OS, Network & Audio */}
-            <div className="rounded-md bg-slate-900/75 border border-slate-800/80 p-5 space-y-2">
+            <div className="surface-card p-5 space-y-2">
               <div className="flex items-center gap-2 pb-1">
                 <Wifi className="w-4 h-4 text-teal-400" />
                 <h3 className="text-sm font-bold text-slate-100">
